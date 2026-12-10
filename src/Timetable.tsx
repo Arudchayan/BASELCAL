@@ -272,7 +272,7 @@ export function Timetable({
           </div>
         }
       >
-        <CampusRoutePlanner courses={plannedCourses} weekMonday={weekMonday} />
+        <CampusRoutePlanner courses={plannedCourses} weekMonday={weekMonday} semester={activeSem} />
       </Suspense>
 
       {showGridScrollHint && (
