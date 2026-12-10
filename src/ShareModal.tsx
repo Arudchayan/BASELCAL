@@ -135,7 +135,7 @@ export function ShareModal({
                       value={url}
                       aria-label="Copy this share link manually"
                       onFocus={(e) => e.target.select()}
-                      onClick={(e) => e.target.select()}
+                      onClick={(e) => e.currentTarget.select()}
                       style={{ width: '100%', fontSize: 11 }}
                     />
                   </>
