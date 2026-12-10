@@ -932,7 +932,7 @@ function App() {
                                 <h3 style={{ fontSize: 13.5 }}>{sem.title}</h3>
                                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
                                   {semConflicts.length > 0 && (
-                                    <span className="pill pill--red semester-conflict" title={semConflicts.map((conflict) => formatConflictWindow(conflict.dateWindow)).filter(Boolean).map((window) => `First matching window: ${window}`).join("; ") || undefined}>
+                                    <span className="pill pill--red semester-conflict" title={semConflicts.map((conflict) => formatConflictWindow(conflict.dateWindow)).filter(Boolean).map((window) => `Example matching window: ${window}`).join("; ") || undefined}>
                                       {semConflicts.length} {semConflicts.length === 1 ? 'conflict' : 'conflicts'}
                                     </span>
                                   )}
