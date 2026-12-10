@@ -339,12 +339,12 @@ const ALLOWED_PRESET_CLASHES = new Set([
 // Plan step 52: uses src/conflicts.ts findConflicts (the same implementation
 // the timetable UI runs) instead of a local re-implementation. Results are
 // reduced to one entry per course pair, matching the previous report shape.
-function semesterConflicts(ids) {
+function semesterConflicts(ids, sem) {
   const idSet = new Set(ids);
   const semesterCourses = courses.filter((c) => idSet.has(c.id));
   const seen = new Set();
   const found = [];
-  for (const pair of findConflicts(semesterCourses)) {
+  for (const pair of findConflicts(semesterCourses, sem)) {
     const key = [pair.courseA.id, pair.courseB.id].sort().join('|');
     if (seen.has(key)) continue;
     seen.add(key);
@@ -380,7 +380,7 @@ for (const [sem, ids] of Object.entries(PRESET)) {
     pass(`${sem.toUpperCase()} load ${cp} CP (max ${limit})`);
   }
 
-  const conflicts = semesterConflicts(ids);
+  const conflicts = semesterConflicts(ids, sem);
   const blocked = conflicts.filter((c) => !ALLOWED_PRESET_CLASHES.has(c.key));
   const allowed = conflicts.filter((c) => ALLOWED_PRESET_CLASHES.has(c.key));
   if (blocked.length) {
