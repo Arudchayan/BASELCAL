@@ -37,7 +37,8 @@
     "audit:catalog": "node scrape_catalog_details.cjs",
     "refresh:catalog": "node scrape_catalog_details.cjs --apply",
     "test": "playwright test",
-    "test:ui": "playwright test --ui"
+    "test:ui": "playwright test --ui",
+    "test:unit": "vitest run"
   },
   "dependencies": {
     "@hello-pangea/dnd": "^18.0.1",
@@ -59,6 +60,7 @@
     "oxlint": "^1.71.0",
     "playwright": "^1.61.1",
     "typescript": "~6.0.2",
-    "vite": "^8.1.1"
+    "vite": "^8.1.1",
+    "vitest": "5.1.2"
   }
 }
