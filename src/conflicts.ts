@@ -1,6 +1,5 @@
 import type { Course, ScheduleSession, SemesterId } from './types';
-import { sessionExportRange } from './ics';
-import { addDays, parseIsoDate, toIsoDate } from './scheduleDates';
+import { addDays, parseIsoDate, sessionExportRange, toIsoDate } from './scheduleDates.ts';
 
 export type TimedSession = ScheduleSession & {
   course: Course;
