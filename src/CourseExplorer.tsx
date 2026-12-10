@@ -203,6 +203,7 @@ export const CourseExplorer = ({
       }}
     >
       <div
+        className="explorer-head"
         style={{
           padding: '18px 28px',
           borderBottom: '1px solid var(--border-subtle)',
@@ -215,7 +216,7 @@ export const CourseExplorer = ({
         }}
       >
         <div>
-          <h1
+          <h2
             style={{
               margin: 0,
               fontSize: '24px',
@@ -227,7 +228,7 @@ export const CourseExplorer = ({
           >
             <Target size={24} color="var(--accent-primary)" />
             Degree Requirements Roadmap
-          </h1>
+          </h2>
           <p style={{ margin: '8px 0 0 0', color: 'var(--text-secondary)', fontSize: '13px' }}>
             <strong>Wishlist only</strong> — starring here does not place courses on the board. Need exactly{' '}
             <strong>{rules.grandTotal.target} CP</strong>. Currently wishlisted:{' '}
@@ -250,7 +251,7 @@ export const CourseExplorer = ({
         </motion.button>
       </div>
 
-      <div style={{ flex: 1, overflowY: 'auto', padding: '32px', background: 'var(--bg-primary)' }}>
+      <div className="explorer-scroll" style={{ flex: 1, overflowY: 'auto', padding: '32px', background: 'var(--bg-primary)' }}>
         <div style={{ maxWidth: '1400px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '48px' }}>
           {BUCKETS.map((bucket) => {
             const rule = rules[bucket.statsKey];
@@ -361,6 +362,7 @@ export const CourseExplorer = ({
                           <motion.button
                             whileHover={{ scale: 1.1 }}
                             whileTap={{ scale: 0.9 }}
+                            className="explorer-star"
                             onClick={(e) => {
                               e.stopPropagation();
                               toggleShortlist(course.id);
@@ -426,6 +428,7 @@ export const CourseExplorer = ({
                           <motion.button
                             whileHover={{ x: 3 }}
                             type="button"
+                            className="explorer-details-link"
                             onClick={() => setSelectedCourse(course)}
                             style={{
                               background: 'transparent',
@@ -456,6 +459,7 @@ export const CourseExplorer = ({
         {selectedCourse && (
           <motion.div
             key="modal-backdrop"
+            className="explorer-backdrop"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -502,6 +506,7 @@ export const CourseExplorer = ({
               }}
             >
               <div
+                className="explorer-dialog-head"
                 style={{
                   padding: '18px 28px',
                   borderBottom: '1px solid var(--border-subtle)',
@@ -752,6 +757,7 @@ export const CourseExplorer = ({
               </div>
 
               <div
+                className="explorer-dialog-foot"
                 style={{
                   padding: '18px 28px',
                   borderTop: '1px solid var(--border-subtle)',
@@ -776,7 +782,7 @@ export const CourseExplorer = ({
                       <button
                         key={s.id}
                         type="button"
-                        className="btn btn--ghost"
+                        className="btn btn--ghost explorer-sem-btn"
                         style={{ padding: '6px 10px', fontSize: '12.5px' }}
                         disabled={disabled}
                         title={

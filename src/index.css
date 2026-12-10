@@ -380,6 +380,31 @@ h1, h2, h3, h4, h5, h6 {
   margin: 0 4px;
 }
 
+/* Compact nav overflow: inline on desktop, "More" sheet on mobile. */
+.brand-select {
+  padding: 7px 9px;
+  min-width: 150px;
+}
+
+.topnav-more-toggle {
+  display: none;
+}
+
+.topnav-sheet-backdrop {
+  display: none;
+}
+
+.topnav-overflow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.topnav-overflow-text {
+  display: none;
+}
+
 /* ---------- Sub-bar (disclaimer / provenance) ---------- */
 
 .subbar {
@@ -1197,6 +1222,45 @@ input::placeholder, textarea::placeholder { color: var(--text-muted); }
 .library-break a { display: inline-flex; align-items: center; gap: 4px; margin-top: 5px; font-size: 10px; color: #0b8f72; font-weight: 700; }
 .campus-route__footnote { margin-top: 9px; font-size: 10px; }
 
+/* ---------- Board (catalog + semesters, touch-first) ---------- */
+
+/* DOM order is plan-first so screen readers and narrow screens meet the plan
+   before the catalog. On wide desktop the catalog keeps its left column. */
+.board-layout > .plan-column { min-width: 0; }
+.board-layout > .catalog-panel { order: -1; }
+
+.semester-drop { min-height: 380px; }
+
+.catalog-summary { list-style: none; }
+.catalog-summary::-webkit-details-marker { display: none; }
+.semester-summary { list-style: none; cursor: pointer; }
+.semester-summary::-webkit-details-marker { display: none; }
+
+.catalog-chevron,
+.semester-chevron { transition: transform 0.2s ease; flex-shrink: 0; }
+.catalog-panel[open] .catalog-chevron,
+.semester-card[open] .semester-chevron { transform: rotate(180deg); }
+
+/* Labeled quick-add: full-width 44px button, rendered only in touch mode. */
+.card-add-labeled {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 10px;
+}
+
+@media (min-width: 721px) {
+  /* Desktop stays identical: disclosures forced open, no toggle affordance. */
+  .catalog-summary { pointer-events: none; }
+  .catalog-summary .catalog-chevron { display: none; }
+  .semester-summary { pointer-events: none; }
+  .semester-summary .semester-chevron { display: none; }
+  .semester-summary .semester-conflict { display: none; }
+}
+
 /* ---------- Responsive ---------- */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1232,7 +1296,117 @@ input::placeholder, textarea::placeholder { color: var(--text-muted); }
   .timetable-agenda { display: block; }
   .explorer-detail-grid { grid-template-columns: 1fr !important; }
   .tips-panel { right: 8px !important; left: 8px !important; width: auto !important; }
-  .topnav { position: static; }
+  /* Compact sticky nav: stays pinned, ~56px collapsed height. */
+  .topnav {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 0 0 var(--r-lg) var(--r-lg);
+    max-width: 100%;
+  }
+  .brand {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+  }
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    font-size: 15px;
+  }
+  .brand h1 { font-size: 15px; }
+  .brand-sub { display: none; }
+  .brand-select {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+  }
+  .topnav-actions {
+    flex: 1 1 100%;
+    min-width: 0;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .topnav-actions .btn,
+  .topnav-actions .icon-btn,
+  .topnav-actions select {
+    min-height: 44px;
+  }
+  .topnav-keep.btn--primary {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-width: 0;
+    padding: 8px 12px;
+    font-size: 12.5px;
+  }
+  .topnav-keep.segmented {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .topnav-more-toggle {
+    display: inline-flex;
+    flex: 0 0 auto;
+  }
+  .topnav-divider { display: none; }
+  .topnav-sheet-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    /* Below the sticky header (z-40): the open sheet lives inside the
+       header's stacking context, so a backdrop above 40 would cover the
+       sheet and intercept every item tap. At 30 it still dims page content
+       (including the z-0 map and z-3 sticky search) while the sheet stays
+       tappable; login/toast/FAB layers (80+) are unaffected. */
+    z-index: 30;
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: rgba(12, 10, 8, 0.45);
+    cursor: pointer;
+  }
+  .topnav-overflow { display: none; }
+  .topnav-overflow.is-open {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    z-index: 90;
+    max-height: min(70vh, 520px);
+    overflow-y: auto;
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid var(--border-subtle);
+    background: var(--glass-bg);
+    box-shadow: 0 18px 48px -12px rgba(0, 0, 0, 0.35);
+  }
+  .topnav-overflow.is-open .topnav-overflow-item {
+    width: 100%;
+    min-height: 44px;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+  .topnav-overflow.is-open .icon-btn.topnav-overflow-item {
+    width: 100%;
+    height: auto;
+    padding: 8px 14px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .topnav-overflow.is-open .topnav-overflow-text { display: inline; }
+  .topnav-overflow.is-open .topnav-overflow-count {
+    position: static;
+    margin-left: auto;
+  }
   .campus-route { padding: 14px; }
   .campus-route__header { flex-direction: column; }
   .campus-route__actions { justify-content: flex-start; }
@@ -1240,9 +1414,74 @@ input::placeholder, textarea::placeholder { color: var(--text-muted); }
   .campus-route__map,
   .campus-route__map .leaflet-container { min-height: 310px; }
   .campus-route__timeline { max-height: none; }
+  /* Let the provenance span wrap: its inline nowrap (desktop) is 365px wide
+     and overflows 360px viewports on its own. */
+  .subbar > span { white-space: normal !important; }
   .audit-chip { min-width: 0; flex: 1 1 100%; }
-  .toast { max-width: calc(100vw - 32px); white-space: normal; text-align: center; }
-  .catalog-panel { position: static !important; max-height: none !important; }
+  /* Stack the toast above the QuickTips FAB (fixed bottom:32px, 52px tall, inline
+     styles in QuickTips.tsx) so they never overlap on small screens. */
+  .toast { max-width: calc(100vw - 32px); white-space: normal; text-align: center; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  /* Touch-first board: plan first, catalog becomes a collapsible drawer. */
+  .board-layout > .plan-column { order: 1; min-width: 0; }
+  .board-layout > .catalog-panel { order: 2; position: static !important; min-width: 0; }
+  .catalog-panel[open] { max-height: min(72vh, 600px) !important; overflow-y: auto; }
+  .catalog-search {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: var(--glass-bg);
+  }
+  .semester-grid { gap: 12px; }
+  .semester-drop { min-height: 120px; }
+  .semester-conflict { display: inline-flex; }
+  .course-card select { min-height: 44px !important; }
+  .card-remove { width: 44px !important; height: 44px !important; }
+  /* 44px targets + 16px fields, unconditional (not pointer-gated). */
+  input, select, textarea { font-size: 16px !important; }
+  .icon-btn { min-width: 44px; min-height: 44px; }
+  .segmented button { min-height: 44px; }
+  .modal-close-btn { width: 44px !important; height: 44px !important; }
+  .explorer-star { min-width: 44px !important; min-height: 44px !important; padding: 8px !important; }
+  .explorer-sem-btn { min-width: 44px; min-height: 44px; }
+  .explorer-details-link { min-height: 44px; }
+  .course-card h4 + button { min-width: 44px; min-height: 44px; }
+  .timetable-agenda__item .tt-session__ics { width: 44px; height: 44px; }
+  .tt-session__ics { min-width: 44px; min-height: 44px; }
+  .campus-route__days button { min-width: 44px; min-height: 44px; padding: 10px 12px; }
+  .home-pin-button { min-height: 44px; }
+  .route-leg { min-height: 44px; }
+  /* Catalog summary: two-line header on narrow screens. Title on line 1,
+     count + chevron on line 2 full-width with the chevron pinned right
+     inside the padding. Basis 100% forces the wrap — flex-shrink alone
+     never triggers it (h2 min-width:0 shrinks while the count span with
+     flexShrink:0 overflows, so the row stays one line and clips at the
+     302px inner width). Count keeps nowrap + ellipsis fallback, so the row
+     max stays the inner width and scrollWidth stays <= 360. */
+  .catalog-summary > div { flex-wrap: wrap; row-gap: 2px; }
+  .catalog-summary h2 { flex: 1 1 auto; min-width: 0; margin: 0; }
+  .catalog-summary > div > span {
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: 100%;
+    margin-left: 0;
+    justify-content: space-between;
+  }
+  .catalog-summary .micro-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  /* Nit 2 — schedule pill: show the full time range instead of cutting it
+     mid-time ("08:15 - 10:"). Cards are full-width here so it fits. */
+  .pill--schedule { max-width: none; white-space: normal; }
+  /* Nit 3 — QuickTips FAB below sheets/dialogs on mobile. The open More sheet
+     lives inside the sticky header's z-40 stacking context, so 35 sits it
+     truly behind the sheet while staying above its z-30 backdrop; explorer
+     50, login 80, share modal 250, toast 300 all stay above it, and board
+     content plus sticky layers stay below. The Phase 4 toast-above-FAB
+     offset is untouched. */
+  button[aria-label="Open quick tips"] { z-index: 35 !important; }
 }
 
 @media (max-width: 480px) {
@@ -1253,6 +1492,15 @@ input::placeholder, textarea::placeholder { color: var(--text-muted); }
   .segmented { max-width: 100%; overflow-x: auto; }
   .segmented button { padding: 8px 10px; font-size: 12px; min-height: 44px; }
   .timetable-agenda__item { padding: 12px; }
+  /* Slim dialogs: cut 32/24px gutters on narrow phones. */
+  .modal-backdrop, .login-backdrop { padding: 12px !important; }
+  .share-card { padding: 16px !important; }
+  .login-card { padding: 16px !important; }
+  .details-backdrop, .explorer-backdrop { padding: 12px !important; }
+  .details-body, .explorer-scroll { padding: 16px !important; }
+  .details-head, .explorer-head, .explorer-dialog-head, .explorer-dialog-foot { padding: 12px 16px !important; }
+  .explorer-detail-grid { padding: 16px !important; }
+  .timetable-panel { padding: 16px !important; }
 }
 
 @media (pointer: coarse) {
