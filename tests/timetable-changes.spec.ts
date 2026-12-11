@@ -22,13 +22,15 @@ test('one planned section compares without modifying persisted data', async ({ p
   const opener = page.getByRole('button', { name: `Details for ${title}`, exact: true });
   await expect(opener).toBeVisible();
   const stored = () => page.evaluate(() => JSON.stringify({ ...localStorage }));
+  // Startup persists the empty notes ledger independently of this dialog.
+  await expect.poll(() => page.evaluate((key) => localStorage.getItem(key), `basel-notes-v7:${programme}`)).toBe('{}');
   const before = await stored();
   await opener.click();
   const dialog = page.getByRole('dialog', { name: title });
   await dialog.getByText('Timetable changes', { exact: true }).click();
   await expect(dialog.getByText(/09:15–10:00.*Fixture old room/)).toBeVisible();
   await expect(dialog.getByText(/10:15–12:00.*Spiegelgasse 5/).first()).toBeVisible();
-  await expect(dialog.getByText(/Catalogue last reviewed/)).toBeVisible();
+  await expect(dialog.getByText(/Section last verified:/).locator('time')).toHaveAttribute('datetime', '2026-12-11');
   await expect(dialog.getByRole('link', { name: 'Open official timetable listing' })).toHaveAttribute('href', source);
   await dialog.getByRole('button', { name: 'Close course details' }).click();
   await expect(dialog).toHaveCount(0);
@@ -42,6 +44,7 @@ test('a prior snapshot stays accessible if the section is missing', async ({ pag
   await page.goto('/');
   await page.getByText('Timetable changes', { exact: true }).click();
   await expect(page.getByText(/^Unconfirmed:/)).toBeVisible();
+  await expect(page.getByText(/Section check date unavailable/)).toBeVisible();
   await expect(page.getByRole('link', { name: 'Open official timetable listing' })).toHaveAttribute('href', source);
   expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{}').section, snapshotKey))
     .toBe('missing-fixture-section');
