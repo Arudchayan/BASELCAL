@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { ASSESSMENT_CERTAINTY, assessmentsFor, formatAssessmentDate } from './assessments';
+
+describe('term-scoped assessment listings', () => {
+  it('keeps a confirmed written exam after lectures end', () => {
+    const listing = assessmentsFor('S-17164', 's2');
+    expect(listing.sourceUrl).toBe('https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306389');
+    expect(listing.entries).toContainEqual({
+      label: 'Written exam', certainty: 'confirmed',
+      slots: [{ date: '2027-06-17', time: '10:00–12:00' }],
+    });
+    expect(ASSESSMENT_CERTAINTY.confirmed).toBe('Confirmed date');
+    expect(formatAssessmentDate('2027-06-17')).toBe('17 Jun 2027');
+  });
+
+  it('does not upgrade an expected date or present possible windows as appointments', () => {
+    const ml = assessmentsFor('ML-17165', 's2');
+    expect(ml.sourceUrl).toContain('306398');
+    expect(ml.entries).toEqual([{
+      label: 'Written exam', certainty: 'expected',
+      slots: [{ date: '2027-06-15', time: '14:00–16:00' }],
+    }]);
+    expect(ASSESSMENT_CERTAINTY.expected).toBe('Expected date');
+    expect(assessmentsFor('S-17164', 's2').entries).toContainEqual({
+      label: 'Project presentations', certainty: 'window',
+      slots: [
+        { date: '2027-06-24', time: '09:00–15:00' },
+        { date: '2027-06-25', time: '09:00–15:00' },
+      ],
+    });
+    expect(ASSESSMENT_CERTAINTY.window).toBe('Possible windows');
+  });
+
+  it('keeps stale and missing dates unconfirmed without inventing slots', () => {
+    const privacy = assessmentsFor('S-67924', 's2');
+    expect(privacy.sourceUrl).toContain('306387');
+    expect(privacy.entries).toEqual([{
+      label: 'Assessment dates', certainty: 'unconfirmed',
+      note: 'The current listing still refers to last year’s assessments.',
+    }]);
+    expect(assessmentsFor('unknown-course', 's2').entries[0]).not.toHaveProperty('slots');
+    expect(ASSESSMENT_CERTAINTY.unconfirmed).toBe('Unconfirmed');
+  });
+
+  it('does not borrow this offering for another semester', () => {
+    for (const semester of ['s1', 's3', 's4'] as const) {
+      const other = assessmentsFor('S-17164', semester);
+      expect(other.sourceUrl).toBeUndefined();
+      expect(other.entries[0].certainty).toBe('unconfirmed');
+    }
+  });
+});
