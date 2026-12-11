@@ -14,6 +14,7 @@ import type { Course, PlanState, SemesterId } from './types';
 import { creditModule, SEMESTERS } from './types';
 import { courseFullLabel, displayCode } from './courseLabel';
 import { getModuleColor } from './moduleColor';
+import { AssessmentsPanel } from './AssessmentsPanel';
 import { addDays, mondayOfWeek, toIsoDate } from './scheduleDates';
 import { defaultTimetableWeek, formatWeekLabel, weekInputValue } from './ics';
 
@@ -147,6 +148,8 @@ export function Timetable({
           </button>
         </div>
       </div>
+
+      <AssessmentsPanel courses={plannedCourses} semester={activeSem} />
 
       <div className="timetable-weeknav" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
         <span className="micro-label" style={{ margin: 0 }}>Week of</span>

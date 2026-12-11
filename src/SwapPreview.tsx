@@ -57,7 +57,7 @@ export function SwapPreview({ plan, sem, participants, shortlist, onClose, onApp
       {preview && chosen && <>
         <p>Credit change: {preview.creditDelta > 0 ? '+' : ''}{preview.creditDelta} CP.</p>
         {'practical' in chosen.choice && <>
-          <p>Using the published Spring 2027 AI and ML teaching dates. {current?.practicalChoice ? '' : 'Wednesday is the comparison baseline, not a claim that you selected it.'}</p>
+          <p>Official Spring 2027 comparison: these counts use the published AI and ML sessions, including the ML practical that may be missing from your current timetable. Apply changes only the selected AI practical. {current?.practicalChoice ? '' : 'Wednesday is the comparison baseline, not a claim that you selected it.'}</p>
           <ul>{SPRING_SECTION_SOURCES.map(source => <li key={source.href}><a href={source.href} target="_blank" rel="noreferrer">{source.label}</a></li>)}</ul>
         </>}
         <ClashList title="Removed" rows={preview.removed} />

@@ -1,3 +1,4 @@
+import { courseById } from './planStorage';
 import { findConflicts, parseTimeRange } from './conflicts';
 import { addDays, mondayOfWeek, semesterRange, toIsoDate } from './scheduleDates';
 import type { Course, PlanState, SemesterId } from './types';
@@ -58,4 +59,19 @@ export function previewSwap(plan: PlanState, sem: SemesterId, id: string, choice
     remaining: [...after].filter(([key]) => before.has(key)).map(([, value]) => value),
     unpublished: missing,
   };
+}
+
+// Move controls share the same normalization, so saved and in-memory plans match.
+export function movePlannedCourse(plan: PlanState, source: SemesterId, index: number,
+  destination: SemesterId, destinationIndex = plan[destination].length): PlanState {
+  const course = plan[source][index];
+  if (source === destination || !course || plan[destination].some(item => item.id === course.id)) return plan;
+  let moved = course;
+  if (course.practicalChoice && destination !== 's2') {
+    const { practicalChoice: _termChoice, ...rest } = course;
+    moved = { ...rest, schedule: courseById(course.id)?.schedule ?? [] };
+  }
+  const next = plan[destination].slice();
+  next.splice(destinationIndex, 0, moved);
+  return { ...plan, [source]: plan[source].filter((_, i) => i !== index), [destination]: next };
 }

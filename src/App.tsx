@@ -1,4 +1,4 @@
-import { previewSwap } from './planSwap';
+import { movePlannedCourse, previewSwap } from './planSwap';
 import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { DragDropContext, Droppable, type DropResult } from '@hello-pangea/dnd';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -331,7 +331,7 @@ function App() {
   const updatePlan = (updater: (prev: PlanState) => PlanState) => {
     setPlan((prev) => {
       const next = updater(prev);
-      pushUndo(prev);
+      if (next !== prev) pushUndo(prev);
       return next;
     });
   };
@@ -523,16 +523,7 @@ function App() {
       showToast(`Already in plan: ${courseFullLabel(movedCourse)}`);
       return;
     }
-    updatePlan((prev) => {
-      const newSourceItems = Array.from(prev[sourceSem]);
-      const newDestItems = Array.from(prev[destSem]);
-      const [movedItem] = newSourceItems.splice(source.index, 1);
-      if (newDestItems.some((c) => c.id === movedItem.id)) {
-        return prev;
-      }
-      newDestItems.splice(destination.index, 0, movedItem);
-      return { ...prev, [sourceSem]: newSourceItems, [destSem]: newDestItems };
-    });
+    updatePlan(prev => movePlannedCourse(prev, sourceSem, source.index, destSem, destination.index));
     if (movedCourse && sourceSem !== destSem) {
       showToast(`Moved ${courseFullLabel(movedCourse)} → ${semShortLabel(destSem)}`, { label: 'Undo', onClick: undo });
     }
@@ -556,14 +547,7 @@ function App() {
       showToast(`Already in plan: ${courseFullLabel(movedCourse)}`);
       return;
     }
-    updatePlan((prev) => {
-      const newSourceItems = Array.from(prev[sourceSem]);
-      const newDestItems = Array.from(prev[destSem]);
-      const [movedItem] = newSourceItems.splice(index, 1);
-      if (!movedItem || newDestItems.some((c) => c.id === movedItem.id)) return prev;
-      newDestItems.push(movedItem);
-      return { ...prev, [sourceSem]: newSourceItems, [destSem]: newDestItems };
-    });
+    updatePlan(prev => movePlannedCourse(prev, sourceSem, index, destSem));
     showToast(`Moved ${courseFullLabel(movedCourse)} → ${semShortLabel(destSem)}`, { label: 'Undo', onClick: undo });
   };
 

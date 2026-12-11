@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { previewSwap, swapCandidate } from './planSwap';
+import { movePlannedCourse, previewSwap, swapCandidate } from './planSwap';
 import { courseById, planToRefs, rehydratePlan } from './planStorage';
 import type { Course, PlanState } from './types';
 
@@ -42,4 +42,18 @@ describe('date-aware swap preview', () => {
     expect(base.s2[0]).toBe(a);
     expect(swapCandidate(base, 's2', a.id, { course: b })).toBeNull();
   });
+});
+
+it('cross-semester moves clear the term override without losing credit allocation or the Undo snapshot', () => {
+  const allocated = { ...ai, allocatedModule: 'Machine Learning Foundations' as const };
+  const before = previewSwap(semester([allocated, ml]), 's2', ai.id, { practical: '13548-03' })!.plan;
+  const snapshot = structuredClone(before);
+  for (const index of [undefined, 0]) {
+    const moved = movePlannedCourse(before, 's2', 0, 's3', index);
+    expect(moved.s3).toEqual([allocated]);
+    expect(planToRefs(moved).s3).toEqual([{ id: ai.id, allocatedModule: allocated.allocatedModule, practicalChoice: undefined }]);
+    expect(rehydratePlan(planToRefs(moved))).toEqual(moved);
+    expect(before).toEqual(snapshot);
+    expect(before.s2[0].practicalChoice).toBe('13548-03');
+  }
 });
