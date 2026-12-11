@@ -157,6 +157,7 @@ export function findConflicts(
   courses: Course[],
   semester?: SemesterId,
   weekMonday?: Date,
+  allSessionPairs = false,
 ): ConflictPair[] {
   const pairs: ConflictPair[] = [];
   const seen = new Set<string>();
@@ -180,7 +181,7 @@ export function findConflicts(
         if (first && last && first > last) continue;
 
         const key = [a.course.id, b.course.id, day].sort().join('|');
-        if (seen.has(key)) continue;
+        if (!allSessionPairs && seen.has(key)) continue;
         seen.add(key);
         const hasDate = parseIsoDate(a.from) || parseIsoDate(a.until) || parseIsoDate(b.from) || parseIsoDate(b.until);
         pairs.push({

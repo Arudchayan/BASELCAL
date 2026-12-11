@@ -1,3 +1,4 @@
+import { previewSwap } from './planSwap';
 import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { DragDropContext, Droppable, type DropResult } from '@hello-pangea/dnd';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -44,6 +45,7 @@ import {
   buildPresetPlan,
   buildPlanFromStudentConfig,
   allPlannedCourses,
+  courseById,
   PLAN_DISCLAIMER,
   clearOwnerBrowserData,
 } from './planStorage';
@@ -1123,6 +1125,12 @@ function App() {
                 onExportCourse={handleExportCourse}
                 onImportUnical={() => setShowUnicalImport(true)}
                 onShowDetails={setActiveCourseDetails}
+                shortlist={shortlist.map(courseById).filter((course): course is Course => Boolean(course))}
+                onApplySwap={(sem, id, choice) => {
+                  if (!previewSwap(plan, sem, id, choice)) return;
+                  updatePlan(prev => previewSwap(prev, sem, id, choice)?.plan ?? prev);
+                  showToast('Swap applied to this semester.', { label: 'Undo', onClick: undo });
+                }}
               />
             </Suspense>
           </motion.div>
