@@ -1,5 +1,6 @@
 import type { Course, ScheduleSession, SemesterId } from './types';
 import { addDays, parseIsoDate, sessionExportRange, toIsoDate } from './scheduleDates.ts';
+import { parseClockRange } from './time.ts';
 
 export type TimedSession = ScheduleSession & {
   course: Course;
@@ -8,21 +9,8 @@ export type TimedSession = ScheduleSession & {
 };
 
 export function parseTimeRange(timeStr: string): { start: number; end: number } | null {
-  if (!timeStr) return null;
-  const parts = timeStr.split(/[-\u2013\u2014]/).map((p) => p.trim());
-  if (parts.length !== 2) return null;
-  const startParts = parts[0].split(':');
-  const endParts = parts[1].split(':');
-  if (startParts.length !== 2 || endParts.length !== 2) return null;
-  const startH = Number(startParts[0]);
-  const startM = Number(startParts[1]);
-  const endH = Number(endParts[0]);
-  const endM = Number(endParts[1]);
-  if ([startH, startM, endH, endM].some((n) => Number.isNaN(n))) return null;
-  const start = startH + startM / 60;
-  const end = endH + endM / 60;
-  if (end <= start) return null;
-  return { start, end };
+  const range = parseClockRange(timeStr);
+  return range ? { start: range.start, end: range.end } : null;
 }
 
 function overlaps(a: { start: number; end: number }, b: { start: number; end: number }): boolean {

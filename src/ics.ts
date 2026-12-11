@@ -1,6 +1,7 @@
 import type { PlanState, SemesterId } from './types';
 import { SEMESTER_IDS } from './types';
 import { addDays, mondayOfWeek, semesterRange, sessionExportRange, toIsoDate } from './scheduleDates';
+import { parseClockRange } from './time';
 export { SEMESTER_RANGES, semesterRange, sessionExportRange } from './scheduleDates';
 
 const DAY_TO_VEVENT: Record<string, string> = {
@@ -72,12 +73,6 @@ function icsUntilUTC(d: Date, hhmm: string): string {
   return icsStampUTC(new Date(utcMs));
 }
 
-function parseTime(time: string): { from: string; to: string } | null {
-  const match = time.match(/(\d{1,2}):(\d{2})\s*[-–—]\s*(\d{1,2}):(\d{2})/);
-  if (!match) return null;
-  return { from: `${pad(Number(match[1]))}:${match[2]}`, to: `${pad(Number(match[3]))}:${match[4]}` };
-}
-
 const DAY_INDEX: Record<string, number> = {
   Sunday: 0,
   Monday: 1,
@@ -136,7 +131,7 @@ export function buildIcs(
       if (courseIdFilter && !courseIdFilter.has(course.id)) continue;
       if (!course.schedule) continue;
       for (const session of course.schedule) {
-        const times = parseTime(session.time);
+        const times = parseClockRange(session.time);
         const byDay = DAY_TO_VEVENT[session.day];
         if (!times || !byDay) continue;
         const range = sessionExportRange(session, sem);

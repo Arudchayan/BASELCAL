@@ -8,6 +8,8 @@
  */
 const fs = require('fs');
 const path = require('path');
+// Same parser the timetable, clash detection and ICS export use.
+const { parseClockRange } = require('./src/time.ts');
 
 const LIVE = process.argv.includes('--live');
 const PLAN_ONLY = process.argv.includes('--plan');
@@ -183,6 +185,17 @@ async function fetchLiveDetails(vvIds) {
     pass(`Catalog detail snapshot ${String(catalogSnap.fetchedAt || '').slice(0, 10)} (${catalogSnap.ok || 0} pages)`);
   }
   const courses = loadCourses();
+
+  // Every catalogue session time must parse with the shared clock-range
+  // parser, or the app would silently drop it from the timetable, clash
+  // checks and ICS export.
+  const badTimes = courses.flatMap((course) =>
+    (course.schedule || [])
+      .filter((session) => !parseClockRange(session.time))
+      .map((session) => `${course.id} ${session.day} "${session.time}"`),
+  );
+  if (badTimes.length) fail(`Unparseable session time(s): ${badTimes.join('; ')}`);
+  else pass('All catalogue session times are valid clock ranges');
   const planIds = PLAN_ONLY ? loadPlanIds() : null;
   const targets = courses.filter((course) => {
     if (synthetic.has(course.id)) return false;
