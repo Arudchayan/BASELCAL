@@ -1,3 +1,4 @@
+import type { PracticalChoice } from './sectionChoices';
 import type { COURSES } from './courses';
 import examplePlan from './examplePlan.json';
 
@@ -32,6 +33,7 @@ export type Course = Omit<(typeof COURSES)[0], 'scheduleStatus'> & {
   syllabus?: string[];
   schedule?: ScheduleSession[];
   scheduleStatus?: ScheduleStatus;
+  practicalChoice?: PracticalChoice;
   provenance?: { lastVerified?: string; source?: string; stale?: boolean };
   verifiedAt?: string;
   /** Official modules in which this course may be credited. `module` remains the default. */

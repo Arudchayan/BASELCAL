@@ -1,3 +1,4 @@
+import { springPractical, type PracticalChoice } from './sectionChoices';
 import { COURSES } from './courses';
 import { DEFAULT_PROGRAMME_ID, isEnabledProgrammeId } from './degrees/registry';
 import type { ProgrammeId } from './degrees/types';
@@ -127,7 +128,7 @@ export type PlanExport = {
   admissionTarget?: number;
 };
 
-export type SerializedCourseRef = string | { id: string; allocatedModule?: CourseModule };
+export type SerializedCourseRef = string | { id: string; allocatedModule?: CourseModule; practicalChoice?: PracticalChoice };
 export type SerializedPlan = Record<SemesterId, SerializedCourseRef[]>;
 
 export const PLAN_DISCLAIMER =
@@ -216,7 +217,9 @@ export function rehydratePlanDetailed(
         droppedIds.push(id);
         continue;
       }
-      plan[sem].push(allocatedModule ? { ...course, allocatedModule } : course);
+      const practical = typeof item === 'object' && item ? (item as { practicalChoice?: unknown }).practicalChoice : undefined;
+      const plannedCourse = springPractical(course, sem, practical) ?? course;
+      plan[sem].push(allocatedModule ? { ...plannedCourse, allocatedModule } : plannedCourse);
       used.add(id);
       if (course.projectVariantGroup) usedProjectGroups.add(course.projectVariantGroup);
     }
@@ -327,8 +330,8 @@ export function buildPlanFromStudentConfig(config: StudentConfig): RehydrateResu
 }
 
 export function planToRefs(plan: PlanState): SerializedPlan {
-  const serialize = (course: Course): SerializedCourseRef => course.allocatedModule
-    ? { id: course.id, allocatedModule: course.allocatedModule }
+  const serialize = (course: Course): SerializedCourseRef => course.allocatedModule || course.practicalChoice
+    ? { id: course.id, allocatedModule: course.allocatedModule, practicalChoice: course.practicalChoice }
     : course.id;
   return {
     s1: plan.s1.map(serialize),
