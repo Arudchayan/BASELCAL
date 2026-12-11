@@ -271,7 +271,7 @@ export const COURSES = [
     "type": "Foundation",
     "note": "Strong for numerical/scientific ML and simulation-heavy PhD work. — syllabus generic (VV snippet not scraped; low confidence)",
     "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=302777",
-    "verifiedAt": "2026-12-11",
+    "timetableVerifiedAt": "2026-12-11",
     "description": "Numerical methods for the solution of elliptic and parabolic partial differential equations. The focus of the course lies on finite element methods, implementation, and convergence theory.",
     "prerequisites": "Analysis und Lineare Algebra oder Mathematische Methoden I-IV, Einführung in die Numerik, Numerik der Differentialgleichungen. Knowledge of a programming language, e.g. Matlab.",
     "exam": "continuous assessment — PASS/FAIL: Solving the weekly homework + 30 min oral exam in January/February 2026.",

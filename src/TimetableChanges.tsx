@@ -28,7 +28,7 @@ export function TimetableChanges({ programmeId, section, current, saved, onSaved
     ? null : timetableSnapshot(current);
   const comparison = compareTimetable(baseline, snapshot);
   const link = alternate ? null : (baseline?.listing ?? sectionLink);
-  const verified = snapshot ? current?.provenance?.lastVerified ?? current?.verifiedAt : undefined;
+  const verified = snapshot ? current?.timetableVerifiedAt : undefined;
   const catalogueReviewed = COVERAGE_POLICY.lastVerified.date;
 
   function saveBaseline() {
@@ -47,8 +47,8 @@ export function TimetableChanges({ programmeId, section, current, saved, onSaved
     <details>
       <summary>Timetable changes</summary>
       {baseline && <p>Snapshot saved <time dateTime={baseline.savedOn}>{baseline.savedOn}</time>.</p>}
-      <p>{verified ? <>Section last verified: <time dateTime={verified}>{verified}</time>.</> :
-        <>Catalogue last reviewed: <time dateTime={catalogueReviewed}>{catalogueReviewed}</time>. Section check date unavailable.</>}
+      <p>{verified ? <>Timetable last verified: <time dateTime={verified}>{verified}</time>.</> :
+        <>Catalogue last reviewed: <time dateTime={catalogueReviewed}>{catalogueReviewed}</time>. Timetable check date unavailable.</>}
         {' '}This compares the catalogue’s weekly slots, not a live timetable check.</p>
       {comparison.kind === 'unconfirmed' && (
         <p>{alternate
