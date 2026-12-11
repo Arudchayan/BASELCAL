@@ -1,0 +1,86 @@
+import { parseIsoDate } from './scheduleDates';
+import { parseClockRange } from './time';
+import type { SemesterId } from './types';
+
+type AssessmentSlot = { date: string; time: string };
+type Assessment = { label: string } & (
+  | { certainty: 'confirmed' | 'expected'; slots: readonly [AssessmentSlot] }
+  | { certainty: 'window'; slots: readonly AssessmentSlot[] }
+  | { certainty: 'unconfirmed'; note: string }
+);
+type AssessmentListing = {
+  sourceUrl?: string;
+  entries: readonly Assessment[];
+};
+
+export const ASSESSMENT_CERTAINTY = {
+  confirmed: 'Confirmed date',
+  expected: 'Expected date',
+  window: 'Possible windows',
+  unconfirmed: 'Unconfirmed',
+} as const satisfies Record<Assessment['certainty'], string>;
+
+const unconfirmed: Assessment = {
+  label: 'Assessment dates',
+  certainty: 'unconfirmed',
+  note: 'No dates verified for this semester.',
+};
+
+const vvUrl = (offering: number) =>
+  `https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=${offering}`;
+
+// Verified against the term-specific VV listings on 2026-12-11. Keep this
+// separate from recurring teaching sessions and free-text catalogue exam notes.
+const spring2027: Record<string, AssessmentListing> = {
+  'S-17164': {
+    sourceUrl: vvUrl(306389),
+    entries: [
+      { label: 'Exam admission test', certainty: 'confirmed', slots: [{ date: '2027-04-15', time: '10:15–12:00' }] },
+      { label: 'Written exam', certainty: 'confirmed', slots: [{ date: '2027-06-17', time: '10:00–12:00' }] },
+      {
+        label: 'Project presentations',
+        certainty: 'window',
+        slots: [
+          { date: '2027-06-24', time: '09:00–15:00' },
+          { date: '2027-06-25', time: '09:00–15:00' },
+        ],
+      },
+    ],
+  },
+  'ML-17165': {
+    sourceUrl: vvUrl(306398),
+    entries: [
+      { label: 'Written exam', certainty: 'expected', slots: [{ date: '2027-06-15', time: '14:00–16:00' }] },
+    ],
+  },
+  'S-67924': {
+    sourceUrl: vvUrl(306387),
+    entries: [{ ...unconfirmed, note: 'The current listing still refers to last year’s assessments.' }],
+  },
+};
+
+export function assessmentsFor(courseId: string, semester: SemesterId): AssessmentListing {
+  // S2 is Spring 2027 in this cohort. June assessments can be valid after
+  // lectures end. The academic semester itself runs through July 31.
+  const listing = semester === 's2' && Object.hasOwn(spring2027, courseId) ? spring2027[courseId] : undefined;
+  if (!listing) return { entries: [unconfirmed] };
+
+  return {
+    sourceUrl: listing.sourceUrl,
+    entries: listing.entries.map((entry) => {
+      if (entry.certainty === 'unconfirmed') return entry;
+      const datesVerified = entry.slots.length > 0 && entry.slots.every(({ date, time }) =>
+        date >= '2027-02-01' && date <= '2027-07-31' && parseIsoDate(date) !== null && parseClockRange(time) !== null,
+      );
+      return datesVerified ? entry : { ...unconfirmed, label: entry.label };
+    }),
+  };
+}
+
+const dateFormat = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+});
+
+export function formatAssessmentDate(date: string): string {
+  return dateFormat.format(new Date(`${date}T00:00:00Z`));
+}

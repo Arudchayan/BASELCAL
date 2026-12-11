@@ -1,3 +1,5 @@
+import { SwapPreview } from './SwapPreview';
+import type { SwapChoice } from './planSwap';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { BookOpen, Calendar, AlertTriangle, ChevronLeft, ChevronRight, Download } from 'lucide-react';
 import {
@@ -12,6 +14,7 @@ import type { Course, PlanState, SemesterId } from './types';
 import { creditModule, SEMESTERS } from './types';
 import { courseFullLabel, displayCode } from './courseLabel';
 import { getModuleColor } from './moduleColor';
+import { AssessmentsPanel } from './AssessmentsPanel';
 import { addDays, mondayOfWeek, toIsoDate } from './scheduleDates';
 import { defaultTimetableWeek, formatWeekLabel, weekInputValue } from './ics';
 
@@ -49,6 +52,8 @@ export function Timetable({
   onExportCourse,
   onImportUnical,
   onShowDetails,
+  shortlist,
+  onApplySwap,
 }: {
   plan: PlanState;
   activeSem: SemesterId;
@@ -57,6 +62,8 @@ export function Timetable({
   onExportCourse: (courseId: string) => void;
   onImportUnical?: () => void;
   onShowDetails?: (course: Course) => void;
+  shortlist: Course[];
+  onApplySwap: (sem: SemesterId, id: string, choice: SwapChoice) => void;
 }) {
   const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
   const HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
@@ -69,8 +76,10 @@ export function Timetable({
   const showGridScrollHint = !isNarrow && isBelow860;
   const [weekMonday, setWeekMonday] = useState(() => defaultTimetableWeek(activeSem));
   const conflicts = findConflicts(plannedCourses, activeSem, weekMonday);
+  const [swap, setSwap] = useState<Course[] | null>(null);
 
   useEffect(() => {
+    setSwap(null);
     setWeekMonday(defaultTimetableWeek(activeSem));
   }, [activeSem]);
 
@@ -139,6 +148,8 @@ export function Timetable({
           </button>
         </div>
       </div>
+
+      <AssessmentsPanel courses={plannedCourses} semester={activeSem} />
 
       <div className="timetable-weeknav" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
         <span className="micro-label" style={{ margin: 0 }}>Week of</span>
@@ -222,11 +233,18 @@ export function Timetable({
                 <strong>{c.day}</strong>: {courseFullLabel(c.courseA)} ({c.timeA}) overlaps{' '}
                 {courseFullLabel(c.courseB)} ({c.timeB})
                 {c.dateWindow && <> · {formatConflictWindow(c.dateWindow)}</>}
+                {' '}<button type="button" className="btn btn--ghost" onClick={() => setSwap(c.courseA.id === c.courseB.id ? [c.courseA] : [c.courseA, c.courseB])}>Try a swap</button>
               </li>
             ))}
           </ul>
         </div>
       )}
+
+      {swap && <SwapPreview plan={plan} sem={activeSem} participants={swap} shortlist={shortlist}
+        onClose={() => setSwap(null)} onApply={(id, choice) => {
+          onApplySwap(activeSem, id, choice);
+          setSwap(null);
+        }} />}
 
       <div style={{ display: 'flex', gap: '16px', marginBottom: '16px', flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>

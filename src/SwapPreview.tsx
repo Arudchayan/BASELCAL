@@ -1,0 +1,75 @@
+import { useId, useRef, useState } from 'react';
+import type { Course, PlanState, SemesterId } from './types';
+import { courseFullLabel } from './courseLabel';
+import { previewSwap, swapCandidate, type DatedClash, type SwapChoice } from './planSwap';
+import { AI_PRACTICALS, SPRING_SECTION_SOURCES } from './sectionChoices';
+import { useFocusTrap } from './useFocusTrap';
+
+function ClashList({ title, rows }: { title: string; rows: DatedClash[] }) {
+  return <details open={rows.length > 0 && title !== 'Remaining'} style={{ marginTop: 8 }}>
+    <summary>{title} ({rows.length})</summary>
+    {rows.length ? <ul>{rows.map(({ date, a, b, timeA, timeB }) =>
+      <li key={JSON.stringify([date, a.id, b.id, timeA, timeB])}>{date}: {courseFullLabel(a)} ({timeA}) and {courseFullLabel(b)} ({timeB})</li>
+    )}</ul> : <p>None in the currently published times.</p>}
+  </details>;
+}
+
+export function SwapPreview({ plan, sem, participants, shortlist, onClose, onApply }: {
+  plan: PlanState; sem: SemesterId; participants: Course[]; shortlist: Course[];
+  onClose: () => void; onApply: (id: string, choice: SwapChoice) => void;
+}) {
+  const [id, setId] = useState(participants[0].id);
+  const [selection, setSelection] = useState('');
+  const current = plan[sem].find(item => item.id === id);
+  const dialog = useRef<HTMLDivElement>(null);
+  const first = useRef<HTMLSelectElement>(null);
+  const titleId = useId();
+  useFocusTrap(dialog, { onEscape: onClose, initialFocusRef: first });
+  const choices: { key: string; label: string; choice: SwapChoice }[] = shortlist.map(course => ({
+    key: course.id, label: courseFullLabel(course), choice: { course },
+  }));
+  if (current?.id === 'ML-13548' && sem === 's2') {
+    for (const [index, practical] of AI_PRACTICALS.entries()) {
+      choices.push({ key: practical, label: `${index === 0 ? 'Wednesday' : 'Friday'} AI practical (${practical})`, choice: { practical } });
+    }
+  }
+  const available = choices.filter(item => swapCandidate(plan, sem, id, item.choice));
+  const chosen = available.find(item => item.key === selection);
+  const preview = chosen && previewSwap(plan, sem, id, chosen.choice);
+  return <div className="modal-backdrop" onClick={onClose}>
+    <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby={titleId}
+      className="glass-panel share-card" onClick={event => event.stopPropagation()}
+      style={{ maxHeight: '85vh', overflowY: 'auto' }}>
+      <h2 id={titleId}>Try a swap</h2>
+      <p>Preview this semester. The plan and exports change only if you apply. This does not check seats or enrol you.</p>
+      <label>Replace or change section for{' '}
+        <select ref={first} value={id} onChange={event => { setId(event.target.value); setSelection(''); }}>
+          {participants.map(course => <option key={course.id} value={course.id}>{courseFullLabel(course)}</option>)}
+        </select>
+      </label>
+      <label>Alternative{' '}
+        <select value={selection} onChange={event => setSelection(event.target.value)}>
+          <option value="">Select a shortlisted course or section</option>
+          {available.map(option => <option key={option.key} value={option.key}>{option.label}</option>)}
+        </select>
+      </label>
+      {!available.length && <p>No eligible alternative. Add an unplanned course to your wishlist to compare it.</p>}
+      {preview && chosen && <>
+        <p>Credit change: {preview.creditDelta > 0 ? '+' : ''}{preview.creditDelta} CP.</p>
+        {'practical' in chosen.choice && <>
+          <p>Official Spring 2027 comparison: these counts use the published AI and ML sessions, including the ML practical that may be missing from your current timetable. Apply changes only the selected AI practical. {current?.practicalChoice ? '' : 'Wednesday is the comparison baseline, not a claim that you selected it.'}</p>
+          <ul>{SPRING_SECTION_SOURCES.map(source => <li key={source.href}><a href={source.href} target="_blank" rel="noreferrer">{source.label}</a></li>)}</ul>
+        </>}
+        <ClashList title="Removed" rows={preview.removed} />
+        <ClashList title="Introduced" rows={preview.introduced} />
+        <ClashList title="Remaining" rows={preview.remaining} />
+        {!!preview.unpublished.length && <p>Times unpublished or unavailable: {preview.unpublished.map(courseFullLabel).join('; ')}. These courses may have other clashes.</p>}
+        <p className="micro">Undated catalogue times are projected over the teaching period; confirm them in the course directory.</p>
+      </>}
+      <div style={{ display: 'flex', gap: 8 }}>
+        <button type="button" className="btn btn--ghost" onClick={onClose}>Cancel</button>
+        <button type="button" className="btn" disabled={!preview} onClick={() => chosen && onApply(id, chosen.choice)}>Apply swap</button>
+      </div>
+    </div>
+  </div>;
+}

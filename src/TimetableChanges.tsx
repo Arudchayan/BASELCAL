@@ -15,7 +15,7 @@ function SlotList({ slots }: { slots: ScheduleSession[] }) {
 
 export function TimetableChanges({ programmeId, section, current, saved, onSaved }: {
   programmeId: string;
-  section: Pick<Course, 'id' | 'title' | 'url'>;
+  section: Pick<Course, 'id' | 'title' | 'url' | 'practicalChoice'>;
   current?: Course;
   saved: SavedTimetable | null;
   onSaved: (snapshot: SavedTimetable) => void;
@@ -23,10 +23,11 @@ export function TimetableChanges({ programmeId, section, current, saved, onSaved
   const baseline = saved?.section === section.id ? saved : null;
   const [storageError, setStorageError] = useState(false);
   const sectionLink = officialTimetableLink(section.url);
-  const snapshot = isStaleWatch(section.id) || sectionLink !== officialTimetableLink(current?.url)
+  const alternate = Boolean(section.practicalChoice);
+  const snapshot = alternate || isStaleWatch(section.id) || sectionLink !== officialTimetableLink(current?.url)
     ? null : timetableSnapshot(current);
   const comparison = compareTimetable(baseline, snapshot);
-  const link = baseline?.listing ?? sectionLink;
+  const link = alternate ? null : (baseline?.listing ?? sectionLink);
   const verified = snapshot ? current?.provenance?.lastVerified ?? current?.verifiedAt : undefined;
   const catalogueReviewed = COVERAGE_POLICY.lastVerified.date;
 
@@ -50,7 +51,9 @@ export function TimetableChanges({ programmeId, section, current, saved, onSaved
         <>Catalogue last reviewed: <time dateTime={catalogueReviewed}>{catalogueReviewed}</time>. Section check date unavailable.</>}
         {' '}This compares the catalogue’s weekly slots, not a live timetable check.</p>
       {comparison.kind === 'unconfirmed' && (
-        <p>Unconfirmed: the same listing, its time or its room could not be confirmed in the current catalogue. This does not mean the section was cancelled.</p>
+        <p>{alternate
+          ? 'Unconfirmed: the selected practical is not in the bundled catalogue comparison. Your saved snapshot has not changed.'
+          : 'Unconfirmed: the same listing, its time or its room could not be confirmed in the current catalogue. This does not mean the section was cancelled.'}</p>
       )}
       {comparison.kind === 'no-baseline' && (
         <>

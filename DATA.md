@@ -59,3 +59,13 @@ Run `npm run audit:catalog` / `npm run refresh:catalog` to scrape **every** cata
 - Lecture vs practical pairs often share a **title** but differ in CP — check the CP badge.
 - The Fall 2026 module tree cross-lists courses 12246, 15731, 19300, 45401, and 66937; their foundation classification is therefore valid even when they also appear under Electives.
 - `course_evaluations.md` holds human/agent audit notes (VV coverage, stale offerings, module conflicts).
+
+## Assessment dates panel
+
+`src/assessments.ts` records a small set of dates verified against the official
+VV offering for the selected term. Its Spring 2027 examples were checked on
+11 December 2026. Do not copy dates from an older offering or infer a date
+from the weekly schedule. Leave unsupported dates unconfirmed, keep dates VV
+calls expected tentative, and group project-presentation windows as options
+rather than individual appointments. This list is not used for recurring
+teaching events, clashes, credits, or calendar export.

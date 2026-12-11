@@ -69,3 +69,24 @@ test('first capture is explicit and uses a separate key', async ({ page }) => {
   await expect(dialog.getByText('No timetable differences from your saved snapshot.')).toBeVisible();
   expect(await read(snapshotKey)).toBe(persisted);
 });
+
+test('an applied practical is not compared with the bundled lecture', async ({ page }) => {
+  await page.addInitScript(({ planKey, snapshotKey }) => {
+    localStorage.setItem(planKey, JSON.stringify({ s1: [], s2: [{ id: 'ML-13548', practicalChoice: '13548-03' }], s3: [], s4: [] }));
+    localStorage.setItem(snapshotKey, JSON.stringify({
+      section: 'ML-13548', title: 'Foundations of Artificial Intelligence',
+      listing: 'https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297690',
+      savedOn: '2026-12-01',
+      slots: [{ day: 'Monday', time: '16:15–18:00', room: 'Fixture lecture' }],
+    }));
+  }, { planKey, snapshotKey });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Details for Foundations of Artificial Intelligence', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Foundations of Artificial Intelligence', exact: true });
+  await dialog.getByText('Timetable changes', { exact: true }).click();
+  await expect(dialog.getByText(/Unconfirmed: the selected practical/)).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Save timetable snapshot' })).toHaveCount(0);
+  await expect(dialog.getByRole('link', { name: 'Open official timetable listing' })).toHaveCount(0);
+  const saved = await page.evaluate((key) => localStorage.getItem(key), snapshotKey);
+  expect(JSON.parse(saved ?? '{}').slots[0].room).toBe('Fixture lecture');
+});
