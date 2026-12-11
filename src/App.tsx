@@ -27,7 +27,7 @@ import {
 } from './studentConfig';
 import { LoginModal } from './LoginModal';
 import { matchesSemesterFilter, parseOffering } from './offering';
-import { findConflicts } from './conflicts';
+import { findConflicts, formatConflictWindow } from './conflicts';
 import {
   STORAGE_KEYS,
   ensurePlanMigrated,
@@ -724,7 +724,7 @@ function App() {
           if (imported.shortlist) setShortlist(imported.shortlist);
           const courses = allPlannedCourses(imported.plan);
           const ev = evaluatePack(courses, packRules, nextAdmission);
-          const conflictCount = SEMESTER_IDS.reduce((n, sem) => n + findConflicts(imported.plan[sem]).length, 0);
+          const conflictCount = SEMESTER_IDS.reduce((n, sem) => n + findConflicts(imported.plan[sem], sem).length, 0);
           const disputedCount = courses.filter((c) => isDisputedModule(c.id)).length;
           const missingSched = courses.filter(
             (c) =>
@@ -914,7 +914,7 @@ function App() {
                       const max = SEM_LOAD_MAX[semId];
                       const ratio = cp / max;
                       const loadColor = ratio > 1.05 ? 'var(--bad)' : ratio > 0.95 ? 'var(--warn)' : 'var(--module-math)';
-                      const semConflicts = findConflicts(plan[semId]);
+                      const semConflicts = findConflicts(plan[semId], semId);
                       return (
                         <details
                           key={sem.id}
@@ -932,7 +932,7 @@ function App() {
                                 <h3 style={{ fontSize: 13.5 }}>{sem.title}</h3>
                                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
                                   {semConflicts.length > 0 && (
-                                    <span className="pill pill--red semester-conflict">
+                                    <span className="pill pill--red semester-conflict" title={semConflicts.map((conflict) => formatConflictWindow(conflict.dateWindow)).filter(Boolean).map((window) => `Example matching window: ${window}`).join("; ") || undefined}>
                                       {semConflicts.length} {semConflicts.length === 1 ? 'conflict' : 'conflicts'}
                                     </span>
                                   )}

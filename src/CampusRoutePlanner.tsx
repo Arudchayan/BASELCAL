@@ -11,7 +11,7 @@ import {
 } from './campusLocations';
 import { configuredHome } from './studentConfig';
 import { HOME_STORAGE_KEY } from './planStorage';
-import type { Course } from './types';
+import type { Course, SemesterId } from './types';
 import { courseFullLabel } from './courseLabel';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
@@ -116,7 +116,7 @@ function suggestLibrary(current: LocatedSession, next: LocatedSession, gapMinute
   return options[0] ?? null;
 }
 
-export function CampusRoutePlanner({ courses, weekMonday }: { courses: Course[]; weekMonday: Date }) {
+export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses: Course[]; weekMonday: Date; semester: SemesterId }) {
   const [home, setHome] = useState<SavedHome | null>(loadHome);
   const [isSettingHome, setIsSettingHome] = useState(false);
   // Map stays expanded by default (current UX); the toggle only hides it.
@@ -140,10 +140,10 @@ export function CampusRoutePlanner({ courses, weekMonday }: { courses: Course[];
     };
   }, []);
   const dailySessions = useMemo(
-    () => Object.fromEntries(DAYS.map((day) => [day, collectDaySessions(courses, day, weekMonday)
+    () => Object.fromEntries(DAYS.map((day) => [day, collectDaySessions(courses, day, weekMonday, semester)
       .sort(compareSessions)
       .map((session) => ({ ...session, place: campusPlaceForRoom(session.room) }))])),
-    [courses, weekMonday],
+    [courses, weekMonday, semester],
   ) as Record<string, RouteSession[]>;
 
   const availableDays = DAYS.filter((day) => dailySessions[day].length > 0);

@@ -1,6 +1,7 @@
-import type { PlanState, ScheduleSession, SemesterId } from './types';
+import type { PlanState, SemesterId } from './types';
 import { SEMESTER_IDS } from './types';
-import { addDays, mondayOfWeek, parseIsoDate, toIsoDate } from './scheduleDates';
+import { addDays, mondayOfWeek, semesterRange, sessionExportRange, toIsoDate } from './scheduleDates';
+export { SEMESTER_RANGES, semesterRange, sessionExportRange } from './scheduleDates';
 
 const DAY_TO_VEVENT: Record<string, string> = {
   Monday: 'MO',
@@ -11,8 +12,6 @@ const DAY_TO_VEVENT: Record<string, string> = {
   Saturday: 'SA',
   Sunday: 'SU',
 };
-
-type Range = { start: Date; until: Date };
 
 const TZID = 'Europe/Zurich';
 
@@ -36,18 +35,6 @@ const VTIMEZONE = [
   'END:STANDARD',
   'END:VTIMEZONE',
 ];
-
-/** Official University of Basel teaching periods for this Fall 2026 cohort. */
-export const SEMESTER_RANGES: Record<SemesterId, Range> = {
-  s1: { start: new Date(2026, 8, 14), until: new Date(2026, 11, 18) },
-  s2: { start: new Date(2027, 1, 22), until: new Date(2027, 5, 4) },
-  s3: { start: new Date(2027, 8, 20), until: new Date(2027, 11, 23) },
-  s4: { start: new Date(2028, 1, 21), until: new Date(2028, 5, 2) },
-};
-
-export function semesterRange(sem: SemesterId): Range {
-  return SEMESTER_RANGES[sem];
-}
 
 function pad(n: number): string {
   return n.toString().padStart(2, '0');
@@ -107,28 +94,6 @@ function firstDateOnDay(from: Date, day: string): Date | null {
   const d = new Date(from);
   d.setDate(d.getDate() + ((target - d.getDay() + 7) % 7));
   return d;
-}
-
-function maxDate(a: Date, b: Date): Date {
-  return a.getTime() >= b.getTime() ? a : b;
-}
-
-function minDate(a: Date, b: Date): Date {
-  return a.getTime() <= b.getTime() ? a : b;
-}
-
-/** Effective recurrence window for one session within a plan semester. */
-export function sessionExportRange(
-  session: ScheduleSession,
-  sem: SemesterId,
-): { start: Date; until: Date } | null {
-  const { start: semStart, until: semUntil } = semesterRange(sem);
-  const from = parseIsoDate(session.from) ?? semStart;
-  const until = parseIsoDate(session.until) ?? semUntil;
-  const start = maxDate(semStart, from);
-  const end = minDate(semUntil, until);
-  if (end < start) return null;
-  return { start, until: end };
 }
 
 function icsEscape(text: string): string {

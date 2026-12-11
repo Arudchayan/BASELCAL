@@ -1,5 +1,5 @@
-import type { Course, ScheduleSession } from './types';
-import { sessionActiveInWeek } from './scheduleDates.ts';
+import type { Course, ScheduleSession, SemesterId } from './types';
+import { addDays, parseIsoDate, sessionExportRange, toIsoDate } from './scheduleDates.ts';
 
 export type TimedSession = ScheduleSession & {
   course: Course;
@@ -88,17 +88,56 @@ export function assignColumns(sessions: TimedSession[]): Array<{ colIndex: numbe
   }));
 }
 
+const CLASH_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'] as const;
+const MEETING_DAYS: readonly string[] = [...CLASH_DAYS, 'Saturday', 'Sunday'];
+
+type SessionWindow = { start: Date | null; until: Date | null };
+
+function meetingWindow(session: ScheduleSession, semester?: SemesterId): SessionWindow | null {
+  if (semester) return sessionExportRange(session, semester);
+  const start = parseIsoDate(session.from);
+  const until = parseIsoDate(session.until);
+  return start && until && start > until ? null : { start, until };
+}
+
+/** The actual scheduled weekday, not any overlap with the Monday–Sunday window. */
+export function sessionMeetsInWeek(session: ScheduleSession, weekMonday: Date, semester?: SemesterId): boolean {
+  const day = MEETING_DAYS.indexOf(session.day);
+  if (day < 0) return false;
+  if (!parseIsoDate(session.from) && !parseIsoDate(session.until)) return true;
+  const date = addDays(weekMonday, day);
+  const window = meetingWindow(session, semester);
+  return window !== null && (!window.start || date >= window.start) && (!window.until || date <= window.until);
+}
+
+function maxStart(a: Date | null, b: Date | null): Date | null {
+  return a && b ? (a >= b ? a : b) : a ?? b;
+}
+
+function minEnd(a: Date | null, b: Date | null): Date | null {
+  return a && b ? (a <= b ? a : b) : a ?? b;
+}
+
+function firstMeeting(start: Date, weekday: number): Date {
+  return addDays(start, (weekday - start.getDay() + 7) % 7);
+}
+
+function lastMeeting(until: Date, weekday: number): Date {
+  return addDays(until, -((until.getDay() - weekday + 7) % 7));
+}
+
 export function collectDaySessions(
   courses: Course[],
   day: string,
   weekMonday?: Date | null,
+  semester?: SemesterId,
 ): TimedSession[] {
   const out: TimedSession[] = [];
   for (const course of courses) {
     // Synthetic contracts/thesis have empty schedule → naturally excluded, no clash
     for (const sess of course.schedule || []) {
       if (sess.day !== day) continue;
-      if (weekMonday && !sessionActiveInWeek(sess, weekMonday)) continue;
+      if (weekMonday && !sessionMeetsInWeek(sess, weekMonday, semester)) continue;
       const range = parseTimeRange(sess.time);
       if (!range) continue;
       // Include sessions even outside 08–19 so they appear in conflict reports
@@ -114,29 +153,55 @@ export type ConflictPair = {
   timeB: string;
   courseA: Course;
   courseB: Course;
+  dateWindow: { from: string; until: string } | null;
 };
 
-export function findConflicts(courses: Course[]): ConflictPair[] {
-  const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+export function formatConflictWindow(window: ConflictPair['dateWindow']): string | null {
+  if (!window) return null;
+  const format = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
+  const from = parseIsoDate(window.from);
+  const until = parseIsoDate(window.until);
+  if (!from || !until) return null;
+  return window.from === window.until ? format.format(from) : `${format.format(from)} – ${format.format(until)}`;
+}
+
+export function findConflicts(
+  courses: Course[],
+  semester?: SemesterId,
+  weekMonday?: Date,
+): ConflictPair[] {
   const pairs: ConflictPair[] = [];
   const seen = new Set<string>();
 
-  for (const day of days) {
-    const sessions = collectDaySessions(courses, day);
+  for (const [index, day] of CLASH_DAYS.entries()) {
+    const sessions = collectDaySessions(courses, day, weekMonday, semester);
+    const weekday = index + 1;
+    const windows = sessions.map((session) => meetingWindow(session, semester));
     for (let i = 0; i < sessions.length; i++) {
       for (let j = i + 1; j < sessions.length; j++) {
         const a = sessions[i];
         const b = sessions[j];
-        if (!overlaps(a, b)) continue;
+        const aWindow = windows[i];
+        const bWindow = windows[j];
+        if (!overlaps(a, b) || !aWindow || !bWindow) continue;
+
+        const start = maxStart(aWindow.start, bWindow.start);
+        const until = minEnd(aWindow.until, bWindow.until);
+        const first = start && firstMeeting(start, weekday);
+        const last = until && lastMeeting(until, weekday);
+        if (first && last && first > last) continue;
+
         const key = [a.course.id, b.course.id, day].sort().join('|');
         if (seen.has(key)) continue;
         seen.add(key);
+        const hasDate = parseIsoDate(a.from) || parseIsoDate(a.until) || parseIsoDate(b.from) || parseIsoDate(b.until);
         pairs.push({
           day,
           timeA: a.time,
           timeB: b.time,
           courseA: a.course,
           courseB: b.course,
+          dateWindow: hasDate && first && last ? { from: toIsoDate(first), until: toIsoDate(last) } : null,
         });
       }
     }

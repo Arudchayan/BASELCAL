@@ -558,3 +558,37 @@ test.describe('Degree accuracy & storage', () => {
     expect(ics).not.toContain('64323');
   });
 });
+
+
+test('finds only clashes sharing an actual meeting date', async ({ page }) => {
+  await page.goto('/');
+  const result = await page.evaluate(async () => {
+    const { collectDaySessions, findConflicts, formatConflictWindow } = await import('/src/conflicts.ts');
+    const a = (from?: string, until?: string, start = '14:00') => ({ day: 'Wednesday', room: 'Synthetic', time: `${start}–16:00`, from, until });
+    const b = (from?: string, until?: string) => ({ day: 'Wednesday', room: 'Synthetic', time: '15:00–17:00', from, until });
+    const meet = (left: ReturnType<typeof a>, right: ReturnType<typeof b>) => [
+      { id: 'synthetic-a', title: 'A', schedule: [left] },
+      { id: 'synthetic-b', title: 'B', schedule: [right] },
+    ] as Parameters<typeof findConflicts>[0];
+    const week = new Date(2027, 2, 1);
+    const touch = meet(a('2027-02-22', '2027-03-03'), b('2027-03-03', '2027-03-31'));
+    const later = meet(a('2027-03-04', '2027-03-05'), b('2027-03-04', '2027-03-05'));
+    const outOfTerm = meet(a('2027-06-09', '2027-06-09'), b('2027-06-09', '2027-06-09'));
+    return {
+      outsideSemester: collectDaySessions(outOfTerm, 'Wednesday', new Date(2027, 5, 7), 's2').length,
+      disjoint: findConflicts(meet(a('2027-02-22', '2027-03-02'), b('2027-03-04', '2027-03-31')), 's2').length,
+      later: findConflicts(later, 's2').length,
+      laterGrid: collectDaySessions(later, 'Wednesday', week, 's2').length,
+      touch: findConflicts(touch, 's2', week).map((x) => x.dateWindow),
+      touchGrid: collectDaySessions(touch, 'Wednesday', week, 's2').length,
+      nextWeek: findConflicts(touch, 's2', new Date(2027, 2, 8)).length,
+      undated: findConflicts(meet(a(), b()), 's2', week).map((x) => x.dateWindow),
+      message: formatConflictWindow(findConflicts(touch, 's2')[0].dateWindow),
+    };
+  });
+  expect(result).toEqual({
+    outsideSemester: 0, disjoint: 0, later: 0, laterGrid: 0,
+    touch: [{ from: '2027-03-03', until: '2027-03-03' }], touchGrid: 2,
+    nextWeek: 0, undated: [null], message: '3 Mar',
+  });
+});

@@ -4,13 +4,15 @@ import {
   assignColumns,
   collectDaySessions,
   findConflicts,
+  formatConflictWindow,
   isMandatoryAttendance,
+  sessionMeetsInWeek,
 } from './conflicts';
 import type { Course, PlanState, SemesterId } from './types';
 import { creditModule, SEMESTERS } from './types';
 import { courseFullLabel, displayCode } from './courseLabel';
 import { getModuleColor } from './moduleColor';
-import { addDays, mondayOfWeek, sessionActiveInWeek, toIsoDate } from './scheduleDates';
+import { addDays, mondayOfWeek, toIsoDate } from './scheduleDates';
 import { defaultTimetableWeek, formatWeekLabel, weekInputValue } from './ics';
 
 // Leaflet (via CampusRoutePlanner) is code-split so the timetable chunk stays
@@ -61,12 +63,12 @@ export function Timetable({
   const HOUR_HEIGHT = 60;
 
   const plannedCourses = plan[activeSem] || [];
-  const conflicts = findConflicts(plannedCourses);
   const isNarrow = useNarrowViewport();
   // 721–860px band: the desktop grid is mounted but may overflow horizontally.
   const isBelow860 = useNarrowViewport('(max-width: 860px)');
   const showGridScrollHint = !isNarrow && isBelow860;
   const [weekMonday, setWeekMonday] = useState(() => defaultTimetableWeek(activeSem));
+  const conflicts = findConflicts(plannedCourses, activeSem, weekMonday);
 
   useEffect(() => {
     setWeekMonday(defaultTimetableWeek(activeSem));
@@ -75,14 +77,14 @@ export function Timetable({
   const unscheduledCourses = plannedCourses.filter((course) => !course.schedule || course.schedule.length === 0);
   const offThisWeek = plannedCourses.filter((course) => {
     if (!course.schedule || course.schedule.length === 0) return false;
-    return !course.schedule.some((sess) => sessionActiveInWeek(sess, weekMonday));
+    return !course.schedule.some((sess) => sessionMeetsInWeek(sess, weekMonday, activeSem));
   });
 
   const totalCp = plannedCourses.reduce((sum, c) => sum + c.cp, 0);
   let rawHours = 0;
   for (const d of days) {
     const seen = new Set<string>();
-    for (const sess of collectDaySessions(plannedCourses, d, weekMonday)) {
+    for (const sess of collectDaySessions(plannedCourses, d, weekMonday, activeSem)) {
       const key = `${sess.course.id}|${sess.time}`;
       if (seen.has(key)) continue;
       seen.add(key);
@@ -212,13 +214,14 @@ export function Timetable({
             }}
           >
             <AlertTriangle size={16} /> {conflicts.length} timetable conflict
-            {conflicts.length === 1 ? '' : 's'} this semester
+            {conflicts.length === 1 ? '' : 's'} this week
           </h3>
           <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
             {conflicts.map((c, i) => (
               <li key={i}>
                 <strong>{c.day}</strong>: {courseFullLabel(c.courseA)} ({c.timeA}) overlaps{' '}
                 {courseFullLabel(c.courseB)} ({c.timeB})
+                {c.dateWindow && <> · {formatConflictWindow(c.dateWindow)}</>}
               </li>
             ))}
           </ul>
@@ -269,7 +272,7 @@ export function Timetable({
           </div>
         }
       >
-        <CampusRoutePlanner courses={plannedCourses} weekMonday={weekMonday} />
+        <CampusRoutePlanner courses={plannedCourses} weekMonday={weekMonday} semester={activeSem} />
       </Suspense>
 
       {showGridScrollHint && (
@@ -299,7 +302,7 @@ export function Timetable({
         </div>
 
         {days.map((d) => {
-          const sessions = collectDaySessions(plannedCourses, d, weekMonday);
+          const sessions = collectDaySessions(plannedCourses, d, weekMonday, activeSem);
           const columns = assignColumns(sessions);
 
           return (
@@ -436,7 +439,7 @@ export function Timetable({
       {isNarrow && (
       <div className="timetable-agenda" aria-label="Day-by-day agenda view">
         {days.map((d) => {
-          const sessions = collectDaySessions(plannedCourses, d, weekMonday);
+          const sessions = collectDaySessions(plannedCourses, d, weekMonday, activeSem);
           if (sessions.length === 0) return null;
           return (
             <section key={d} className="timetable-agenda__day">
