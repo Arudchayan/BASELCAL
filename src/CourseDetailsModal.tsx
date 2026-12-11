@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AlertCircle, BookOpen, Calendar, CheckCircle2, Maximize2, X, Zap } from 'lucide-react';
 import { getModuleDiscrepancy } from './coveragePolicy';
@@ -9,7 +9,11 @@ import { creditModule, eligibleModulesFor, type Course } from './types';
 import { useFocusTrap } from './useFocusTrap';
 import { useMotionPrefs } from './useMotionPrefs';
 
-export function CourseDetailsModal({ course, onClose }: { course: Course; onClose: () => void }) {
+export function CourseDetailsModal({ course, onClose, timetableChanges }: {
+  course: Course;
+  onClose: () => void;
+  timetableChanges?: ReactNode;
+}) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const motionPrefs = useMotionPrefs();
@@ -418,6 +422,8 @@ export function CourseDetailsModal({ course, onClose }: { course: Course; onClos
                   </div>
                 )}
             </div>
+
+            {timetableChanges}
 
             <div>
                 <strong
