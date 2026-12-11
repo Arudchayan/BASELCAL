@@ -20,6 +20,7 @@ import {
   eligibleModulesFor,
 } from './types';
 import { mapEventIdsToCourses, parseUnicalUrl } from './unical';
+import { timetableStorageKey } from './timetableChange';
 
 export const STORAGE_KEYS = {
   /** v6 persists the selected module allocation for cross-listed courses. */
@@ -65,6 +66,7 @@ export function clearOwnerBrowserData(): void {
       localStorage.removeItem(planStorageKey(programmeId));
       localStorage.removeItem(notesStorageKey(programmeId));
       localStorage.removeItem(shortlistStorageKey(programmeId));
+      localStorage.removeItem(timetableStorageKey(programmeId));
     }
     localStorage.removeItem(ADMISSION_STORAGE_KEY);
     localStorage.removeItem(HOME_STORAGE_KEY);

@@ -12,6 +12,8 @@ import { Toast, type ToastData } from './Toast';
 import { COURSES } from './courses';
 import { CourseCard } from './CourseCard';
 import { CourseDetailsModal } from './CourseDetailsModal';
+import { TimetableChanges } from './TimetableChanges';
+import { loadSavedTimetable, type SavedTimetable } from './timetableChange';
 import { ProgressPanel } from './ProgressPanel';
 import { QuickTips } from './QuickTips';
 import { evaluatePack, withAdmissionTarget } from './degrees/ruleEngine';
@@ -184,6 +186,10 @@ function App() {
   const [importReport, setImportReport] =
     useState<import('./ImportReportModal').ImportReportData | null>(null);
   const [activeCourseDetails, setActiveCourseDetails] = useState<Course | null>(null);
+  const [savedTimetableState, setSavedTimetableState] = useState<{ programmeId: ProgrammeId; saved: SavedTimetable | null }>();
+  const savedTimetable = savedTimetableState?.programmeId === programmeId
+    ? savedTimetableState.saved : loadSavedTimetable(programmeId);
+  const setSavedTimetable = (saved: SavedTimetable) => setSavedTimetableState({ programmeId, saved });
   const [plan, setPlan] = useState<PlanState>(() => initialBoot.plan);
   const [startupDrops] = useState<string[]>(() => initialBoot.droppedIds);
   const [startupDupes] = useState<string[]>(() => initialBoot.duplicateIds);
@@ -1123,8 +1129,33 @@ function App() {
 
       <QuickTips admissionTarget={admissionTarget} grandTotal={degreeRules.grandTotal.target} />
 
+      {savedTimetable && !(COURSES as Course[]).some(({ id }) => id === savedTimetable.section) && (
+        <section className="glass-panel no-print" style={{ padding: '12px 16px', marginTop: 12 }}>
+          <h2>{savedTimetable.title}</h2>
+          <TimetableChanges
+            key={`${programmeId}:${savedTimetable.section}`}
+            programmeId={programmeId}
+            section={{ id: savedTimetable.section, title: savedTimetable.title, url: savedTimetable.listing }}
+            saved={savedTimetable}
+            onSaved={setSavedTimetable}
+          />
+        </section>
+      )}
       {activeCourseDetails && (
-        <CourseDetailsModal course={activeCourseDetails} onClose={() => setActiveCourseDetails(null)} />
+        <CourseDetailsModal
+          course={activeCourseDetails}
+          onClose={() => setActiveCourseDetails(null)}
+          timetableChanges={Object.values(plan).some((semester) => semester.some(({ id }) => id === activeCourseDetails.id)) ? (
+            <TimetableChanges
+              key={`${programmeId}:${activeCourseDetails.id}`}
+              programmeId={programmeId}
+              section={activeCourseDetails}
+              current={(COURSES as Course[]).find(({ id }) => id === activeCourseDetails.id)}
+              saved={savedTimetable}
+              onSaved={setSavedTimetable}
+            />
+          ) : undefined}
+        />
       )}
 
       <AnimatePresence>

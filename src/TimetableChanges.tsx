@@ -1,0 +1,80 @@
+import { useState } from 'react';
+import { COVERAGE_POLICY, isStaleWatch } from './coveragePolicy';
+import { compareTimetable, officialTimetableLink, timetableSnapshot, timetableStorageKey, type SavedTimetable } from './timetableChange';
+import type { Course, ScheduleSession } from './types';
+
+function SlotList({ slots }: { slots: ScheduleSession[] }) {
+  return slots.length ? (
+    <ul>
+      {slots.map(({ day, time, room, from, until }, i) => (
+        <li key={i}>{day} {time} · {room}{from || until ? ` · ${from ?? '…'} to ${until ?? '…'}` : ''}</li>
+      ))}
+    </ul>
+  ) : <p>No corresponding slot listed.</p>;
+}
+
+export function TimetableChanges({ programmeId, section, current, saved, onSaved }: {
+  programmeId: string;
+  section: Pick<Course, 'id' | 'title' | 'url' | 'practicalChoice'>;
+  current?: Course;
+  saved: SavedTimetable | null;
+  onSaved: (snapshot: SavedTimetable) => void;
+}) {
+  const baseline = saved?.section === section.id ? saved : null;
+  const [storageError, setStorageError] = useState(false);
+  const sectionLink = officialTimetableLink(section.url);
+  const alternate = Boolean(section.practicalChoice);
+  const snapshot = alternate || isStaleWatch(section.id) || sectionLink !== officialTimetableLink(current?.url)
+    ? null : timetableSnapshot(current);
+  const comparison = compareTimetable(baseline, snapshot);
+  const link = alternate ? null : (baseline?.listing ?? sectionLink);
+  const verified = snapshot ? current?.timetableVerifiedAt : undefined;
+  const catalogueReviewed = COVERAGE_POLICY.lastVerified.date;
+
+  function saveBaseline() {
+    if (!snapshot || baseline) return;
+    const next = { ...snapshot, title: section.title, savedOn: new Date().toISOString().slice(0, 10) };
+    try {
+      localStorage.setItem(timetableStorageKey(programmeId), JSON.stringify(next));
+      onSaved(next);
+      setStorageError(false);
+    } catch {
+      setStorageError(true);
+    }
+  }
+
+  return (
+    <details>
+      <summary>Timetable changes</summary>
+      {baseline && <p>Snapshot saved <time dateTime={baseline.savedOn}>{baseline.savedOn}</time>.</p>}
+      <p>{verified ? <>Timetable last verified: <time dateTime={verified}>{verified}</time>.</> :
+        <>Catalogue last reviewed: <time dateTime={catalogueReviewed}>{catalogueReviewed}</time>. Timetable check date unavailable.</>}
+        {' '}This compares the catalogue’s weekly slots, not a live timetable check.</p>
+      {comparison.kind === 'unconfirmed' && (
+        <p>{alternate
+          ? 'Unconfirmed: the selected practical is not in the bundled catalogue comparison. Your saved snapshot has not changed.'
+          : 'Unconfirmed: the same listing, its time or its room could not be confirmed in the current catalogue. This does not mean the section was cancelled.'}</p>
+      )}
+      {comparison.kind === 'no-baseline' && (
+        <>
+          <p>No earlier timetable was saved for this section. Save today’s catalogue snapshot to compare after a catalogue update. Your plan and credits stay unchanged.</p>
+          {saved && <p>This replaces the snapshot for {saved.title}.</p>}
+          <button type="button" className="btn" onClick={saveBaseline}>
+            {saved ? 'Replace saved timetable snapshot' : 'Save timetable snapshot'}
+          </button>
+        </>
+      )}
+      {storageError && <p role="alert">Could not save the timetable snapshot on this device.</p>}
+      {comparison.kind === 'same' && <p>No timetable differences from your saved snapshot.</p>}
+      {comparison.kind === 'changed' && (
+        <>
+          <strong>Saved snapshot</strong>
+          <SlotList slots={comparison.before} />
+          <strong>Current catalogue</strong>
+          <SlotList slots={comparison.after} />
+        </>
+      )}
+      {link && <p><a href={link} target="_blank" rel="noreferrer">Open official timetable listing</a></p>}
+    </details>
+  );
+}

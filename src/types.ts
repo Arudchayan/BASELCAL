@@ -36,6 +36,8 @@ export type Course = Omit<(typeof COURSES)[0], 'scheduleStatus'> & {
   practicalChoice?: PracticalChoice;
   provenance?: { lastVerified?: string; source?: string; stale?: boolean };
   verifiedAt?: string;
+  /** Verification date for published teaching slots only, not assessment or course details. */
+  timetableVerifiedAt?: string;
   /** Official modules in which this course may be credited. `module` remains the default. */
   eligibleModules?: readonly CourseModule[];
   /** The student's selected credit allocation; present only on a planned course. */
