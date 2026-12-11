@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from 'react';
+import { useLayoutEffect, useRef, type RefObject } from 'react';
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -50,7 +50,10 @@ export function useFocusTrap(
   const initialFocusRefStable = useRef(initialFocusRef);
   initialFocusRefStable.current = initialFocusRef;
 
-  useEffect(() => {
+  // Layout effect, not a passive effect: the Escape/Tab listener and initial
+  // focus must be in place before the dialog is painted, or a key pressed in
+  // the first frame after it appears is lost.
+  useLayoutEffect(() => {
     if (!active) return;
     const container = containerRef.current;
     if (!container) return;
