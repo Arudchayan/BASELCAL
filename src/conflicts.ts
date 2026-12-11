@@ -76,8 +76,9 @@ export function assignColumns(sessions: TimedSession[]): Array<{ colIndex: numbe
   }));
 }
 
-const CLASH_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'] as const;
-const MEETING_DAYS: readonly string[] = [...CLASH_DAYS, 'Saturday', 'Sunday'];
+export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'] as const;
+export const WEEKEND_DAYS: readonly string[] = ['Saturday', 'Sunday'];
+const MEETING_DAYS: readonly string[] = [...WEEKDAYS, ...WEEKEND_DAYS];
 
 type SessionWindow = { start: Date | null; until: Date | null };
 
@@ -162,9 +163,11 @@ export function findConflicts(
   const pairs: ConflictPair[] = [];
   const seen = new Set<string>();
 
-  for (const [index, day] of CLASH_DAYS.entries()) {
+  const plannedDays = new Set(courses.flatMap((course) => (course.schedule ?? []).map((session) => session.day)));
+  for (const [index, day] of MEETING_DAYS.entries()) {
+    if (!plannedDays.has(day)) continue;
     const sessions = collectDaySessions(courses, day, weekMonday, semester);
-    const weekday = index + 1;
+    const weekday = (index + 1) % 7; // Date: Sunday is 0.
     const windows = sessions.map((session) => meetingWindow(session, semester));
     for (let i = 0; i < sessions.length; i++) {
       for (let j = i + 1; j < sessions.length; j++) {

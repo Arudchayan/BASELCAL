@@ -55,6 +55,22 @@ describe('time ranges and layout', () => {
     expect(results[0]).toMatchObject({ day: 'Monday', courseA: { id: 'A' }, courseB: { id: 'B' } });
   });
 
+  it.each([['Saturday', '2026-09-19'], ['Sunday', '2026-09-20']])(
+    'detects a dated %s clash only on its actual meeting week',
+    (day, date) => {
+      const onDate = (time: string) => ({ ...session(time, day), from: date, until: date });
+      const a = course('A', [onDate('10:00 - 12:00')]);
+      const b = course('B', [onDate('11:00 - 13:00')]);
+      const actual = findConflicts([a, b], 's1', new Date(2026, 8, 14));
+      expect(actual).toHaveLength(1);
+      expect(actual[0]).toMatchObject({ day, dateWindow: { from: date, until: date } });
+      expect(findConflicts([a, b], 's1', new Date(2026, 8, 21))).toEqual([]);
+
+      const onlyMonday = course('C', [{ ...onDate('11:00 - 13:00'), from: '2026-09-21', until: '2026-09-21' }]);
+      expect(findConflicts([a, onlyMonday], 's1')).toEqual([]);
+    },
+  );
+
   it('keeps practicals attendance-sensitive without assigning a fixed slot to a contract', () => {
     const fixture = course('A', [session('08:00 - 10:00')]);
     expect(isMandatoryAttendance({ ...fixture, title: 'Practical', exam: 'Exercises warmly recommended' })).toBe(true);
