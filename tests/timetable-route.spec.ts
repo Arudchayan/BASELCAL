@@ -78,3 +78,44 @@ test.describe('timetable and campus route consistency', () => {
     await expect(page.locator('.campus-route__timeline .route-leg')).toHaveCount(0);
   });
 });
+
+test('shows imported weekend clashes in the grid and mobile agenda only when active', async ({ page }) => {
+  const saturday = { day: 'Saturday', time: '10:00 - 12:00', room: 'Fixture studio', from: '2026-09-19', until: '2026-09-19' };
+  const sunday = { day: 'Sunday', time: '13:00 - 14:00', room: 'Fixture seminar room', from: '2026-09-20', until: '2026-09-20' };
+  await page.route('**/api/unical-resolve', (route) => route.fulfill({
+    json: { events: [
+      { vvId: '302796', schedule: [saturday, sunday] },
+      { vvId: '302775', schedule: [{ ...saturday, time: '11:00 - 13:00' }] },
+    ] },
+  }));
+  await openTimetableWithPlan(page, { s1: ['AD-10489-1'] });
+  const headings = page.locator('.tt-day-head');
+  const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+  await expect(headings).toHaveText(weekdays);
+
+  await page.getByRole('button', { name: 'Import UniCal calendar link' }).click();
+  await page.getByLabel('UniCal URL').fill('https://unical.unibas.ch/calendar?e=00302796,00302775');
+  await page.getByRole('button', { name: 'Preview match' }).click();
+  await expect(page.getByText(/2 courses matched/i)).toBeVisible();
+  await page.getByRole('button', { name: 'Replace Sem 1' }).click();
+  await page.getByRole('dialog', { name: /Replace Sem 1 with .* UniCal course/ })
+    .getByRole('button', { name: 'Replace Sem 1' }).click();
+
+  const week = page.getByLabel('Timetable week date');
+  await week.fill('2026-09-14');
+  await expect(headings).toHaveText([...weekdays, 'Saturday', 'Sunday']);
+  await expect(page.getByText(/Saturday:.*overlaps/)).toBeVisible();
+  await expect(page.locator('.tt-session--conflict').and(page.getByTitle(/10:00 - 12:00/))).toHaveCount(1);
+
+  await week.fill('2026-09-21');
+  await expect(headings).toHaveText(weekdays);
+  await expect(page.getByText(/Saturday:.*overlaps/)).toHaveCount(0);
+
+  await week.fill('2026-09-14');
+  await page.setViewportSize({ width: 390, height: 844 });
+  const agenda = page.locator('.timetable-agenda');
+  await expect(agenda.getByRole('heading', { name: 'Saturday' })).toBeVisible();
+  const sundaySection = agenda.locator('section').filter({ has: page.getByRole('heading', { name: 'Sunday' }) });
+  await sundaySection.getByRole('button', { name: /^Details for Analysis I/ }).click();
+  await expect(page.getByRole('dialog').getByText('This course has a weekend session.')).toBeVisible();
+});

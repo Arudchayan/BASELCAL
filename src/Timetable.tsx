@@ -3,6 +3,8 @@ import type { SwapChoice } from './planSwap';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { BookOpen, Calendar, AlertTriangle, ChevronLeft, ChevronRight, Download } from 'lucide-react';
 import {
+  WEEKDAYS,
+  WEEKEND_DAYS,
   assignColumns,
   collectDaySessions,
   findConflicts,
@@ -65,16 +67,17 @@ export function Timetable({
   shortlist: Course[];
   onApplySwap: (sem: SemesterId, id: string, choice: SwapChoice) => void;
 }) {
-  const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
   const HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
   const HOUR_HEIGHT = 60;
 
   const plannedCourses = plan[activeSem] || [];
   const isNarrow = useNarrowViewport();
-  // 721–860px band: the desktop grid is mounted but may overflow horizontally.
-  const isBelow860 = useNarrowViewport('(max-width: 860px)');
-  const showGridScrollHint = !isNarrow && isBelow860;
   const [weekMonday, setWeekMonday] = useState(() => defaultTimetableWeek(activeSem));
+  const weekendDays = WEEKEND_DAYS.filter((day) => collectDaySessions(plannedCourses, day, weekMonday, activeSem).length > 0);
+  const days = [...WEEKDAYS, ...weekendDays];
+  const weekendGridWidth = weekendDays.length ? 640 + weekendDays.length * 116 : undefined;
+  const isBelowGridWidth = useNarrowViewport(`(max-width: ${860 + weekendDays.length * 116}px)`);
+  const showGridScrollHint = !isNarrow && isBelowGridWidth;
   const conflicts = findConflicts(plannedCourses, activeSem, weekMonday);
   const [swap, setSwap] = useState<Course[] | null>(null);
 
@@ -299,7 +302,7 @@ export function Timetable({
         </p>
       )}
       <div className="timetable-scroll">
-      <div className="timetable-grid" style={{ display: 'grid', gridTemplateColumns: '60px repeat(5, 1fr)', background: 'var(--border-subtle)', border: '1px solid var(--border-subtle)', borderRadius: '12px', overflow: 'hidden' }}>
+      <div className="timetable-grid" style={{ display: 'grid', gridTemplateColumns: `60px repeat(${days.length}, 1fr)`, minWidth: weekendGridWidth, background: 'var(--border-subtle)', border: '1px solid var(--border-subtle)', borderRadius: '12px', overflow: 'hidden' }}>
         <div style={{ background: 'var(--bg-secondary)', padding: '12px' }} />
         {days.map((d) => (
           <div key={d} className="tt-day-head">

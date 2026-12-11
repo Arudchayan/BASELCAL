@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { AlertCircle, BookOpen, Calendar, CheckCircle2, Maximize2, X, Zap } from 'lucide-react';
 import { getModuleDiscrepancy } from './coveragePolicy';
 import { isStaleWatch } from './coveragePolicy';
-import { isMandatoryAttendance } from './conflicts';
+import { isMandatoryAttendance, WEEKEND_DAYS } from './conflicts';
 import { parseOffering } from './offering';
 import { creditModule, eligibleModulesFor, type Course } from './types';
 import { useFocusTrap } from './useFocusTrap';
@@ -386,6 +386,9 @@ export function CourseDetailsModal({ course, onClose, timetableChanges }: {
                 >
                   <Calendar size={13} color="var(--text-muted)" /> Weekly Schedule
                 </strong>
+                {course.schedule?.some((session) => WEEKEND_DAYS.includes(session.day)) && (
+                  <p className="micro" style={{ margin: '0 0 8px' }}>This course has a weekend session.</p>
+                )}
                 {course.schedule && course.schedule.length > 0 ? (
                   <ul
                     style={{
