@@ -6,6 +6,7 @@
  *   npm run refresh:catalog   # also apply into src/courses.ts
  */
 const { parseCourseDetail } = require('./vv_parsers.cjs');
+const { parseClockRange } = require('./src/time.ts');
 const { chromium } = require('playwright');
 const fs = require('fs');
 
@@ -64,12 +65,20 @@ function assertRefreshSafe(targets, detailsById) {
     const ids = [...new Set(unsafe.map(({ vvId }) => vvId))];
     throw new Error(`Refusing to refresh src/courses.ts: missing or unrecognized VV details for ${ids.join(', ')}`);
   }
+  for (const { vvId } of targets) {
+    for (const session of detailsById[vvId].schedule || []) {
+      if (!session.day || !parseClockRange(session.time)) {
+        throw new Error(`Refusing to refresh src/courses.ts: VV ${vvId} has an invalid session (${session.day || 'no day'}, ${JSON.stringify(session.time)})`);
+      }
+    }
+  }
 }
 
 function applyDetails(courses, detailsById) {
   let updated = 0;
   let keptGroup = 0;
   let keptRoom = 0;
+  let keptDated = 0;
   for (const course of courses) {
     const vvId = vvIdFromUrl(course.url);
     const detail = vvId && detailsById[vvId];
@@ -82,7 +91,10 @@ function applyDetails(courses, detailsById) {
     if (detail.exam && !/XX\.XX\.XXXX/i.test(detail.exam)) course.exam = detail.exam;
     if (firstLecturer(detail.lecturers)) course.lecturer = firstLecturer(detail.lecturers);
 
-    const official = detail.schedule || [];
+    const official = (detail.schedule || []).map((session) => {
+      const { from, to } = parseClockRange(session.time); // Validated before any apply.
+      return { ...session, time: `${from} - ${to}` };
+    });
     const catalog = course.schedule || [];
     if (official.length) {
       // The parser uses "see VV" for an empty room cell. Do not replace a
@@ -90,7 +102,12 @@ function applyDetails(courses, detailsById) {
       const losesRoom = official.some((next) => next.room === 'see VV' && catalog.some((previous) =>
         previous.day === next.day && normTime(previous.time) === normTime(next.time)
         && previous.room?.trim() && previous.room.trim() !== 'see VV'));
-      if (losesRoom) {
+      // VV's recurring table has no dates. A match on weekday, time and
+      // room cannot confirm that excluded weeks should be restored.
+      if (catalog.some((session) => session.from || session.until || session.to)) {
+        keptDated += 1;
+        console.log(`Kept dated schedule for ${course.id} (VV ${vvId}); recurring rows have no dates`);
+      } else if (losesRoom) {
         keptRoom += 1;
       } else if (catalog.length && catalogSessionsAreSelectedGroup(catalog, official) && catalog.length < official.length) {
         keptGroup += 1;
@@ -100,7 +117,7 @@ function applyDetails(courses, detailsById) {
     }
     updated += 1;
   }
-  return { updated, keptGroup, keptRoom };
+  return { updated, keptGroup, keptRoom, keptDated };
 }
 
 (async () => {
@@ -144,9 +161,10 @@ function applyDetails(courses, detailsById) {
 
   if (APPLY) {
     assertRefreshSafe(targets, detailsById);
-    const { updated, keptGroup, keptRoom } = applyDetails(courses, detailsById);
+    const { updated, keptGroup, keptRoom, keptDated } = applyDetails(courses, detailsById);
     fs.writeFileSync('src/courses.ts', `export const COURSES = ${JSON.stringify(courses, null, 2)};\n`);
     console.log(`Applied live details to ${updated} catalog courses (kept ${keptGroup} selected practical group(s))`);
+    if (keptDated) console.log(`Preserved ${keptDated} dated schedule(s)`);
     if (keptRoom) console.log(`Kept ${keptRoom} schedule(s) where VV did not provide a previously known room`);
   }
 })().catch((error) => {
