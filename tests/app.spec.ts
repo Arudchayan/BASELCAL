@@ -111,7 +111,7 @@ test.describe('BASELCAL App Main Functionality', () => {
     const mondayColumn = page.getByText('Monday');
     await expect(mondayColumn).toBeVisible();
     await expect(page.getByRole('heading', { name: /Classes, walks & study breaks/i })).toBeVisible();
-    await expect(page.getByText(/contact .*26 CP$/)).toBeVisible();
+    await expect(page.getByText(/contact .*31 CP$/)).toBeVisible();
     await expect(page.locator('.leaflet-container')).toBeVisible();
 
     await expect(page.getByText(/Home is optional/i)).toBeVisible();

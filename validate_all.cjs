@@ -192,10 +192,10 @@ const expectedGrand = OFFICIAL.mscTotal + EXAMPLE_ADMISSION;
 if (stats.grandTotal !== expectedGrand) fail(`Example grand total ${stats.grandTotal} != ${expectedGrand}`);
 else pass(`Example grand total = ${stats.grandTotal} (120 MSc + ${EXAMPLE_ADMISSION} admission)`);
 
-const excludedFromExample = ['ML-67343', 'S-15728', 'S-67923', 'ML-45366', 'ML-PROJ6', 'E-28420', 'E-58920', 'E-49935'];
+const excludedFromExample = ['ML-67343', 'S-67923', 'ML-45366', 'ML-PROJ6', 'E-28420', 'E-58920', 'E-49935'];
 const retainedExcluded = excludedFromExample.filter((id) => presetIds.includes(id));
 if (retainedExcluded.length) fail(`Example outline retains excluded course(s): ${retainedExcluded.join(', ')}`);
-else pass('Example outline excludes Inverse Problems, Networks, Continuous Optimization, Machine Intelligence, ML Project, Medical Imaging, Causal Inference, and Applied Statistics Using R');
+else pass('Example outline excludes Inverse Problems, Continuous Optimization, Machine Intelligence, ML Project, Medical Imaging, Causal Inference, and Applied Statistics Using R');
 
 for (const [id, module] of Object.entries(PRESET_ALLOCATIONS)) {
   const course = courses.find((c) => c.id === id);

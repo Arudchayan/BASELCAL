@@ -31,7 +31,7 @@
     "date": "2026-12-12",
     "method": "August 2026 MSc guide plus exact Fall 2026 and Spring 2027 VV sections",
     "source": "vv_example_review.json",
-    "notes": "The Spring 2027 Data Science module tree is published. This review updates the public example and four course bundles only; the complete catalogue refresh and later semester offerings are not verified."
+    "notes": "The Spring 2027 Data Science module tree is published. This review updates the public example and five course bundles only; the complete catalogue refresh and later semester offerings are not verified."
   },
   "verificationCyclesRequired": 3,
   "staleWatchIds": [

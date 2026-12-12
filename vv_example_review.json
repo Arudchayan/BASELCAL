@@ -3,6 +3,26 @@
   "scope": "Example plan: Fall 2026 and Spring 2027 sections only",
   "studentCohortFrom": "2026-08-01",
   "courses": {
+    "M-79161": {
+      "semester": "fall semester 2026",
+      "title": "Concentration",
+      "cp": 6,
+      "sections": [
+        {
+          "id": "302802",
+          "section": "79161-01",
+          "scheduledRows": 14,
+          "undated": false
+        },
+        {
+          "id": "302803",
+          "section": "79161-02",
+          "scheduledRows": 13,
+          "undated": false
+        }
+      ],
+      "unconfirmedRooms": 0
+    },
     "ML-17165": {
       "semester": "spring semester 2027",
       "title": "Machine Learning",
@@ -23,42 +43,36 @@
       ],
       "unconfirmedRooms": 0
     },
-    "S-15729": {
+    "S-15728": {
       "semester": "spring semester 2027",
-      "title": "Distributed Information Systems",
-      "cp": 6,
+      "title": "Computer Networks",
+      "cp": 4,
       "sections": [
         {
-          "id": "306382",
-          "section": "15729-01",
-          "scheduledRows": 14,
+          "id": "306402",
+          "section": "15728-01",
+          "scheduledRows": 12,
           "undated": false
         },
         {
-          "id": "306383",
-          "section": "15729-02",
-          "scheduledRows": 14,
+          "id": "306403",
+          "section": "15728-02",
+          "scheduledRows": 13,
           "undated": false
         }
       ],
-      "unconfirmedRooms": 14
+      "unconfirmedRooms": 0
     },
-    "S-17164": {
-      "semester": "spring semester 2027",
-      "title": "High Performance Computing",
+    "S-15731": {
+      "semester": "fall semester 2026",
+      "title": "Multimedia Retrieval",
       "cp": 6,
       "sections": [
         {
-          "id": "306389",
-          "section": "17164-01",
-          "scheduledRows": 24,
+          "id": "301992",
+          "section": "15731-01",
+          "scheduledRows": 14,
           "undated": false
-        },
-        {
-          "id": "308902",
-          "section": "17164-02",
-          "scheduledRows": 0,
-          "undated": true
         }
       ],
       "unconfirmedRooms": 0

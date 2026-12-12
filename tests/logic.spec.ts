@@ -152,11 +152,11 @@ test.describe('Degree accuracy & storage', () => {
     await expect(sem1.getByText(/Analysis I/i)).toHaveCount(0);
     const sem2 = page.locator('.semester-grid .glass-panel').filter({ hasText: /Sem 2/ }).first();
     await expect(sem2.getByText(/Machine Learning Project \(12 CP\)/i)).toBeVisible();
-    await expect(sem2.getByText(/High Performance Computing/i)).toBeVisible();
+    await expect(sem2.getByText(/High Performance Computing|Distributed Information Systems/i)).toHaveCount(0);
     await expect(sem2.getByText('Machine Learning', { exact: true })).toBeVisible();
     await expect(sem2.getByText(/Foundations of Artificial Intelligence/i)).toHaveCount(0);
     await expect(sem2.getByText(/Data Science Project \(12 CP\)/i)).toHaveCount(0);
-    await expect(sem2.getByText(/Computer Networks/i)).toHaveCount(0);
+    await expect(sem2.getByText('Computer Networks', { exact: true })).toBeVisible();
     await expect(sem2.getByText(/Applied Statistics Using R/i)).toHaveCount(0);
     await expect(sem2.getByText(/Machine Intelligence/i)).toHaveCount(0);
     await expect(sem2.getByText(/Principles of Medical Imaging/i)).toHaveCount(0);
