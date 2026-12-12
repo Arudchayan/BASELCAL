@@ -244,7 +244,17 @@ export function parseUnicalEventModalHtml(html: string): UnicalResolvedSession[]
   return schedule;
 }
 
-/** Merge resolved from/until onto catalog sessions (match by day+time); keep catalog rooms. */
+/**
+ * Merge UniCal date blocks onto catalog sessions (matched by day+time).
+ *
+ * UniCal can list the same weekly slot more than once with different date
+ * blocks (e.g. a break mid-term). Blocks for the same slot and room that
+ * overlap are combined into one, so no date is emitted twice; blocks separated
+ * by a gap, or in a different room, stay separate sessions. The earliest
+ * block dates the catalog session and each further block becomes its own
+ * session. A block without a room keeps the catalog room. Blocks are sorted
+ * first so the result does not depend on UniCal's order.
+ */
 export function mergeResolvedSchedule(
   catalog: ScheduleSession[] | undefined,
   resolved: UnicalResolvedSession[],
@@ -253,22 +263,44 @@ export function mergeResolvedSchedule(
   if (resolved.length === 0) return base;
 
   const normTime = (t: string) => t.replace(/\s*[-–—]\s*/g, '-').replace(/\s+/g, '');
+  const slotKey = (s: { day: string; time: string }) => `${s.day}|${normTime(s.time)}`;
+  const catalogSessions = [...base];
+  const template = (res: UnicalResolvedSession) => catalogSessions.find((s) => slotKey(s) === slotKey(res));
 
-  for (const res of resolved) {
-    const hit = base.find(
-      (s) => s.day === res.day && normTime(s.time) === normTime(res.time),
+  // Effective room: UniCal's if given, otherwise the catalog room for that slot.
+  const blocks = resolved
+    .map((res) => ({ res, room: res.room || template(res)?.room || '', from: res.from, until: res.until }))
+    .sort((x, y) =>
+      `${slotKey(x.res)}|${x.room}|${x.from}|${x.until}`.localeCompare(`${slotKey(y.res)}|${y.room}|${y.from}|${y.until}`),
     );
-    if (hit) {
-      hit.from = res.from;
-      hit.until = res.until;
-      if (!hit.room && res.room) hit.room = res.room;
+
+  // Combine overlapping blocks of the same slot and room (ISO dates compare as strings).
+  const combined: typeof blocks = [];
+  for (const block of blocks) {
+    const prev = combined[combined.length - 1];
+    if (prev && slotKey(prev.res) === slotKey(block.res) && prev.room === block.room && block.from <= prev.until) {
+      if (block.until > prev.until) prev.until = block.until;
+    } else {
+      combined.push({ ...block });
+    }
+  }
+  combined.sort((x, y) => `${slotKey(x.res)}|${x.from}|${x.room}`.localeCompare(`${slotKey(y.res)}|${y.from}|${y.room}`));
+
+  const updated = new Set<ScheduleSession>();
+  for (const block of combined) {
+    const target = catalogSessions.find((s) => slotKey(s) === slotKey(block.res) && !updated.has(s));
+    if (target) {
+      target.from = block.from;
+      target.until = block.until;
+      if (block.room) target.room = block.room;
+      updated.add(target);
     } else {
       base.push({
-        day: res.day,
-        time: res.time,
-        room: res.room || 'TBA',
-        from: res.from,
-        until: res.until,
+        day: block.res.day,
+        time: template(block.res)?.time ?? block.res.time,
+        room: block.room || 'TBA',
+        from: block.from,
+        until: block.until,
       });
     }
   }

@@ -173,6 +173,8 @@ export function findConflicts(
       for (let j = i + 1; j < sessions.length; j++) {
         const a = sessions[i];
         const b = sessions[j];
+        // Two blocks of the same course (e.g. before and after a break) are not a clash.
+        if (a.course.id === b.course.id) continue;
         const aWindow = windows[i];
         const bWindow = windows[j];
         if (!overlaps(a, b) || !aWindow || !bWindow) continue;
