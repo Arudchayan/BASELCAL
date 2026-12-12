@@ -1,6 +1,6 @@
 # BaselCal — maintainer notes
 
-Last verified: 2026-09-08
+Degree rules and public outline checked: 2026-12-12
 
 BaselCal is a React + Vite + TypeScript app for planning and **validating** University of Basel MSc curricula against official credit rules. **Phase 1** adds a multi-degree pack foundation; only **Data Science** is fully enabled. The header switcher lists Computer Science and Mathematics as **Coming soon**.
 
@@ -38,8 +38,8 @@ Admission courses in the catalog (Analysis, Algorithms & Data Structures, Scient
 Master’s-only mix (no AD-* Auflagen courses) with schedulability gates (`npm run validate` CHECK 6):
 
 - Public sample is **not** a personal enrollment. Admission target is **0**.
-- Math of DS (`M-66096`) sits in **S3**. Fall S1 uses PDE numerics, concentration, generative modeling, and privacy-preserving systems.
-- Spring/Fall 2027 and later remain provisional. Irregular offerings in the sample must be confirmed in the live VV.
+- The August 2026 cohort outline includes Mathematics of Data Science (`M-66096`), Machine Learning (`ML-17165`), and Foundations of Distributed Systems (`S-45402`). Thesis preparation precedes thesis work; 80 CP are planned before S4, not presumed earned.
+- Planned credits and published slots are not enrolment or thesis eligibility. Fall 2027, Spring 2028, and learning contracts must still be confirmed.
 
 ## Domain rules
 

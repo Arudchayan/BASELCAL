@@ -839,10 +839,10 @@ export const COURSES = [
     "priority": "Must",
     "type": "Foundation",
     "note": "Mandatory MSc Data Science course.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297696",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306398",
     "description": "Probabilities\nGenerative models for discrete data\nClassification & regression: Frequentist & Bayesian approaches, model selection, sparse models\nNeural networks: Feed-forward & recurrent topologies, encoder-decoder models, interpretability in deep learning models\nElements of statistical learning theory\nSupport Vector Machines and kernels, Gaussian processes\nMixture models, mixtures of experts\nLinear latent variable models: Factor analysis, PCA, CCA\nNon-linear latent variable models: Variational autoencoders, deep information bottlenecks, sequence-to-sequence models, large language models",
     "prerequisites": "Basic knowledge and skills regarding linear algebra, analysis, pattern recognition, numerics and statistics",
-    "exam": "continuous assessment — Written examExpected Date: June 16, 2026, 2-4 p.m., Biozentrum, Room M.E. Müller Saal U1.111Admission to the examination: submitting >70% of the online quizzes in the exercisesComposition of the grade: examination result",
+    "exam": "Expected written exam: 15 June 2027, 14:00–16:00, Biozentrum, M.E. Müller Saal U1.111. Admission: submit more than 70% of the online exercise quizzes. The exam determines the grade.",
     "lecturer": "Volker Roth",
     "syllabus": [
       "Understand and implement core algorithms.",
@@ -853,14 +853,47 @@ export const COURSES = [
       {
         "day": "Tuesday",
         "time": "10:15 - 12:00",
-        "room": "Physik, Neuer Hörsaal 1, Foyer EG"
+        "room": "Physik, Neuer Hörsaal 1, Foyer EG",
+        "from": "2027-02-23",
+        "until": "2027-03-23"
+      },
+      {
+        "day": "Tuesday",
+        "time": "10:15 - 12:00",
+        "room": "Physik, Neuer Hörsaal 1, Foyer EG",
+        "from": "2027-04-06",
+        "until": "2027-06-01"
       },
       {
         "day": "Wednesday",
         "time": "14:15 - 16:00",
-        "room": "Alte Universität, Hörsaal  -101"
+        "room": "Kollegienhaus, Hörsaal 120",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "14:15 - 16:00",
+        "room": "Kollegienhaus, Hörsaal 120",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
+      },
+      {
+        "day": "Wednesday",
+        "time": "16:15 - 18:00",
+        "room": "Biozentrum, Hörsaal U1.141",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "16:15 - 18:00",
+        "room": "Biozentrum, Hörsaal U1.141",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-12"
   },
   {
     "id": "ML-45366",
@@ -1195,10 +1228,10 @@ export const COURSES = [
     "priority": "High",
     "type": "Foundation",
     "note": "Good for scalable ML/data systems.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297694",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306382",
     "description": "Many applications are more and more facing large volumes of data which need to be managed, accessed, and processed in an efficient way. From the data management point of view, this has led to a radical shift from centralized, monolithic database systems towards distributed information systems. This is especially (but not only) the case in Data Science and Data Analytics, where Distributed Data Management and Distributed Information Systems are essential and integral parts of the entire data processing pipeline. For these distributed information systems, it is of utmost importance i.) to have sophisticated mechanisms and protocols for coordinating and accessing distributed resources (e.g., distributed databases) and ii.) to be based on appropriate infrastructures which support distributed applications. The goal of this course is to understand the basic problems of distributed information systems, to become familiar with the different architecture paradigms, and to practically experiment with some selected systems. The course includes lectures, mandatory practical exercises with some of the systems and infrastructures that are discussed, and a small project.",
     "prerequisites": "You successfully completed the following Bachelor courses or demonstrate the corresponding skills: Basics of Programming, Programming Project, Databases (or Introduction to Databases and Database Systems) and -preferably- the Master's level course Foundations of Distributed Systems.",
-    "exam": "continuous assessment — Oral examinations and project work. The oral examination will contribute 2/3, the project 1/3 to the final grade. Admission to the oral examination requires at least 2/3 of the points from all exercises.Expected dates: June 24/25/26, 2026. Spiegelgasse 5, room 05.001.",
+    "exam": "The final exam counts for two-thirds and in-semester written tests for one-third. Successful practical assignments are required for admission. Expected final-exam dates: 23–25 June 2027; time and room not published.",
     "lecturer": "Heiko Schuldt",
     "syllabus": [
       "Fundamental principles and challenges of distributed information systems",
@@ -1210,9 +1243,33 @@ export const COURSES = [
       {
         "day": "Wednesday",
         "time": "10:15 - 12:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002"
+        "room": "Room not published",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "10:15 - 12:00",
+        "room": "Room not published",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
+      },
+      {
+        "day": "Wednesday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-12"
   },
   {
     "id": "S-15731",
@@ -1260,10 +1317,10 @@ export const COURSES = [
     "priority": "High",
     "type": "Foundation",
     "note": "Very useful for large-scale ML training/research.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=299489",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306389",
     "description": "High performance computing (HPC) enables modern scientific discovery, large-scale data analysis, and computational science. From simulating climate systems and training advanced machine-learning models to enabling real-time processing of data produced by scientific instruments, efficient parallel programs are essential to achieving breakthrough results. Achieving this performance requires a deep understanding of parallel programming models, system architectures, and the principles that influence scalable computation.\n\nIn this lecture, you will expand on the parallel programming foundations introduced in Foundations of Distributed Systems course (8 CP) and learn additional core concepts and techniques required to design, implement, and optimize high-performance applications.\n\nWe will discuss:\n* Parallel systems architectures\n* Parallel applications workloads\n* Advanced parallel programming models and languages (OpenMP, MPI, OpenACC, CUDA, and combinations thereof)\n* Fault tolerance and resilience\n* Performance engineering and performance reproducibility\n* The role of HPC in the age of AI\n* Novel/upcoming models of computation",
     "prerequisites": "* Foundations of Distributed Systems (8 CP Master lecture offered in the fall semesters). Students who have not taken it, the lecturer can provide the list of relevant topics for independent study.* Basic knowledge of C/C++ programming.Students with reduced computer science background are still encouraged to enroll and discuss their prior knowledge with the lecturer and the course assistants.",
-    "exam": "continuous assessment — Continuous assessment.Please note: final grade of the course is the weighted average of the40% project grade (writeup and presentation)60% written exam grade.A 50% score on each homework set is required to participate in the final written exam.Expected date for written exam: Thursday, 11/06/26; 10-12 a.m. (with presence) Biozentrum, Room U1.141for project presentations: Thursday 25/06/26 and Friday 26/06/26, 09:00-16:00. Organische Chemie, Room Kleiner Hörsaal.",
+    "exam": "Written intermediate admission test: 15 April 2027, 10:15–12:00, Spiegelgasse 5, Seminarraum 05.002. Written exam: 17 June 2027, 10:00–12:00; room TBD. Exam 60%, project 40%; both must be passed in the same semester. Project presentations expected 24–25 June, 09:00–15:00; room TBD.",
     "lecturer": "Florina M. Ciorba",
     "syllabus": [
       "Parallel Systems Architectures: multi-core to large-scale clusters",
@@ -1274,15 +1331,48 @@ export const COURSES = [
     "schedule": [
       {
         "day": "Thursday",
-        "time": "10:15 - 12:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002"
+        "time": "09:15 - 12:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-02-25",
+        "until": "2027-03-18"
       },
       {
         "day": "Thursday",
-        "time": "12:15 - 14:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002"
+        "time": "09:15 - 12:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-04-08",
+        "until": "2027-04-29"
+      },
+      {
+        "day": "Thursday",
+        "time": "09:15 - 12:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-05-13",
+        "until": "2027-06-03"
+      },
+      {
+        "day": "Thursday",
+        "time": "12:15 - 13:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-02-25",
+        "until": "2027-03-18"
+      },
+      {
+        "day": "Thursday",
+        "time": "12:15 - 13:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-04-08",
+        "until": "2027-04-29"
+      },
+      {
+        "day": "Thursday",
+        "time": "12:15 - 13:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-05-13",
+        "until": "2027-06-03"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-12"
   },
   {
     "id": "S-45402",
@@ -1298,23 +1388,35 @@ export const COURSES = [
     "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=301991",
     "description": "The course will introduce basic algorithms and protocols needed for parallel and distributed systems. It will lay the foundations for the specialized courses on Computer Networks, High Performance Computing, Distributed Information Systems and Privacy-Preserving Methods for Data Science and Distributed Systems that will be offered in the spring semester.",
     "prerequisites": "You successfully completed the following Bachelor courses (or have at acquired the corresponding skills): Basics of Programming / Extended Basics of Programming, Programming Project, Computer Architecture & Operating Systems, Databases, and Internet Technologies.",
-    "exam": "continuous assessment — At the end of the semester, individual oral examinations (30 mins each) will take place.Admission criteria for the oral exam: The course will feature four exercises (one each for communication, data, processing, and privacy). Each exercise will be assessed with a test. In total, at least 3/4 of the overall points for the tests must be earned (and at least 50% of each individual test).Expected dates of the oral exams: January 20/21/22/25/26, 2027, Spiegelgasse 1, room 00.003.",
+    "exam": "Individual 30-minute oral exam. Admission: at least 75% overall across four exercise tests and at least 50% in each. Expected oral-exam dates: 20–22 and 25–26 January 2027, Spiegelgasse 1, room 00.003.",
     "lecturer": "Florina M. Ciorba",
     "syllabus": [
       "Understand basic principles of distributed and parallel systems, parallelization/distribution across compute entities and privacy threats/mitigations."
     ],
     "schedule": [
       {
+        "day": "Tuesday",
+        "time": "10:15 - 12:00",
+        "room": "Pharmazentrum, Seminarraum U1075",
+        "from": "2026-09-15",
+        "until": "2026-12-15"
+      },
+      {
         "day": "Thursday",
         "time": "10:15 - 12:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002"
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2026-09-17",
+        "until": "2026-12-17"
       },
       {
         "day": "Friday",
         "time": "10:15 - 12:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002"
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2026-09-18",
+        "until": "2026-12-18"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-12"
   },
   {
     "id": "S-67923",
