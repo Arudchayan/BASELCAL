@@ -283,6 +283,31 @@ test.describe('BASELCAL App Main Functionality', () => {
     expect(calendar).not.toContain('79161');
   });
 
+  test('UniCal preview says how many matched courses UniCal actually updated', async ({ page }) => {
+    // Fixture: two matched courses, UniCal returns a dated schedule for only one;
+    // the other timed out and keeps catalog times.
+    await page.route('**/api/unical-resolve', (route) =>
+      route.fulfill({
+        json: {
+          ok: true,
+          events: [
+            { vvId: '302796', schedule: [{ day: 'Thursday', time: '08:15 - 10:00', room: '', from: '2026-09-17', until: '2026-12-17' }] },
+            { vvId: '302775', schedule: [] },
+          ],
+          errors: [{ vvId: '302775', error: 'UniCal 302775 not resolved within 9 s' }],
+        },
+      }),
+    );
+    await clearPlanStorage(page);
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Import UniCal calendar link' }).click();
+    await page.getByLabel('UniCal URL').fill('https://unical.unibas.ch/calendar?e=00302796%2C00302775');
+    await page.getByRole('button', { name: 'Preview match' }).click();
+    await expect(page.getByText(/2 courses matched/i)).toBeVisible();
+    await expect(page.getByText('1 course updated from UniCal; 1 uses catalog times')).toBeVisible();
+    await expect(page.getByText(/date ranges enriched from UniCal/i)).toHaveCount(0);
+  });
+
   test('Import UniCal replaces Sem 1 and hides courses before first meeting', async ({ page }) => {
     await clearPlanStorage(page);
     await page.goto('/');
