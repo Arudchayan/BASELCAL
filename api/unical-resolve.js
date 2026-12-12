@@ -66,12 +66,23 @@ function parseModalHtml(html) {
   return { title, schedule };
 }
 
-async function fetchEventModal(vvId) {
+/**
+ * Upper bound for resolving one request, kept under Vercel's 10 s function
+ * limit. UniCal can be slow or stall without refusing the connection; without
+ * a deadline the whole import waited indefinitely. Events not resolved in time
+ * fall back to catalogue times like any other per-event failure.
+ */
+const RESOLVE_DEADLINE_MS = 9000;
+/** Parallel requests to UniCal at most, to stay polite to the upstream. */
+const RESOLVE_CONCURRENCY = 5;
+
+async function fetchEventModal(vvId, signal) {
   const url =
     `https://unical.unibas.ch/modules/calendar/cfc/calendar.cfc` +
     `?method=renderEventModal&evn_id=${encodeURIComponent(vvId)}&focus_date=20260915`;
   const res = await fetch(url, {
     headers: { Accept: 'text/html', 'User-Agent': 'BaselCal/1.0 (+https://baselcal.vercel.app)' },
+    signal,
   });
   if (!res.ok) throw new Error(`UniCal ${vvId} HTTP ${res.status}`);
   return res.text();
@@ -106,18 +117,28 @@ export default async function handler(req, res) {
     return;
   }
 
-  const events = [];
+  const deadline = AbortSignal.timeout(RESOLVE_DEADLINE_MS);
+  const events = new Array(eventIds.length);
   const errors = [];
-  for (const vvId of eventIds) {
-    try {
-      const html = await fetchEventModal(vvId);
-      const parsed = parseModalHtml(html);
-      events.push({ vvId, title: parsed.title, schedule: parsed.schedule });
-    } catch (err) {
-      errors.push({ vvId, error: err instanceof Error ? err.message : String(err) });
-      events.push({ vvId, schedule: [] });
+  let next = 0;
+  async function worker() {
+    while (next < eventIds.length) {
+      const index = next++;
+      const vvId = eventIds[index];
+      try {
+        const html = await fetchEventModal(vvId, deadline);
+        const parsed = parseModalHtml(html);
+        events[index] = { vvId, title: parsed.title, schedule: parsed.schedule };
+      } catch (err) {
+        const message = deadline.aborted
+          ? `UniCal ${vvId} not resolved within ${RESOLVE_DEADLINE_MS / 1000} s`
+          : err instanceof Error ? err.message : String(err);
+        errors.push({ vvId, error: message });
+        events[index] = { vvId, schedule: [] };
+      }
     }
   }
+  await Promise.all(Array.from({ length: Math.min(RESOLVE_CONCURRENCY, eventIds.length) }, worker));
 
   res.status(200).json({
     ok: true,
