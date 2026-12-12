@@ -55,7 +55,7 @@ import { COVERAGE_POLICY, isDisputedModule } from './coveragePolicy';
 import { readSharedPlanDetailedFromHash, clearShareHash } from './share';
 import { useMotionPrefs } from './useMotionPrefs';
 import { useFocusTrap } from './useFocusTrap';
-import { downloadIcs } from './ics';
+import { downloadIcs, type BuildIcsOptions } from './ics';
 import { courseFullLabel } from './courseLabel';
 import {
   EXAMPLE_PLAN_ADMISSION_TARGET,
@@ -649,37 +649,18 @@ function App() {
     setShowShare(false);
   };
 
-  const handleIcs = () => {
-    const hasSlots = SEMESTER_IDS.some((sem) =>
-      plan[sem].some((course) => (course.schedule?.length ?? 0) > 0),
-    );
-    if (!hasSlots) {
-      showToast('No weekly slots to export — add scheduled courses or load the example outline');
-      return;
+  const exportCalendar = (options?: BuildIcsOptions) => {
+    const { events, omitted } = downloadIcs(plan, PLAN_DISCLAIMER, programmeId, options);
+    if (events === 0) {
+      showToast('No dated meetings to export for this selection');
+    } else {
+      showToast(omitted > 0 ? 'Calendar downloaded. Unconfirmed meetings were omitted.' : 'Calendar downloaded');
     }
-    downloadIcs(plan, PLAN_DISCLAIMER, programmeId);
-    showToast('Calendar file downloaded — weekly slots included');
   };
 
-  const handleExportSemester = () => {
-    const hasSlots = plan[activeSem].some((course) => (course.schedule?.length ?? 0) > 0);
-    if (!hasSlots) {
-      showToast('No weekly slots to export — add scheduled courses or load the example outline');
-      return;
-    }
-    downloadIcs(plan, PLAN_DISCLAIMER, programmeId, [activeSem]);
-    showToast(`Semester calendar downloaded — ${semShortLabel(activeSem)} weekly slots included`);
-  };
-
-  const handleExportCourse = (courseId: string) => {
-    const course = plan[activeSem].find((c) => c.id === courseId);
-    if (!course || !(course.schedule?.length ?? 0)) {
-      showToast('No weekly slots to export for this course');
-      return;
-    }
-    downloadIcs(plan, PLAN_DISCLAIMER, programmeId, { sems: [activeSem], courseIds: [courseId] });
-    showToast(`Calendar downloaded — ${courseFullLabel(course)}`);
-  };
+  const handleIcs = () => exportCalendar();
+  const handleExportSemester = () => exportCalendar({ sems: [activeSem] });
+  const handleExportCourse = (courseId: string) => exportCalendar({ sems: [activeSem], courseIds: [courseId] });
 
   const handleImportFile = async (file: File) => {
     try {

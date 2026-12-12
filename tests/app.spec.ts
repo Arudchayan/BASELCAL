@@ -231,7 +231,7 @@ test.describe('BASELCAL App Main Functionality', () => {
     await expect(page.locator('.semester-grid').getByText(/Bioinformatics Algorithms/)).toHaveCount(0);
   });
 
-  test('exports the example timetable with dated Spring meetings and provisional term bounds', async ({ page }) => {
+  test('exports dated teaching blocks without provisional future meetings', async ({ page }) => {
     await loadExampleOutline(page);
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Export timetable to calendar (.ics)' }).click();
@@ -246,8 +246,9 @@ test.describe('BASELCAL App Main Functionality', () => {
     expect(mlWednesday.filter(event => event.includes('UNTIL=20270324T225900Z'))).toHaveLength(2);
     expect(mlWednesday.filter(event => event.includes('DTSTART;TZID=Europe/Zurich:20270407'))).toHaveLength(2);
     expect(mlWednesday.filter(event => event.includes('UNTIL=20270602T215900Z'))).toHaveLength(2);
-    expect(calendar).toContain('UNTIL=20271223T225900Z');
-    expect(calendar).toContain('UNTIL=20280602T215900Z');
+    expect(calendar).not.toMatch(/· S[34] ·/);
+    expect(calendar).toContain('SUMMARY:15728 — Computer Networks');
+    await expect(page.getByText('Calendar downloaded. Unconfirmed meetings were omitted.')).toBeVisible();
     expect(calendar).toContain('BEGIN:VTIMEZONE');
     expect(calendar).toContain('TZID:Europe/Zurich');
     expect(calendar).toContain('DTSTART;TZID=Europe/Zurich:');
@@ -277,15 +278,29 @@ test.describe('BASELCAL App Main Functionality', () => {
     await loadExampleOutline(page);
     await page.getByRole('button', { name: 'Timetable view' }).click();
     const downloadPromise = page.waitForEvent('download');
-    await page.getByRole('button', { name: /Download calendar for Computational Physics/i }).first().click();
+    await page.getByRole('button', { name: /Download calendar for Concentration/i }).first().click();
     const download = await downloadPromise;
-    expect(download.suggestedFilename()).toMatch(/timetable-s1-E-11680/);
+    expect(download.suggestedFilename()).toMatch(/timetable-s1-M-79161/);
     const path = await download.path();
     const calendar = await readFile(path!, 'utf8');
-    expect(calendar).toContain('Computational Physics');
-    expect(calendar).toContain('11680');
-    expect(calendar).not.toContain('Concentration');
-    expect(calendar).not.toContain('79161');
+    expect(calendar).toContain('Concentration');
+    expect(calendar).toContain('79161');
+    expect(calendar).not.toContain('Computational Physics');
+  });
+
+  test('provisional semester and course stay visible without a calendar download', async ({ page }) => {
+    await loadExampleOutline(page);
+    await page.getByRole('button', { name: 'Timetable view' }).click();
+    await page.getByRole('group', { name: 'Timetable semester' }).getByRole('button', { name: 'Sem 3', exact: true }).click();
+    let downloads = 0;
+    page.on('download', () => { downloads++; });
+    const toast = page.getByText('No dated meetings to export for this selection');
+    await page.getByRole('button', { name: 'Export Sem 3 (.ics)' }).click();
+    await expect(toast).toBeVisible();
+    await expect(toast).toBeHidden();
+    await page.getByRole('button', { name: /Download calendar for Computational Physics/i }).first().click();
+    await expect(toast).toBeVisible();
+    expect(downloads).toBe(0);
   });
 
   test('Import UniCal replaces Sem 1 and hides courses before first meeting', async ({ page }) => {

@@ -39,7 +39,7 @@
     "test": "playwright test",
     "test:ui": "playwright test --ui",
     "test:unit": "vitest run",
-    "test:scrapers": "node --test tests/vv-scrapers.test.cjs"
+    "test:scrapers": "node --test tests/vv-scrapers.cjs"
   },
   "dependencies": {
     "@hello-pangea/dnd": "^18.0.1",

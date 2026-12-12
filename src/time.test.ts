@@ -32,7 +32,7 @@ const course = (id: string, time: string): Course => ({
   id, code: id, title: id, cp: 1, module: 'Electives in Data Science',
   when: 'Every fall sem.', lang: 'English', priority: 'Medium', type: 'Elective',
   note: 'Synthetic test fixture', url: '', description: '', prerequisites: '', lecturer: '', exam: '',
-  schedule: [{ day: 'Tuesday', time, room: 'Fixture room' }],
+  schedule: [{ day: 'Tuesday', time, room: 'Fixture room', from: '2026-09-15', until: '2026-12-15' }],
 });
 const plan = (...courses: Course[]): PlanState => ({ s1: courses, s2: [], s3: [], s4: [] });
 
@@ -52,5 +52,29 @@ describe('clash detection and ICS agree on the same strings', () => {
     expect(vevents('8:15-10:00')).toBe(vevents('08:15–10:00'));
     expect(vevents('8:15-10:00')).toMatch(/DTSTART;TZID=Europe\/Zurich:\d{8}T081500/);
     expect(findConflicts([course('A', '8:15-10:00'), course('B', '09:00–09:30')])).toHaveLength(1);
+  });
+});
+
+describe('calendar export requires evidence for the selected term', () => {
+  it('omits undated, one-sided, invalid and out-of-term slots under every export scope', () => {
+    const slots = [
+      { room: 'Undated', from: undefined, until: undefined },
+      { room: 'Partial', from: '2027-09-21', until: undefined },
+      { room: 'Malformed', from: '2027-09-40', until: '2027-10-05' },
+      { room: 'Historical', from: '2026-09-15', until: '2026-12-15' },
+      { room: 'Published', from: '2027-09-21', until: '2027-10-05' },
+    ];
+    const sample = course('BASEL', '08:15-10:00');
+    const target: PlanState = { ...plan(), s3: [{ ...sample, schedule: slots.map(slot => ({
+      day: 'Tuesday', time: '08:15-10:00', ...slot,
+    })) }] };
+    for (const options of [{}, { sems: ['s3'] as const }, { sems: ['s3'] as const, courseIds: ['BASEL'] }]) {
+      const ics = buildIcs(target, 'fixture', { ...options, sems: options.sems ? [...options.sems] : undefined });
+      expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(1);
+      expect(ics.match(/BEGIN:VALARM/g)).toHaveLength(1);
+      expect(ics).toContain('LOCATION:Published');
+      expect(ics).toContain('DTSTART;TZID=Europe/Zurich:20270921T081500');
+      expect(ics).not.toMatch(/LOCATION:(Undated|Partial|Malformed|Historical)/);
+    }
   });
 });
