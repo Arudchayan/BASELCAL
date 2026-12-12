@@ -638,7 +638,9 @@ function App() {
         const bits = [`Sem 1 filled with ${result.courses.length} UniCal course(s)`];
         if (result.unknownIds.length) bits.push(`${result.unknownIds.length} unknown id(s)`);
         if (result.ambiguousIds.length) bits.push(`${result.ambiguousIds.length} ambiguous`);
-        if (!result.datesEnriched) bits.push('date ranges from catalog');
+        const catalogOnly = result.courses.length - result.enrichedCount;
+        if (result.enrichedCount === 0) bits.push('date ranges from catalog');
+        else if (catalogOnly > 0) bits.push(`${catalogOnly} with catalog times`);
         showToast(bits.join(' · '));
       },
     });

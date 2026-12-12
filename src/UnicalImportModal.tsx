@@ -2,6 +2,8 @@ import { useRef, useState } from 'react';
 import { courseFullLabel } from './courseLabel';
 import {
   applyResolvedSchedules,
+  countUnicalEnrichment,
+  enrichmentSummary,
   mapEventIdsToCourses,
   parseUnicalUrl,
   resolveUnicalEvents,
@@ -13,7 +15,8 @@ export type UnicalImportResult = {
   courses: Course[];
   unknownIds: string[];
   ambiguousIds: string[];
-  datesEnriched: boolean;
+  /** Matched courses whose dates/times were updated from UniCal. */
+  enrichedCount: number;
   warning?: string;
 };
 
@@ -72,7 +75,7 @@ export function UnicalImportModal({ onClose, onApply }: UnicalImportModalProps) 
           courses: applyResolvedSchedules(mapped.matched, resolve.events),
           unknownIds: mapped.unknownIds,
           ambiguousIds: mapped.ambiguous.map((a) => a.vvId),
-          datesEnriched: resolve.datesEnriched,
+          enrichedCount: countUnicalEnrichment(mapped.matched, resolve.events).updated,
           warning: resolve.error,
         },
       });
@@ -182,9 +185,7 @@ export function UnicalImportModal({ onClose, onApply }: UnicalImportModalProps) 
               <strong>
                 {preview.courses.length} course{preview.courses.length === 1 ? '' : 's'} matched
               </strong>
-              {preview.datesEnriched
-                ? ' · date ranges enriched from UniCal'
-                : ' · using catalog times (live date enrich unavailable)'}
+              {enrichmentSummary(preview.enrichedCount, preview.courses.length)}
               {preview.warning ? ` · ${preview.warning}` : ''}
             </p>
             {preview.courses.length > 0 ? (
