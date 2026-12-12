@@ -244,7 +244,15 @@ export function parseUnicalEventModalHtml(html: string): UnicalResolvedSession[]
   return schedule;
 }
 
-/** Merge resolved from/until onto catalog sessions (match by day+time); keep catalog rooms. */
+/**
+ * Merge UniCal date blocks onto catalog sessions (matched by day+time).
+ *
+ * UniCal can list the same weekly slot more than once with different date
+ * blocks (e.g. a break mid-term). The earliest block updates the catalog
+ * session; each further block for that slot becomes its own session that keeps
+ * the catalog room. Identical blocks are applied once, and blocks are sorted
+ * first so the result does not depend on UniCal's order.
+ */
 export function mergeResolvedSchedule(
   catalog: ScheduleSession[] | undefined,
   resolved: UnicalResolvedSession[],
@@ -253,20 +261,33 @@ export function mergeResolvedSchedule(
   if (resolved.length === 0) return base;
 
   const normTime = (t: string) => t.replace(/\s*[-–—]\s*/g, '-').replace(/\s+/g, '');
+  const sameSlot = (s: ScheduleSession, res: UnicalResolvedSession) =>
+    s.day === res.day && normTime(s.time) === normTime(res.time);
 
-  for (const res of resolved) {
-    const hit = base.find(
-      (s) => s.day === res.day && normTime(s.time) === normTime(res.time),
-    );
-    if (hit) {
-      hit.from = res.from;
-      hit.until = res.until;
-      if (!hit.room && res.room) hit.room = res.room;
+  const blocks = [...resolved].sort((x, y) =>
+    `${x.day}|${normTime(x.time)}|${x.from}|${x.until}`.localeCompare(`${y.day}|${normTime(y.time)}|${y.from}|${y.until}`),
+  );
+  const applied = new Set<string>();
+  const updated = new Set<ScheduleSession>();
+  const catalogSessions = [...base];
+
+  for (const res of blocks) {
+    const key = `${res.day}|${normTime(res.time)}|${res.from}|${res.until}`;
+    if (applied.has(key)) continue;
+    applied.add(key);
+
+    const template = catalogSessions.find((s) => sameSlot(s, res));
+    const target = catalogSessions.find((s) => sameSlot(s, res) && !updated.has(s));
+    if (target) {
+      target.from = res.from;
+      target.until = res.until;
+      if (!target.room && res.room) target.room = res.room;
+      updated.add(target);
     } else {
       base.push({
         day: res.day,
-        time: res.time,
-        room: res.room || 'TBA',
+        time: template?.time ?? res.time,
+        room: template?.room || res.room || 'TBA',
         from: res.from,
         until: res.until,
       });
