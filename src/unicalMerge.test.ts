@@ -26,6 +26,22 @@ const gridMeetings = (c: Course): string[] => {
   return out;
 };
 
+/** Every date the ICS export puts on the calendar: each VEVENT's weekly RRULE expanded to its UNTIL. */
+const icsOccurrences = (ics: string): string[] => {
+  const out: string[] = [];
+  for (const vevent of ics.split('BEGIN:VEVENT').slice(1)) {
+    const start = vevent.match(/DTSTART;TZID=Europe\/Zurich:(\d{4})(\d{2})(\d{2})T/)!;
+    const until = vevent.match(/UNTIL=(\d{4})(\d{2})(\d{2})T/)!;
+    const last = `${until[1]}-${until[2]}-${until[3]}`;
+    for (let d = parseIsoDate(`${start[1]}-${start[2]}-${start[3]}`)!; toIsoDate(d) <= last; d = addDays(d, 7)) out.push(toIsoDate(d));
+  }
+  return out.sort();
+};
+const exportOne = (c: Course) => buildIcs({ s1: [c], s2: [], s3: [], s4: [] } as PlanState, 'fixture');
+/** Rooms the timetable grid shows for this course in the week containing `isoThursday`. */
+const gridRoomsOn = (c: Course, isoThursday: string) =>
+  collectDaySessions([c], 'Thursday', addDays(parseIsoDate(isoThursday)!, -3), 's1').map((s) => s.room);
+
 describe('mergeResolvedSchedule with several UniCal blocks for one slot', () => {
   it('keeps both blocks, in either order, with the catalog room', () => {
     const forward = mergeResolvedSchedule([catalogSlot], [early, late]);
@@ -52,6 +68,38 @@ describe('mergeResolvedSchedule with several UniCal blocks for one slot', () => 
     expect(meetings).not.toContain('2026-10-15');
     expect(meetings[0]).toBe('2026-09-17');
     expect(meetings.at(-1)).toBe('2026-12-17');
+  });
+
+  it('disjoint control: 13 grid meetings and 13 exported dates, Oct 15 left out', () => {
+    const merged = course('X', mergeResolvedSchedule([catalogSlot], [early, late]));
+    const dates = icsOccurrences(exportOne(merged));
+    expect(dates).toHaveLength(13);
+    expect(new Set(dates).size).toBe(13);
+    expect(dates).not.toContain('2026-10-15');
+  });
+
+  it('overlapping blocks in the same room become one series: each date once', () => {
+    const overlap = block('2026-10-01', '2026-10-29');
+    for (const order of [[early, overlap], [overlap, early]]) {
+      const merged = course('X', mergeResolvedSchedule([catalogSlot], order));
+      expect(merged.schedule).toEqual([{ ...catalogSlot, from: '2026-09-17', until: '2026-10-29' }]);
+      expect(gridRoomsOn(merged, '2026-10-01')).toEqual([ROOM]);
+      expect(gridRoomsOn(merged, '2026-10-08')).toEqual([ROOM]);
+      const dates = icsOccurrences(exportOne(merged));
+      expect(dates).toEqual(['2026-09-17', '2026-09-24', '2026-10-01', '2026-10-08', '2026-10-15', '2026-10-22', '2026-10-29']);
+      expect(exportOne(merged).match(/^UID:/gm)).toHaveLength(1);
+    }
+  });
+
+  it('overlapping blocks in a different room stay separate sessions', () => {
+    const otherRoom: UnicalResolvedSession = { ...block('2026-10-01', '2026-10-29'), room: 'Biozentrum, U1.111' };
+    const merged = course('X', mergeResolvedSchedule([catalogSlot], [otherRoom, early]));
+    expect(merged.schedule).toEqual([
+      { ...catalogSlot, from: '2026-09-17', until: '2026-10-08' },
+      { ...catalogSlot, room: 'Biozentrum, U1.111', from: '2026-10-01', until: '2026-10-29' },
+    ]);
+    expect(gridRoomsOn(merged, '2026-10-01').sort()).toEqual(['Biozentrum, U1.111', ROOM].sort());
+    expect(icsOccurrences(exportOne(merged))).toHaveLength(9);
   });
 
   it('clash detection sees each block and never pairs a course with itself', () => {
