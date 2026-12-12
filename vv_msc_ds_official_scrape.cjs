@@ -1,3 +1,4 @@
+const { parseOfficialDetail, parseOfficialSearch } = require('./vv_parsers.cjs');
 const { chromium } = require('playwright');
 const fs = require('fs');
 
@@ -23,28 +24,7 @@ async function clickTab(page, label) {
 async function fetchCourseDetail(page, id) {
   await page.goto(`${VV}?id=${id}`, { waitUntil: 'networkidle', timeout: 60000 });
   await sleep(1000);
-  const base = await page.evaluate(() => {
-    const kv = (root) => {
-      const map = {};
-      const table = root?.querySelector('table');
-      if (!table) return map;
-      [...table.querySelectorAll('tr')].forEach((tr) => {
-        const cells = [...tr.querySelectorAll('th,td')];
-        if (cells.length >= 2) map[cells[0].innerText.trim()] = cells[1].innerText.trim();
-      });
-      return map;
-    };
-    const h2 = document.querySelector('h2')?.innerText?.trim() || '';
-    const codeMatch = h2.match(/^(\d+)/);
-    return {
-      h2,
-      code: codeMatch ? codeMatch[1] : null,
-      event: kv(document.querySelector('#event')),
-      perf: kv(document.querySelector('#perf')),
-      cond: kv(document.querySelector('#cond')),
-      description: document.querySelector('#desc')?.innerText?.trim() || '',
-    };
-  });
+  const base = await page.evaluate(parseOfficialDetail);
 
   await clickTab(page, 'Modules');
   const modules = await page.evaluate(() => document.querySelector('#mod')?.innerText?.trim() || document.body.innerText.match(/Modul:[\s\S]{0,500}/)?.[0] || '');
@@ -62,27 +42,7 @@ async function searchByCode(page, code) {
       : `${VV}?search=1&keyword=${encodeURIComponent(code)}`;
     await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 });
     await sleep(2000);
-    const rows = await page.evaluate((courseCode) => {
-      return [...document.querySelectorAll('#resultTable tbody tr')]
-        .map((tr) => {
-          const tds = [...tr.querySelectorAll('td')];
-          if (tds.length < 7) return null;
-          const titleLink = tds[3].querySelector('a');
-          const no = tds[1].innerText.trim();
-          if (!no.startsWith(courseCode)) return null;
-          return {
-            semester: tds[0].innerText.replace(/\s+/g, ' ').trim(),
-            no,
-            format: tds[2].innerText.trim(),
-            title: titleLink?.innerText.trim() || tds[3].innerText.trim(),
-            detailId: titleLink?.getAttribute('href')?.match(/id=(\d+)/)?.[1] || null,
-            lecturers: tds[4].innerText.trim().replace(/\n/g, ', '),
-            cp: parseInt(tds[5].innerText.trim(), 10),
-            url: titleLink?.href || null,
-          };
-        })
-        .filter(Boolean);
-    }, code);
+    const rows = await page.evaluate(parseOfficialSearch, code);
     if (rows.length) return { periode: periode || 'all', rows };
   }
   return { periode: null, rows: [] };

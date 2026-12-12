@@ -5,6 +5,7 @@
  *   npm run audit:catalog     # write vv_catalog_details.json
  *   npm run refresh:catalog   # also apply into src/courses.ts
  */
+const { parseCourseDetail } = require('./vv_parsers.cjs');
 const { chromium } = require('playwright');
 const fs = require('fs');
 
@@ -48,43 +49,27 @@ async function fetchCourseDetail(page, vvId) {
     waitUntil: 'networkidle',
     timeout: 60000,
   });
-  return page.evaluate(() => {
-    const tableValues = (root) => {
-      const values = {};
-      for (const row of root?.querySelectorAll('tr') || []) {
-        const cells = [...row.querySelectorAll('th,td')];
-        if (cells.length >= 2) values[cells[0].innerText.trim()] = cells[1].innerText.trim();
-      }
-      return values;
-    };
-    const event = tableValues(document.querySelector('#event'));
-    const conditions = tableValues(document.querySelector('#cond'));
-    const performance = tableValues(document.querySelector('#perf'));
-    const heading = document.querySelector('h1, h2')?.innerText?.trim() || '';
-    const schedule = [...document.querySelectorAll('#room .table-interval tbody tr')]
-      .map((row) => {
-        const cells = [...row.querySelectorAll('td')].map((cell) => cell.innerText.trim());
-        if (cells.length < 4 || !cells[1] || !cells[2]) return null;
-        const [start, end] = cells[2].split('-').map((value) => value.trim().replace('.', ':'));
-        return { day: cells[1], time: `${start} - ${end}`, room: cells[3] || 'see VV' };
-      })
-      .filter(Boolean);
-    return {
-      heading,
-      frequency: event['Course frequency'] || null,
-      lecturers: event.Lecturers || null,
-      description: document.querySelector('#desc')?.innerText?.trim() || event.Content || null,
-      prerequisites: conditions['Admission requirements'] || event['Admission requirements'] || null,
-      language: conditions['Language of instruction'] || null,
-      exam: [performance['Assessment format'], performance['Assessment details']].filter(Boolean).join(' — ') || null,
-      schedule,
-    };
+  return page.evaluate(parseCourseDetail);
+}
+
+function assertRefreshSafe(targets, detailsById) {
+  const unsafe = targets.filter(({ course, vvId }) => {
+    const detail = detailsById[vvId];
+    return !detail || detail.error
+      || detail.heading?.match(/^([0-9]+)-[0-9]+\s*-/)?.[1] !== String(course.code)
+      || (![detail.frequency, detail.lecturers, detail.description, detail.prerequisites,
+        detail.language, detail.exam].some(Boolean) && !detail.schedule?.length);
   });
+  if (unsafe.length) {
+    const ids = [...new Set(unsafe.map(({ vvId }) => vvId))];
+    throw new Error(`Refusing to refresh src/courses.ts: missing or unrecognized VV details for ${ids.join(', ')}`);
+  }
 }
 
 function applyDetails(courses, detailsById) {
   let updated = 0;
   let keptGroup = 0;
+  let keptRoom = 0;
   for (const course of courses) {
     const vvId = vvIdFromUrl(course.url);
     const detail = vvId && detailsById[vvId];
@@ -100,7 +85,14 @@ function applyDetails(courses, detailsById) {
     const official = detail.schedule || [];
     const catalog = course.schedule || [];
     if (official.length) {
-      if (catalog.length && catalogSessionsAreSelectedGroup(catalog, official) && catalog.length < official.length) {
+      // The parser uses "see VV" for an empty room cell. Do not replace a
+      // known room with that placeholder for the same time slot.
+      const losesRoom = official.some((next) => next.room === 'see VV' && catalog.some((previous) =>
+        previous.day === next.day && normTime(previous.time) === normTime(next.time)
+        && previous.room?.trim() && previous.room.trim() !== 'see VV'));
+      if (losesRoom) {
+        keptRoom += 1;
+      } else if (catalog.length && catalogSessionsAreSelectedGroup(catalog, official) && catalog.length < official.length) {
         keptGroup += 1;
       } else {
         course.schedule = official;
@@ -108,7 +100,7 @@ function applyDetails(courses, detailsById) {
     }
     updated += 1;
   }
-  return { updated, keptGroup };
+  return { updated, keptGroup, keptRoom };
 }
 
 (async () => {
@@ -151,9 +143,11 @@ function applyDetails(courses, detailsById) {
   console.log(`Wrote vv_catalog_details.json (${ok} ok, ${failed} failed)`);
 
   if (APPLY) {
-    const { updated, keptGroup } = applyDetails(courses, detailsById);
+    assertRefreshSafe(targets, detailsById);
+    const { updated, keptGroup, keptRoom } = applyDetails(courses, detailsById);
     fs.writeFileSync('src/courses.ts', `export const COURSES = ${JSON.stringify(courses, null, 2)};\n`);
     console.log(`Applied live details to ${updated} catalog courses (kept ${keptGroup} selected practical group(s))`);
+    if (keptRoom) console.log(`Kept ${keptRoom} schedule(s) where VV did not provide a previously known room`);
   }
 })().catch((error) => {
   console.error(error);

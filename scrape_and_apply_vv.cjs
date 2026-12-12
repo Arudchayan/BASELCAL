@@ -1,3 +1,4 @@
+const { parseRefreshSearch, parseRefreshDetail } = require('./vv_parsers.cjs');
 const { chromium } = require('playwright');
 const fs = require('fs');
 
@@ -50,73 +51,13 @@ async function searchCourse(page, code, periode) {
   const url = `${VV_BASE}?periode=${periode}&search=1&keyword=${encodeURIComponent(code)}`;
   await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 });
   await sleep(1200);
-  return page.evaluate((courseCode) => {
-    return [...document.querySelectorAll('#resultTable tbody tr')].map((tr) => {
-      const tds = [...tr.querySelectorAll('td')];
-      if (tds.length < 7) return null;
-      const titleLink = tds[3].querySelector('a');
-      const no = tds[1].innerText.trim();
-      const baseCode = no.split('-')[0];
-      if (baseCode !== courseCode) return null;
-      return {
-        semester: tds[0].innerText.replace(/\s+/g, ' ').trim(),
-        no,
-        format: tds[2].innerText.trim(),
-        title: titleLink?.innerText.trim() || tds[3].innerText.trim(),
-        detailId: titleLink?.getAttribute('href')?.match(/id=(\d+)/)?.[1] || null,
-        lecturers: tds[4].innerText.trim().replace(/\n/g, ', '),
-        cp: parseInt(tds[5].innerText.trim(), 10),
-      };
-    }).filter(Boolean);
-  }, code);
+  return page.evaluate(parseRefreshSearch, code);
 }
 
 async function fetchDetail(page, detailId) {
   await page.goto(`${VV_BASE}?id=${detailId}`, { waitUntil: 'networkidle', timeout: 60000 });
   await sleep(1000);
-  return page.evaluate(() => {
-    const kvFromTable = (root) => {
-      const map = {};
-      const table = root?.querySelector('table');
-      if (!table) return map;
-      [...table.querySelectorAll('tr')].forEach((tr) => {
-        const cells = [...tr.querySelectorAll('th,td')];
-        if (cells.length >= 2) {
-          map[cells[0].innerText.trim()] = cells[1].innerText.trim();
-        }
-      });
-      return map;
-    };
-
-    const schedule = [];
-    const intervalRows = [...document.querySelectorAll('#room .table-interval tbody tr')];
-    intervalRows.forEach((tr) => {
-      const cells = [...tr.querySelectorAll('td')].map((td) => td.innerText.trim());
-      if (cells.length >= 4) {
-        const day = cells[1];
-        const time = cells[2];
-        const room = cells[3];
-        if (day && time) {
-          const [start, end] = time.split('-').map((s) => s.trim().replace('.', ':'));
-          schedule.push({ day, time: `${start} - ${end}`, room: room || 'see VV' });
-        }
-      }
-    });
-
-    const event = kvFromTable(document.querySelector('#event'));
-    const cond = kvFromTable(document.querySelector('#cond'));
-    const perf = kvFromTable(document.querySelector('#perf'));
-    const admission = cond['Admission requirements'] || event['Admission requirements'] || '';
-
-    return {
-      event,
-      cond,
-      perf,
-      admission,
-      schedule,
-      pageTitle: document.querySelector('h2')?.innerText?.trim() || '',
-    };
-  });
+  return page.evaluate(parseRefreshDetail);
 }
 
 async function scrapeOne(page, course) {
@@ -170,14 +111,15 @@ function applyScrape(courses, scrapedById) {
   for (const course of courses) {
     const data = scrapedById[course.id];
     if (!data || data.status !== 'ok') continue;
-    course.url = data.url;
+    if (data.url?.trim()) course.url = data.url;
     // titleNormalization === 'full_vv_title' (coverage_policy.json): keep full VV title, no colon-strip.
-    if (data.title) course.title = data.title.trim();
+    if (data.title?.trim()) course.title = data.title.trim();
     if (Number.isFinite(data.cp) && !PRESERVE_CP_IDS.has(course.id)) course.cp = data.cp;
     if (data.description) course.description = data.description;
     if (data.prerequisites) course.prerequisites = data.prerequisites;
     if (data.exam) course.exam = data.exam;
-    if (data.lecturers) course.lecturer = data.lecturers.split(',')[0].trim();
+    const lecturer = data.lecturers?.split(',')[0].trim();
+    if (lecturer) course.lecturer = lecturer;
     if (data.lang) course.lang = data.lang;
     if (data.frequency) course.when = data.frequency;
     if (data.schedule?.length) course.schedule = data.schedule;

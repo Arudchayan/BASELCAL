@@ -38,7 +38,8 @@
     "refresh:catalog": "node scrape_catalog_details.cjs --apply",
     "test": "playwright test",
     "test:ui": "playwright test --ui",
-    "test:unit": "vitest run"
+    "test:unit": "vitest run",
+    "test:scrapers": "node --test tests/vv-scrapers.test.cjs"
   },
   "dependencies": {
     "@hello-pangea/dnd": "^18.0.1",
