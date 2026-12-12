@@ -33,17 +33,31 @@ test.describe('Chaos Monkey Tests', () => {
 
     const discoveryBtn = page.getByRole('button', { name: /Course Discovery/i });
     const loadPresetBtn = page.getByRole('button', { name: /Load example outline/i });
+    const roadmap = page.getByRole('dialog', { name: 'Degree requirements roadmap' });
 
+    // CourseExplorer is lazy-loaded with a null Suspense fallback: until its
+    // chunk resolves nothing is rendered and no Escape handler exists, so an
+    // Escape in that window is dropped and the explorer opens afterwards,
+    // after the "closed" assertion below has already passed. Load it once up
+    // front so the burst races click/Escape/theme, not the network.
+    await discoveryBtn.click();
+    await expect(roadmap).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(roadmap).toHaveCount(0);
+
+    // The theme toggle is fired as a raw DOM click: once the explorer modal
+    // is up it covers the button, and an actionability-checked click would
+    // wait on it forever instead of racing it.
     await Promise.all([
       discoveryBtn.click(),
       page.keyboard.press('Escape'),
-      page.getByRole('button', { name: /Toggle theme/i }).click(),
+      page.getByRole('button', { name: /Toggle theme/i }).dispatchEvent('click'),
     ]);
 
     // The burst is intentionally racy: Escape may or may not have closed the
     // explorer. Force a deterministic state before continuing.
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog', { name: 'Degree requirements roadmap' })).toHaveCount(0);
+    await expect(roadmap).toHaveCount(0);
 
     // Phase 4: the preset action opens a custom confirm dialog — a real modal
     // layer that blocks hit-testing (unlike the old native confirm) — so it
