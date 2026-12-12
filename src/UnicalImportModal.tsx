@@ -34,15 +34,27 @@ export function UnicalImportModal({ onClose, onApply }: UnicalImportModalProps) 
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const previewVersion = useRef(0);
   const [value, setValue] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [preview, setPreview] = useState<UnicalImportResult | null>(null);
+  const [match, setMatch] = useState<{ version: number; result: UnicalImportResult } | null>(null);
+  const preview = match?.result;
   useFocusTrap(dialogRef, { onEscape: onClose, initialFocusRef: inputRef });
 
-  const runParse = async () => {
+  const changeLink = (next: string) => {
+    // An input edit invalidates both a displayed match and any pending resolver.
+    previewVersion.current += 1;
+    setValue(next);
+    setMatch(null);
     setError(null);
-    setPreview(null);
+    setBusy(false);
+  };
+
+  const runParse = async () => {
+    const version = ++previewVersion.current;
+    setError(null);
+    setMatch(null);
     const parsed = parseUnicalUrl(value);
     if (!parsed.ok) {
       setError(parsed.error);
@@ -56,22 +68,25 @@ export function UnicalImportModal({ onClose, onApply }: UnicalImportModalProps) 
         return;
       }
       const resolve = await resolveUnicalEvents(parsed.eventIds);
-      const courses = applyResolvedSchedules(mapped.matched, resolve.events);
-      setPreview({
-        courses,
-        unknownIds: mapped.unknownIds,
-        ambiguousIds: mapped.ambiguous.map((a) => a.vvId),
-        enrichedCount: countUnicalEnrichment(mapped.matched, resolve.events).updated,
-        warning: resolve.error,
+      if (version !== previewVersion.current) return;
+      setMatch({
+        version,
+        result: {
+          courses: applyResolvedSchedules(mapped.matched, resolve.events),
+          unknownIds: mapped.unknownIds,
+          ambiguousIds: mapped.ambiguous.map((a) => a.vvId),
+          enrichedCount: countUnicalEnrichment(mapped.matched, resolve.events).updated,
+          warning: resolve.error,
+        },
       });
     } finally {
-      setBusy(false);
+      if (version === previewVersion.current) setBusy(false);
     }
   };
 
   const apply = () => {
-    if (!preview || preview.courses.length === 0) return;
-    onApply(preview);
+    if (!match || match.version !== previewVersion.current || match.result.courses.length === 0) return;
+    onApply(match.result);
   };
 
   return (
@@ -128,7 +143,7 @@ export function UnicalImportModal({ onClose, onApply }: UnicalImportModalProps) 
           id="unical-url-input"
           ref={inputRef}
           value={value}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={(e) => changeLink(e.target.value)}
           rows={3}
           placeholder="https://unical.unibas.ch/calendar?e=00302796,00302775,…"
           style={{
