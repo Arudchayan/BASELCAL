@@ -111,7 +111,7 @@ test.describe('BASELCAL App Main Functionality', () => {
     const mondayColumn = page.getByText('Monday');
     await expect(mondayColumn).toBeVisible();
     await expect(page.getByRole('heading', { name: /Classes, walks & study breaks/i })).toBeVisible();
-    await expect(page.getByText('36 CP').first()).toBeVisible();
+    await expect(page.getByText(/contact .*31 CP$/)).toBeVisible();
     await expect(page.locator('.leaflet-container')).toBeVisible();
 
     await expect(page.getByText(/Home is optional/i)).toBeVisible();
@@ -231,7 +231,7 @@ test.describe('BASELCAL App Main Functionality', () => {
     await expect(page.locator('.semester-grid').getByText(/Bioinformatics Algorithms/)).toHaveCount(0);
   });
 
-  test('exports the four-semester timetable with official teaching-period end dates', async ({ page }) => {
+  test('exports the example timetable with dated Spring meetings and provisional term bounds', async ({ page }) => {
     await loadExampleOutline(page);
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Export timetable to calendar (.ics)' }).click();
@@ -240,7 +240,12 @@ test.describe('BASELCAL App Main Functionality', () => {
     expect(path).toBeTruthy();
     const calendar = await readFile(path!, 'utf8');
     expect(calendar).toContain('UNTIL=20261218T225900Z');
-    expect(calendar).toContain('UNTIL=20270604T215900Z');
+    const mlWednesday = calendar.split('BEGIN:VEVENT').filter(event =>
+      event.includes('SUMMARY:17165 — Machine Learning') && event.includes('· S2 ·') && event.includes('BYDAY=WE'));
+    expect(mlWednesday).toHaveLength(4); // lecture and practical, split around Easter week
+    expect(mlWednesday.filter(event => event.includes('UNTIL=20270324T225900Z'))).toHaveLength(2);
+    expect(mlWednesday.filter(event => event.includes('DTSTART;TZID=Europe/Zurich:20270407'))).toHaveLength(2);
+    expect(mlWednesday.filter(event => event.includes('UNTIL=20270602T215900Z'))).toHaveLength(2);
     expect(calendar).toContain('UNTIL=20271223T225900Z');
     expect(calendar).toContain('UNTIL=20280602T215900Z');
     expect(calendar).toContain('BEGIN:VTIMEZONE');
@@ -337,7 +342,7 @@ test.describe('BASELCAL App Main Functionality', () => {
     expect(exported.notes).toBeUndefined();
     expect(exported.shortlist).toBeUndefined();
     expect(exported.version).toBeUndefined();
-    expect(exported.plan.s1).toContainEqual({
+    expect(exported.plan.s3).toContainEqual({
       id: 'M-12246',
       allocatedModule: 'Electives in Data Science',
     });

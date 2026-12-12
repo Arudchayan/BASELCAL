@@ -120,12 +120,30 @@ else pass(`Admission breakdown: Analysis=${analysisCp}, Algorithms=${algoCp}, Sc
 
 if (!agentMd.includes('student-specific') && !agentMd.includes('Auflagen')) warn('agent.md may not state that admission is student-specific');
 
-console.log('\nCHECK 3: Public example outline arithmetic');
+console.log('\nCHECK 3: Public example outline credits and required courses');
 const presetIds = Object.values(PRESET).flat();
 const preset = presetIds.map(id => courses.find(c => c.id === id));
 const missingPreset = presetIds.filter((id, i) => !preset[i]);
 if (missingPreset.length) fail(`Preset missing IDs: ${missingPreset.join(', ')}`);
 else pass('All preset IDs exist in catalog');
+
+// Basel MSc Data Science guide (August 2026 cohort), §§2.1.1–2.1.3 and §5.
+// https://dmi.unibas.ch/fileadmin/user_upload/dmi/Studium/Data_Science/Dokumente/MSc_DataScience_Guidelines_2026.pdf
+// Applies to this public example. It is not a ruling about an individual student's recognized credits.
+const requiredExampleCourses = [
+  ['M-66096', OFFICIAL.modules.math],
+  ['ML-17165', OFFICIAL.modules.ml],
+  ['S-45402', OFFICIAL.modules.systems],
+];
+for (const [id, module] of requiredExampleCourses) {
+  const course = preset.find(c => c?.id === id);
+  if (!course || (PRESET_ALLOCATIONS[id] || course.module) !== module) {
+    fail(`Example missing required course ${id} in ${module}`);
+  } else {
+    pass(`Example includes required course ${id}`);
+  }
+}
+
 
 if (!typesTs.includes('EXAMPLE_PLAN_IDS')) fail('types.ts must export EXAMPLE_PLAN_IDS from examplePlan.json');
 else pass('types.ts wires the public example outline');
@@ -174,10 +192,10 @@ const expectedGrand = OFFICIAL.mscTotal + EXAMPLE_ADMISSION;
 if (stats.grandTotal !== expectedGrand) fail(`Example grand total ${stats.grandTotal} != ${expectedGrand}`);
 else pass(`Example grand total = ${stats.grandTotal} (120 MSc + ${EXAMPLE_ADMISSION} admission)`);
 
-const excludedFromExample = ['ML-67343', 'S-15728', 'S-67923', 'ML-45366', 'ML-PROJ6', 'E-28420', 'E-58920', 'E-49935'];
+const excludedFromExample = ['ML-67343', 'S-67923', 'ML-45366', 'ML-PROJ6', 'E-28420', 'E-58920', 'E-49935'];
 const retainedExcluded = excludedFromExample.filter((id) => presetIds.includes(id));
 if (retainedExcluded.length) fail(`Example outline retains excluded course(s): ${retainedExcluded.join(', ')}`);
-else pass('Example outline excludes Inverse Problems, Networks, Continuous Optimization, Machine Intelligence, ML Project, Medical Imaging, Causal Inference, and Applied Statistics Using R');
+else pass('Example outline excludes Inverse Problems, Continuous Optimization, Machine Intelligence, ML Project, Medical Imaging, Causal Inference, and Applied Statistics Using R');
 
 for (const [id, module] of Object.entries(PRESET_ALLOCATIONS)) {
   const course = courses.find((c) => c.id === id);
@@ -196,6 +214,9 @@ const taughtCp = (idsList) => idsList
   .map((id) => courses.find((c) => c.id === id))
   .filter((c) => c && c.type !== 'Admission' && c.module !== OFFICIAL.modules.thesis)
   .reduce((sum, c) => sum + c.cp, 0);
+if (![...PRESET.s1, ...PRESET.s2, ...PRESET.s3].includes('T-PREP') || !PRESET.s4.includes('T-THESIS')) {
+  fail('Example must put thesis preparation before the final-semester thesis');
+} else pass('Example plans thesis preparation before the thesis');
 const taughtBeforeS4 = taughtCp([...PRESET.s1, ...PRESET.s2, ...PRESET.s3]);
 const remainingTaughtInS4 = taughtCp(PRESET.s4);
 if (taughtBeforeS4 < 76) {
@@ -333,7 +354,6 @@ if (/\bfunction parseTime\s*\(/.test(validateSrc)) {
 const ALLOWED_PRESET_CLASHES = new Set([
   'AD-10906|ML-17165',
   'AD-10906|ML-13548',
-  'ML-13548|ML-17165',
 ]);
 
 // Plan step 52: uses src/conflicts.ts findConflicts (the same implementation
@@ -413,6 +433,24 @@ if (semOf('AD-62060') && semOf('AD-62060') === semOf('S-45402')) {
 
 if (schedFails === 0) pass('Preset schedulability gates cleared');
 
+
+// The sample's scoped verification must not be recorded as a full catalog audit.
+const review = JSON.parse(fs.readFileSync(coveragePolicy.examplePlanVerified.source, 'utf8'));
+if (review.verifiedAt !== coveragePolicy.examplePlanVerified.date) fail('Example VV review date drift');
+for (const [id, record] of Object.entries(review.courses)) {
+  const course = preset.find(c => c?.id === id);
+  const primary = record.sections[0];
+  const expected = record.sections.reduce((sum, section) => sum + section.scheduledRows, 0);
+  const count = ({ from, until }) => from && until ? (Date.parse(until) - Date.parse(from)) / 604800000 + 1 : NaN;
+  const countRows = (slots) => slots.reduce((sum, slot) => sum + count(slot), 0);
+  if (!course || course.title !== record.title || course.cp !== record.cp ||
+      course.url !== `https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=${primary.id}` ||
+      course.timetableVerifiedAt !== review.verifiedAt ||
+      countRows(course.schedule || []) !== expected ||
+      countRows((course.schedule || []).filter(slot => slot.room === 'Room not published')) !== record.unconfirmedRooms) {
+    fail(`Example ${id} no longer matches its verified VV source or dated meeting counts`);
+  } else pass(`Example ${id}: ${expected} verified dated meetings`);
+}
 
 console.log('\nCHECK 7: Legacy VV detail cache');
 if (fs.existsSync('vv_scrape_cache.json')) {

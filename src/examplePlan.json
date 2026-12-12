@@ -1,12 +1,33 @@
 {
   "name": "Example MSc outline",
-  "description": "A sample four-semester Master's plan that meets official 120 CP rules. No admission (Auflagen) courses. Not an official recommendation. Confirm every offering in the live Vorlesungsverzeichnis.",
+  "description": "An illustrative four-semester outline for the Data Science rules for starts from August 2026. It includes the required courses and plans 120 CP, without admission (Auflagen) credits. Future offerings, learning contracts and earned thesis prerequisites must be confirmed.",
   "admissionTarget": 0,
   "plan": {
-    "s1": ["M-12246", "M-79161", "ML-77778", "S-67924", "E-11680", "E-69469", "E-25637"],
-    "s2": ["ML-PROJ12", "S-17164", "S-15729"],
-    "s3": ["M-66096", "ML-66937", "E-20901", "E-11681", "T-PREP"],
-    "s4": ["T-THESIS", "E-44811"]
+    "s1": [
+      "M-79161",
+      "ML-45401",
+      "S-45402",
+      "S-15731",
+      "E-11680",
+      "E-25637"
+    ],
+    "s2": [
+      "ML-17165",
+      "ML-PROJ12",
+      "S-15728"
+    ],
+    "s3": [
+      "M-66096",
+      "M-12246",
+      "E-20901",
+      "E-11681",
+      "E-10684",
+      "T-PREP"
+    ],
+    "s4": [
+      "T-THESIS",
+      "E-44811"
+    ]
   },
   "allocations": {}
 }

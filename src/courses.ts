@@ -703,7 +703,7 @@ export const COURSES = [
     "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=302802",
     "description": "This lecture introduces concentration phenomena: the remarkable principle that random objects often behave almost deterministically when the number of inputs diverges. It develops the fundational tools for controlling fluctuations of random variables, such as the classical inequalities (Hoeffding, Bernstein, and McDiarmid), together with modern geometric and probabilistic perspectives. We illustrate these techniques in applications in random matrix theory, statistics, and possibly machine learning, and theoretical computer science. The course emphasizes both intuition and rigorous methods.",
     "prerequisites": "None specifically required, but general bachelor-level background is assumed.",
-    "exam": "continuous assessment — Written test to exercises and oral exam (20 min).",
+    "exam": "Written test on the exercises and a 20-minute oral examination; dates not specified.",
     "lecturer": "Jiří Černý",
     "syllabus": [
       "Understand the fundamental concepts of the field.",
@@ -714,9 +714,19 @@ export const COURSES = [
       {
         "day": "Wednesday",
         "time": "14:15 - 16:00",
-        "room": "Alte Universität, Seminarraum -201"
+        "room": "Alte Universität, Seminarraum -201",
+        "from": "2026-09-16",
+        "until": "2026-12-16"
+      },
+      {
+        "day": "Monday",
+        "time": "14:15 - 16:00",
+        "room": "Kollegienhaus, Seminarraum 212",
+        "from": "2026-09-21",
+        "until": "2026-12-14"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-12"
   },
   {
     "id": "M-77777",
@@ -839,10 +849,10 @@ export const COURSES = [
     "priority": "Must",
     "type": "Foundation",
     "note": "Mandatory MSc Data Science course.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297696",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306398",
     "description": "Probabilities\nGenerative models for discrete data\nClassification & regression: Frequentist & Bayesian approaches, model selection, sparse models\nNeural networks: Feed-forward & recurrent topologies, encoder-decoder models, interpretability in deep learning models\nElements of statistical learning theory\nSupport Vector Machines and kernels, Gaussian processes\nMixture models, mixtures of experts\nLinear latent variable models: Factor analysis, PCA, CCA\nNon-linear latent variable models: Variational autoencoders, deep information bottlenecks, sequence-to-sequence models, large language models",
     "prerequisites": "Basic knowledge and skills regarding linear algebra, analysis, pattern recognition, numerics and statistics",
-    "exam": "continuous assessment — Written examExpected Date: June 16, 2026, 2-4 p.m., Biozentrum, Room M.E. Müller Saal U1.111Admission to the examination: submitting >70% of the online quizzes in the exercisesComposition of the grade: examination result",
+    "exam": "Expected written exam: 15 June 2027, 14:00–16:00, Biozentrum, M.E. Müller Saal U1.111. Admission: submit more than 70% of the online exercise quizzes. The exam determines the grade.",
     "lecturer": "Volker Roth",
     "syllabus": [
       "Understand and implement core algorithms.",
@@ -853,14 +863,47 @@ export const COURSES = [
       {
         "day": "Tuesday",
         "time": "10:15 - 12:00",
-        "room": "Physik, Neuer Hörsaal 1, Foyer EG"
+        "room": "Physik, Neuer Hörsaal 1, Foyer EG",
+        "from": "2027-02-23",
+        "until": "2027-03-23"
+      },
+      {
+        "day": "Tuesday",
+        "time": "10:15 - 12:00",
+        "room": "Physik, Neuer Hörsaal 1, Foyer EG",
+        "from": "2027-04-06",
+        "until": "2027-06-01"
       },
       {
         "day": "Wednesday",
         "time": "14:15 - 16:00",
-        "room": "Alte Universität, Hörsaal  -101"
+        "room": "Kollegienhaus, Hörsaal 120",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "14:15 - 16:00",
+        "room": "Kollegienhaus, Hörsaal 120",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
+      },
+      {
+        "day": "Wednesday",
+        "time": "16:15 - 18:00",
+        "room": "Biozentrum, Hörsaal U1.141",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "16:15 - 18:00",
+        "room": "Biozentrum, Hörsaal U1.141",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-12"
   },
   {
     "id": "ML-45366",
@@ -1165,10 +1208,10 @@ export const COURSES = [
     "priority": "Medium",
     "type": "Foundation",
     "note": "Useful systems background.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297693",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306402",
     "description": "In this advanced computer networks course we will revisit Internet artifacts and put them in a larger context. While past and current networks rely heavily on the concept of addresses, well suited for a circuit view of networking, modern approaches focus on names for data where the network becomes a mere tool for synchronizing named data sets. Finally we look into modern technologies like software defined networking (SDN) heavily used in data centers, and the concept of push-only networking for novelty i.e., data deltas.",
     "prerequisites": "Foundational networking knowledge",
-    "exam": "continuous assessment — Successful completion of the exercises and oral examination.Expected Dates: June 02/03, 2026. Spiegelgasse 5, room 05.001",
+    "exam": "Successful exercises and an oral examination. Spring 2027 timing and room are unconfirmed; the official assessment tab still lists 2026 dates.",
     "lecturer": "Christian Tschudin",
     "syllabus": [
       "Beyond traditional addressing to data-centric / name-based networking",
@@ -1178,11 +1221,49 @@ export const COURSES = [
     ],
     "schedule": [
       {
+        "day": "Monday",
+        "time": "14:15 - 15:00",
+        "room": "Spiegelgasse 1, Seminarraum U1.001",
+        "from": "2027-02-22",
+        "until": "2027-03-22"
+      },
+      {
+        "day": "Monday",
+        "time": "14:15 - 15:00",
+        "room": "Spiegelgasse 1, Seminarraum U1.001",
+        "from": "2027-04-05",
+        "until": "2027-05-10"
+      },
+      {
+        "day": "Monday",
+        "time": "14:15 - 15:00",
+        "room": "Spiegelgasse 1, Seminarraum U1.001",
+        "from": "2027-05-24",
+        "until": "2027-05-31"
+      },
+      {
         "day": "Friday",
         "time": "10:15 - 12:00",
-        "room": "Spiegelgasse 1, Seminarraum  00.003"
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-02-26",
+        "until": "2027-03-19"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-09",
+        "until": "2027-04-30"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-05-14",
+        "until": "2027-06-04"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-12"
   },
   {
     "id": "S-15729",
@@ -1232,7 +1313,7 @@ export const COURSES = [
     "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=301992",
     "description": "Introduction to multimedia retrieval with a focus on classical text retrieval, web retrieval, extraction and machine learning of features for images, audio, and video, index structures, search algorithms, and concrete implementations. The course is touching on past and current information retrieval techniques and search algorithms.",
     "prerequisites": "Basics of programmingMathematical foundations (for some parts)",
-    "exam": "continuous assessment — Written Exam. Expected date: Friday, January 8, 2027, 2-4 p.m., Biozentrum, room U1.131.",
+    "exam": "Expected written exam: 8 January 2027, 14:00–16:00, Biozentrum, Hörsaal U1.131.",
     "lecturer": "Roger Weber",
     "syllabus": [
       "Understand the fundamental concepts of the field.",
@@ -1243,11 +1324,12 @@ export const COURSES = [
       {
         "day": "Friday",
         "time": "15:15 - 18:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2026-09-18",
-        "until": "2027-01-08"
+        "until": "2026-12-18"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-12"
   },
   {
     "id": "S-17164",
@@ -1298,23 +1380,35 @@ export const COURSES = [
     "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=301991",
     "description": "The course will introduce basic algorithms and protocols needed for parallel and distributed systems. It will lay the foundations for the specialized courses on Computer Networks, High Performance Computing, Distributed Information Systems and Privacy-Preserving Methods for Data Science and Distributed Systems that will be offered in the spring semester.",
     "prerequisites": "You successfully completed the following Bachelor courses (or have at acquired the corresponding skills): Basics of Programming / Extended Basics of Programming, Programming Project, Computer Architecture & Operating Systems, Databases, and Internet Technologies.",
-    "exam": "continuous assessment — At the end of the semester, individual oral examinations (30 mins each) will take place.Admission criteria for the oral exam: The course will feature four exercises (one each for communication, data, processing, and privacy). Each exercise will be assessed with a test. In total, at least 3/4 of the overall points for the tests must be earned (and at least 50% of each individual test).Expected dates of the oral exams: January 20/21/22/25/26, 2027, Spiegelgasse 1, room 00.003.",
+    "exam": "Individual 30-minute oral exam. Admission: at least 75% overall across four exercise tests and at least 50% in each. Expected oral-exam dates: 20–22 and 25–26 January 2027, Spiegelgasse 1, room 00.003.",
     "lecturer": "Florina M. Ciorba",
     "syllabus": [
       "Understand basic principles of distributed and parallel systems, parallelization/distribution across compute entities and privacy threats/mitigations."
     ],
     "schedule": [
       {
+        "day": "Tuesday",
+        "time": "10:15 - 12:00",
+        "room": "Pharmazentrum, Seminarraum U1075",
+        "from": "2026-09-15",
+        "until": "2026-12-15"
+      },
+      {
         "day": "Thursday",
         "time": "10:15 - 12:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002"
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2026-09-17",
+        "until": "2026-12-17"
       },
       {
         "day": "Friday",
         "time": "10:15 - 12:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002"
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2026-09-18",
+        "until": "2026-12-18"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-12"
   },
   {
     "id": "S-67923",
