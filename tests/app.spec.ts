@@ -423,3 +423,26 @@ test.describe('BASELCAL App Main Functionality', () => {
     ).toBe('{}');
   });
 });
+
+test.describe('catalogue search details', () => {
+  for (const [field, query] of [
+    ['lecturer', 'gianluca crippa'],
+    ['description', 'topologische grundbegriffe'],
+    ['syllabus', 'use proof techniques'],
+    ['room without accents', 'alte universitat, horsaal'],
+  ]) {
+    test(`matches ${field}`, async ({ page }) => {
+      await page.goto('/');
+      const search = page.getByLabel('Search courses');
+      const results = page.locator('.catalog-panel');
+      const title = field === 'description' ? 'Analysis II' : 'Analysis I';
+      await search.fill(field === 'description' ? '10490' : '10489');
+      await expect(results.getByText(title, { exact: true }).first()).toBeVisible();
+      // Wait for the debounced catalogue to clear before the positive assertion.
+      await search.fill('no-course-matches-this-5632');
+      await expect(results.getByText('No courses match your filters')).toBeVisible();
+      await search.fill(query);
+      await expect(results.getByText(title, { exact: true }).first()).toBeVisible({ timeout: 3000 });
+    });
+  }
+});

@@ -31,6 +31,7 @@ import {
 import { LoginModal } from './LoginModal';
 import { matchesSemesterFilter, parseOffering } from './offering';
 import { findConflicts, formatConflictWindow } from './conflicts';
+import { courseSearchText, normalizeSearch } from './search';
 import {
   STORAGE_KEYS,
   ensurePlanMigrated,
@@ -73,6 +74,8 @@ import {
 } from './types';
 import { useProgramme } from './programmeContext';
 import './index.css';
+
+const CATALOGUE_SEARCH_TEXT = new Map(COURSES.map(course => [course.id, courseSearchText(course)]));
 
 const CourseExplorer = lazy(() =>
   import('./CourseExplorer').then((m) => ({ default: m.CourseExplorer })),
@@ -220,7 +223,7 @@ function App() {
     loadJson(shortlistStorageKey(programmeId), [], isStringArray),
   );
   const [search, setSearch] = useState('');
-  const [searchLower, setSearchLower] = useState('');
+  const [searchKey, setSearchKey] = useState('');
   const [moduleFilter, setModuleFilter] = useState('');
   const [priorityFilter, setPriorityFilter] = useState('');
   const [semesterFilter, setSemesterFilter] = useState<SemesterId | ''>('');
@@ -311,7 +314,7 @@ function App() {
   }, [shortlist, programmeId]);
 
   useEffect(() => {
-    const t = window.setTimeout(() => setSearchLower(search.toLowerCase()), 150);
+    const t = window.setTimeout(() => setSearchKey(normalizeSearch(search)), 150);
     return () => window.clearTimeout(t);
   }, [search]);
 
@@ -392,9 +395,7 @@ function App() {
 
   const catalogCourses = useMemo(() => {
     return (COURSES as Course[]).filter((c) => {
-      const matchSearch = (c.title + ' ' + c.code + ' ' + (c.note || ''))
-        .toLowerCase()
-        .includes(searchLower);
+      const matchSearch = CATALOGUE_SEARCH_TEXT.get(c.id)?.includes(searchKey);
       const matchModule = moduleFilter ? eligibleModulesFor(c).includes(moduleFilter as CourseModule) : true;
       const matchPriority = priorityFilter ? c.priority === priorityFilter : true;
       const matchShortlist = showShortlistOnly ? shortlist.includes(c.id) : true;
@@ -403,7 +404,7 @@ function App() {
         (!c.projectVariantGroup || !plannedProjectGroups.has(c.projectVariantGroup));
       return matchSearch && matchModule && matchPriority && matchShortlist && matchSemester && notPlanned;
     });
-  }, [searchLower, moduleFilter, priorityFilter, semesterFilter, plannedCourseIds, plannedProjectGroups, showShortlistOnly, shortlist]);
+  }, [searchKey, moduleFilter, priorityFilter, semesterFilter, plannedCourseIds, plannedProjectGroups, showShortlistOnly, shortlist]);
 
   const hasActiveFilters = search !== '' || moduleFilter !== '' || priorityFilter !== '' ||
     semesterFilter !== '' || showShortlistOnly;
@@ -462,7 +463,7 @@ function App() {
 
   const clearCatalogFilters = () => {
     setSearch('');
-    setSearchLower('');
+    setSearchKey('');
     setModuleFilter('');
     setPriorityFilter('');
     setSemesterFilter('');
