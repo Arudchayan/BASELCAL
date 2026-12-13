@@ -5,6 +5,7 @@ import {
   importPlanPayload,
   rehydratePlanDetailed,
   type PlanImportResult,
+  type CompletedCourses,
   type RehydrateResult,
 } from './planStorage';
 
@@ -52,8 +53,9 @@ export function buildShareUrl(
   plan: PlanState,
   programmeId: ProgrammeId,
   admissionTarget: number,
+  completed?: CompletedCourses,
 ): string {
-  const payload = toBase64Url(JSON.stringify(exportPlanPayload(plan, programmeId, admissionTarget)));
+  const payload = toBase64Url(JSON.stringify(exportPlanPayload(plan, programmeId, admissionTarget, completed)));
   const { origin, pathname, search } = window.location;
   return `${origin}${pathname}${search}${HASH_PREFIX}${payload}`;
 }

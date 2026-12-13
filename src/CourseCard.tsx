@@ -14,6 +14,8 @@ type CourseCardProps = {
   isPlanned: boolean;
   currentSemId?: SemesterId;
   onRemove?: () => void;
+  completed?: boolean;
+  onToggleCompleted?: () => void;
   noteText?: string;
   onNoteChange?: (text: string) => void;
   onShowDetails: () => void;
@@ -29,6 +31,8 @@ function CourseCardInner({
   isPlanned,
   currentSemId,
   onRemove,
+  completed,
+  onToggleCompleted,
   noteText,
   onNoteChange,
   onShowDetails,
@@ -159,6 +163,12 @@ function CourseCardInner({
             boxShadow: snapshot.isDragging ? '0 12px 32px -8px var(--glass-shadow)' : undefined,
           }}
         >
+          {onToggleCompleted && (
+            <button type="button" className="btn btn--ghost" aria-pressed={completed}
+              aria-label={`Completed: ${courseFullLabel(course)}`} onClick={onToggleCompleted} onPointerDown={(event) => event.stopPropagation()}>
+              {completed ? '✓ Completed' : 'Mark completed'}
+            </button>
+          )}
           {isPlanned && onRemove && (
             <button
               onClick={onRemove}

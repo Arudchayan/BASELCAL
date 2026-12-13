@@ -7,7 +7,7 @@ import { getPackRules } from './degrees/registry';
 import { useProgramme } from './programmeContext';
 import { findConflicts, isHardClash } from './conflicts';
 import { getPlacementWarnings } from './offering';
-import { allPlannedCourses } from './planStorage';
+import { allPlannedCourses, type CompletedCourses } from './planStorage';
 import { COVERAGE_POLICY, isStaleWatch, getModuleDiscrepancy } from './coveragePolicy';
 import type { Course, PlanState, SemesterId } from './types';
 import { creditModule, SEMESTER_IDS } from './types';
@@ -59,10 +59,12 @@ export function ProgressPanel({
   plan,
   courses: providedCourses,
   admissionTarget,
+  completed,
 }: {
   plan: PlanState;
   courses?: Course[];
   admissionTarget: number;
+  completed: CompletedCourses;
 }) {
   const { programmeId, manifest } = useProgramme();
   const packRules = getPackRules(programmeId);
@@ -74,6 +76,7 @@ export function ProgressPanel({
     packRules,
     admissionTarget,
   );
+  const earned = evaluatePack(courses.filter(({ id }) => completed[id] === true), packRules, admissionTarget).stats;
   const mscTarget = rules.mscTotal.target;
   const grandTarget = rules.grandTotal.target;
 
@@ -142,6 +145,7 @@ export function ProgressPanel({
     .reduce((sum, c) => sum + c.cp, 0);
   const taughtBeforeS4 = (['s1', 's2', 's3'] as SemesterId[])
     .reduce((sum, sem) => sum + taughtCourseCp(plan[sem]), 0);
+  const markedTaught = taughtCourseCp(courses.filter(({ id }) => completed[id] === true));
   const remainingTaughtInS4 = taughtCourseCp(plan.s4);
   const hasThesisInS4 = plan.s4.some((c) => c.id === 'T-THESIS');
 
@@ -176,7 +180,7 @@ export function ProgressPanel({
       {hasThesisInS4 && (
         <div style={{ marginBottom: 16, padding: '10px 12px', borderRadius: 8, background: 'var(--accent-glow)', color: 'var(--text-secondary)', fontSize: 12, lineHeight: 1.5 }}>
           <strong style={{ color: 'var(--accent-primary)' }}>Thesis gate:</strong>{' '}
-          {taughtBeforeS4} taught-module CP are complete before Semester 4 (76 CP required to start).
+          {taughtBeforeS4} taught-module CP are planned before Semester 4. You’ve marked {markedTaught} taught-module CP completed. Starting requires 76 earned taught-module CP and completed Master’s Thesis Prep. Check eligibility with the University.
           {remainingTaughtInS4 > 0
             ? ` Semester 4 contains the remaining ${remainingTaughtInS4} taught-module CP; complete them before the thesis presentation, reaching ${taughtBeforeS4 + remainingTaughtInS4} CP.`
             : ' All taught-module CP are placed before the thesis semester.'}
@@ -189,6 +193,7 @@ export function ProgressPanel({
             key={b.key}
             label={b.label}
             value={b.value}
+            earned={Math.min(earned[b.key] ?? 0, b.kind === 'exact' ? b.target : b.value)}
             target={b.target}
             color={bucketColor(b.key)}
             kind={b.kind}

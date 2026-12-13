@@ -66,7 +66,7 @@ export function TopNav({
   onShowLogin: () => void;
   undoCount: number;
   onUndo: () => void;
-  onExport: () => void;
+  onExport: (includeCompletion: boolean) => void;
   fileInputRef: RefObject<HTMLInputElement | null>;
   onImportFile: (file: File) => void;
   onImportUnical: () => void;
@@ -76,6 +76,7 @@ export function TopNav({
   onToggleTheme: () => void;
 }) {
   const [moreOpen, setMoreOpen] = useState(false);
+  const [includeCompletion, setIncludeCompletion] = useState(true);
   const moreButtonRef = useRef<HTMLButtonElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
 
@@ -225,7 +226,11 @@ export function TopNav({
               <span className="icon-btn__count topnav-overflow-count" aria-hidden="true">{undoCount}</span>
             )}
           </button>
-          <button className="icon-btn topnav-overflow-item" onClick={dismissThen(onExport)} aria-label="Export plan JSON" title="Export JSON">
+          <label className="topnav-overflow-item micro-label" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <input type="checkbox" checked={includeCompletion} onChange={(event) => setIncludeCompletion(event.target.checked)} />
+            Include completion in JSON
+          </label>
+          <button className="icon-btn topnav-overflow-item" onClick={dismissThen(() => onExport(includeCompletion))} aria-label="Export plan JSON" title="Export JSON">
             <Download size={15} />
             <span className="topnav-overflow-text">Export plan</span>
           </button>
