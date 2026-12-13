@@ -16,9 +16,13 @@ function parseCourseDetail() {
   const schedule = [...document.querySelectorAll('#room .table-interval tbody tr')]
     .map((row) => {
       const cells = [...row.querySelectorAll('td')].map((cell) => cell.innerText.trim());
-      if (cells.length < 4 || !cells[1] || !cells[2]) return null;
-      const [start, end] = cells[2].split('-').map((value) => value.trim().replace('.', ':'));
-      return { day: cells[1], time: `${start} - ${end}`, room: cells[3] || 'see VV' };
+      // Keep incomplete data rows visible to the write preflight; do not
+      // silently drop the one row that would make a partial refresh unsafe.
+      // A lone spanning cell is a note, not a schedule row. Otherwise
+      // cadence or room is enough to recognize an incomplete data row.
+      if (cells.length < 2 || !cells.slice(0, 4).some(Boolean)) return null;
+      const time = (cells[2] || '').replace(/\./g, ':').replace(/\s*[-–—]\s*/g, ' - ');
+      return { day: cells[1] || '', time, room: cells[3] || 'see VV' };
     })
     .filter(Boolean);
   return {
