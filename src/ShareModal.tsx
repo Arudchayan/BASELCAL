@@ -4,6 +4,7 @@ import { buildShareUrl, isShareUrlTooLong, MAX_SHARE_URL_LENGTH } from './share'
 import { courseFullLabel } from './courseLabel';
 import type { ProgrammeId } from './degrees/types';
 import { SEMESTERS, type PlanState } from './types';
+import type { CompletedCourses } from './planStorage';
 import { useFocusTrap } from './useFocusTrap';
 
 interface ShareModalProps {
@@ -13,7 +14,8 @@ interface ShareModalProps {
   onClose: () => void;
   onNotify: (message: string) => void;
   /** Fallback when the link would exceed MAX_SHARE_URL_LENGTH — downloads the full JSON instead. */
-  onExportJson: () => void;
+  onExportJson: (includeCompletion: boolean) => void;
+  completed: CompletedCourses;
 }
 
 /**
@@ -27,10 +29,12 @@ export function ShareModal({
   onClose,
   onNotify,
   onExportJson,
+  completed,
 }: ShareModalProps) {
+  const [includeCompletion, setIncludeCompletion] = useState(false);
   const url = useMemo(
-    () => buildShareUrl(plan, programmeId, admissionTarget),
-    [admissionTarget, plan, programmeId],
+    () => buildShareUrl(plan, programmeId, admissionTarget, includeCompletion ? completed : undefined),
+    [admissionTarget, plan, programmeId, completed, includeCompletion],
   );
   const tooLong = isShareUrlTooLong(url);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -84,6 +88,14 @@ export function ShareModal({
           this browser — they are not written into the link or the JSON file.
         </p>
 
+        <label className="micro">
+          <input type="checkbox" checked={includeCompletion} onChange={(event) => {
+            setIncludeCompletion(event.target.checked);
+            setCopied(false);
+          }} />
+          {tooLong ? 'Include completion in JSON instead' : 'Include completion in share link'}
+        </label>
+
         <div className="share-cols">
           <div className="share-preview">
             {sections.map(({ sem, courses, cp }) => (
@@ -113,7 +125,7 @@ export function ShareModal({
                   and chat apps, and the QR code would be unscannable). Send the JSON file instead
                   — same v1 blob as the link (plan, programme, admission target, unofficial disclaimer).
                 </p>
-                <button type="button" className="btn" onClick={onExportJson}>
+                <button type="button" className="btn" onClick={() => onExportJson(includeCompletion)}>
                   Download plan JSON
                 </button>
               </>

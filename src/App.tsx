@@ -44,6 +44,12 @@ import {
   isStringArray,
   saveJson,
   exportPlanPayload,
+  completionStorageKey,
+  loadCompletion,
+  plannedCompletion,
+  readCompletion,
+  withCompletionLock,
+  type CompletedCourses,
   importPlanPayload,
   buildPresetPlan,
   buildPlanFromStudentConfig,
@@ -99,6 +105,8 @@ const PROGRAMMES = listProgrammes();
 const pendingSharedBoot: {
   plan: PlanState;
   admissionTarget?: number;
+  completed?: CompletedCourses;
+  programmeId?: ProgrammeId;
   skipped: string[];
 } | null = (() => {
   const shared = readSharedPlanDetailedFromHash();
@@ -112,7 +120,7 @@ const pendingSharedBoot: {
   if (shared.duplicateIds.length > 0) {
     skipped.push(`${shared.duplicateIds.length} duplicate placement(s) will be skipped.`);
   }
-  return { plan: shared.plan, admissionTarget: shared.admissionTarget, skipped };
+  return { plan: shared.plan, admissionTarget: shared.admissionTarget, programmeId: shared.programmeId, completed: shared.completed, skipped };
 })();
 
 type ConfirmRequest = {
@@ -193,13 +201,25 @@ function App() {
   const savedTimetable = savedTimetableState?.programmeId === programmeId
     ? savedTimetableState.saved : loadSavedTimetable(programmeId);
   const setSavedTimetable = (saved: SavedTimetable) => setSavedTimetableState({ programmeId, saved });
-  const [plan, setPlan] = useState<PlanState>(() => initialBoot.plan);
+  type PlanSnapshot = { plan: PlanState; completed: CompletedCourses };
+  type PlanUndo = { plan: PlanState; marks: Record<string, boolean> };
+  type PlanHistory = { current: PlanSnapshot; undo: PlanUndo[] };
+  const [planHistory, setPlanHistory] = useState<PlanHistory>(() => ({
+    current: { plan: initialBoot.plan, completed: loadCompletion(programmeId, initialBoot.plan) },
+    undo: [],
+  }));
+  const historyRef = useRef(planHistory);
+  const programmeRef = useRef(programmeId);
+  const setHistory = (next: PlanHistory) => {
+    historyRef.current = next;
+    setPlanHistory(next);
+  };
+  const { current: { plan, completed }, undo: undoStack } = planHistory;
   const [startupDrops] = useState<string[]>(() => initialBoot.droppedIds);
   const [startupDupes] = useState<string[]>(() => initialBoot.duplicateIds);
   const [sharedLoaded, setSharedLoaded] = useState<boolean>(false);
   const [storageOk, setStorageOk] = useState(true);
-  const storageFlags = useRef({ plan: true, theme: true, notes: true, shortlist: true, admission: true });
-  const [undoStack, setUndoStack] = useState<PlanState[]>([]);
+  const storageFlags = useRef({ plan: true, theme: true, notes: true, shortlist: true, admission: true, completed: true });
   const [toast, setToast] = useState<ToastData | null>(null);
   const toastTimer = useRef<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -249,7 +269,7 @@ function App() {
       writeAdmissionTarget(next);
     }
     const sharedPlan = pendingSharedBoot.plan;
-    setPlan(sharedPlan);
+    replaceImportedPlan(sharedPlan, pendingSharedBoot.completed, pendingSharedBoot.programmeId);
     openSemestersWithCourses(sharedPlan);
     setSharedLoaded(true);
     clearShareHash();
@@ -303,6 +323,18 @@ function App() {
   }, [plan, programmeId]);
 
   useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.storageArea !== localStorage || (event.key !== completionStorageKey(programmeId) && event.key !== null)) return;
+      if (programmeId !== programmeRef.current) return;
+      const history = historyRef.current;
+      const current = history.current;
+      setHistory({ ...history, current: { ...current, completed: loadCompletion(programmeId, current.plan) } });
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [programmeId]);
+
+  useEffect(() => {
     const t = window.setTimeout(() => {
       reportStorage('notes', saveJson(notesStorageKey(programmeId), personalNotes));
     }, 300);
@@ -318,39 +350,89 @@ function App() {
     return () => window.clearTimeout(t);
   }, [search]);
 
-  const pushUndo = (prev: PlanState) => {
-    setUndoStack((stack) => [...stack.slice(-19), prev]);
-  };
-
   const changeProgramme = (nextProgrammeId: ProgrammeId) => {
-    if (nextProgrammeId === programmeId || !enabledProgrammeIds.has(nextProgrammeId)) return;
+    if (nextProgrammeId === programmeRef.current || !enabledProgrammeIds.has(nextProgrammeId)) return;
 
-    reportStorage('plan', savePlanForProgramme(programmeId, plan));
+    reportStorage('plan', savePlanForProgramme(programmeId, historyRef.current.current.plan));
     reportStorage('notes', saveJson(notesStorageKey(programmeId), personalNotes));
     reportStorage('shortlist', saveJson(shortlistStorageKey(programmeId), shortlist));
 
+    programmeRef.current = nextProgrammeId;
     setProgrammeId(nextProgrammeId);
     const nextBoot = loadPlanForProgrammeDetailed(nextProgrammeId);
-    setPlan(nextBoot.plan);
+    setHistory({ current: { plan: nextBoot.plan, completed: loadCompletion(nextProgrammeId, nextBoot.plan) }, undo: [] });
     setPersonalNotes(loadJson(notesStorageKey(nextProgrammeId), {}, isNotesRecord));
     setShortlist(loadJson(shortlistStorageKey(nextProgrammeId), [], isStringArray));
-    setUndoStack([]);
   };
 
-  const updatePlan = (updater: (prev: PlanState) => PlanState) => {
-    setPlan((prev) => {
-      const next = updater(prev);
-      if (next !== prev) pushUndo(prev);
-      return next;
+  // Completion mutations are intent patches, never stale whole-tab snapshots.
+  const editPlan = (edit: (history: PlanHistory, marks: CompletedCourses) => {
+    plan: PlanState; patch: Record<string, boolean>; undo: PlanUndo[];
+  } | undefined) => {
+    const target = programmeRef.current;
+    withCompletionLock(target, () => {
+      if (target !== programmeRef.current) return;
+      const history = historyRef.current;
+      const stored = readCompletion(target);
+      const marks = { ...(stored ?? history.current.completed) };
+      const next = edit(history, marks);
+      if (!next) return;
+      let changed = false;
+      for (const [id, checked] of Object.entries(next.patch)) {
+        if (Boolean(marks[id]) === checked) continue;
+        changed = true;
+        if (checked) marks[id] = true;
+        else delete marks[id];
+      }
+      if (changed) reportStorage('completed', saveJson(completionStorageKey(target), marks));
+      setHistory({ current: { plan: next.plan, completed: plannedCompletion(marks, next.plan) }, undo: next.undo });
+    });
+  };
+
+  const updatePlan = (updater: (prev: PlanState) => PlanState, importedMarks?: CompletedCourses, resetUndo = false) => {
+    editPlan(({ current, undo }, marks) => {
+      const next = updater(current.plan);
+      if (next === current.plan && !importedMarks) return;
+      const plannedIds = new Set(allPlannedCourses(next).map(({ id }) => id));
+      const patch: Record<string, boolean> = {};
+      const inverse: Record<string, boolean> = {};
+      for (const { id } of allPlannedCourses(current.plan)) {
+        if (!plannedIds.has(id) && marks[id]) {
+          patch[id] = false;
+          inverse[id] = true;
+        }
+      }
+      if (importedMarks) {
+        const wanted = plannedCompletion(importedMarks, next);
+        for (const id of plannedIds) {
+          if (Boolean(wanted[id]) === Boolean(marks[id])) continue;
+          patch[id] = Boolean(wanted[id]);
+          inverse[id] = Boolean(marks[id]);
+        }
+      }
+      return { plan: next, patch, undo: resetUndo ? [] : [...undo.slice(-19), { plan: current.plan, marks: inverse }] };
+    });
+  };
+
+  const replaceImportedPlan = (next: PlanState, marks?: CompletedCourses, target?: ProgrammeId) => {
+    const switchProgramme = Boolean(target && target !== programmeRef.current);
+    if (switchProgramme && target) changeProgramme(target);
+    updatePlan(() => next, marks ?? {}, switchProgramme);
+  };
+
+  const setCourseCompleted = (id: string, complete: boolean) => {
+    editPlan(({ current, undo }, marks) => {
+      if (!allPlannedCourses(current.plan).some((course) => course.id === id)) return;
+      const checked = Boolean(marks[id]);
+      const nextUndo = checked === complete ? undo : [...undo.slice(-19), { plan: current.plan, marks: { [id]: checked } }];
+      return { plan: current.plan, patch: { [id]: complete }, undo: nextUndo };
     });
   };
 
   const undo = () => {
-    setUndoStack((stack) => {
-      if (stack.length === 0) return stack;
-      const prev = stack[stack.length - 1];
-      setPlan(prev);
-      return stack.slice(0, -1);
+    editPlan(({ undo }) => {
+      const last = undo.at(-1);
+      return last ? { plan: last.plan, patch: last.marks, undo: undo.slice(0, -1) } : undefined;
     });
   };
 
@@ -577,7 +659,7 @@ function App() {
         setAdmissionTarget(EXAMPLE_PLAN_ADMISSION_TARGET);
         writeAdmissionTarget(EXAMPLE_PLAN_ADMISSION_TARGET);
         const preset = buildPresetPlan(EXAMPLE_PLAN_IDS);
-        updatePlan(() => preset);
+        updatePlan(() => preset, {});
         openSemestersWithCourses(preset);
       },
     });
@@ -593,8 +675,7 @@ function App() {
       writeAdmissionTarget(next);
     }
     const next = buildPlanFromStudentConfig(overlay);
-    setPlan(next.plan);
-    savePlanForProgramme(programmeId, next.plan);
+    updatePlan(() => next.plan, undefined, true);
     setShowLogin(false);
     showToast(overlay.seedPlan ? 'Owner overlay unlocked' : 'Signed in');
   };
@@ -604,8 +685,8 @@ function App() {
     window.location.reload();
   };
 
-  const handleExport = () => {
-    const payload = exportPlanPayload(plan, programmeId, admissionTarget);
+  const handleExport = (includeCompletion: boolean) => {
+    const payload = exportPlanPayload(plan, programmeId, admissionTarget, includeCompletion ? completed : undefined);
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -645,8 +726,8 @@ function App() {
     });
   };
 
-  const handleShareJsonFallback = () => {
-    handleExport();
+  const handleShareJsonFallback = (includeCompletion: boolean) => {
+    handleExport(includeCompletion);
     setShowShare(false);
   };
 
@@ -711,7 +792,7 @@ function App() {
             setAdmissionTarget(nextAdmission);
             reportStorage('admission', writeAdmissionTarget(nextAdmission));
           }
-          updatePlan(() => imported.plan);
+          replaceImportedPlan(imported.plan, imported.completed, imported.programmeId);
           openSemestersWithCourses(imported.plan);
           if (imported.notes && typeof imported.notes === 'object') setPersonalNotes(imported.notes);
           if (imported.shortlist) setShortlist(imported.shortlist);
@@ -892,7 +973,7 @@ function App() {
             <DragDropContext onDragEnd={onDragEnd}>
               <div className="board-layout" style={{ display: 'grid', gridTemplateColumns: '360px 1fr', gap: 24, marginTop: 20 }}>
                 <div className="plan-column" style={{ display: 'flex', flexDirection: 'column', gap: 24, minWidth: 0 }}>
-                  <ProgressPanel plan={plan} courses={allPlannedCourses(plan)} admissionTarget={admissionTarget} />
+                  <ProgressPanel plan={plan} courses={allPlannedCourses(plan)} admissionTarget={admissionTarget} completed={completed} />
 
                   <motion.div
                     initial={{ y: motionPrefs.y(16), opacity: 0 }}
@@ -966,6 +1047,8 @@ function App() {
                                     isPlanned
                                     currentSemId={semId}
                                     onRemove={() => removeCourse(semId, index)}
+                                    completed={completed[course.id] === true}
+                                    onToggleCompleted={() => setCourseCompleted(course.id, completed[course.id] !== true)}
                                     noteText={personalNotes[course.id]}
                                     onNoteChange={(text) => updateNote(course.id, text)}
                                     onShowDetails={() => setActiveCourseDetails(course)}
@@ -1146,6 +1229,8 @@ function App() {
         <CourseDetailsModal
           course={activeCourseDetails}
           onClose={() => setActiveCourseDetails(null)}
+          completed={completed[activeCourseDetails.id] === true}
+          onToggleCompleted={plannedCourseIds.has(activeCourseDetails.id) ? () => setCourseCompleted(activeCourseDetails.id, completed[activeCourseDetails.id] !== true) : undefined}
           timetableChanges={Object.values(plan).some((semester) => semester.some(({ id }) => id === activeCourseDetails.id)) ? (
             <TimetableChanges
               key={`${programmeId}:${activeCourseDetails.id}`}
@@ -1191,6 +1276,7 @@ function App() {
               onClose={() => setShowShare(false)}
               onNotify={showToast}
               onExportJson={handleShareJsonFallback}
+              completed={completed}
             />
           </Suspense>
         )}

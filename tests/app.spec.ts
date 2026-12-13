@@ -446,3 +446,34 @@ test.describe('catalogue search details', () => {
     });
   }
 });
+
+test('completed courses change earned CP, survive reload and return with Undo', async ({ page }) => {
+  await page.goto('/');
+  await loadExampleOutline(page);
+  const metric = page.locator('.metric').filter({ hasText: 'MSc Total' });
+  const card = page.locator('.semester-grid .course-card').filter({ hasText: '12246' }).first();
+  const mark = card.getByRole('button', { name: /^Completed:/ });
+  const planned = await metric.locator('.metric-value').textContent();
+  await expect(metric).toContainText('0 CP completed / 120 CP planned');
+  await mark.focus();
+  await page.keyboard.press('Space');
+  await expect(mark).toHaveAttribute('aria-pressed', 'true');
+  await expect(metric).toContainText('8 CP completed / 120 CP planned');
+  await expect(page.getByText('All degree buckets satisfied (120 CP).')).toBeVisible();
+  await expect(metric.locator('.metric-value')).toHaveText(planned ?? '');
+  await page.reload();
+  await expect(mark).toHaveAttribute('aria-pressed', 'true');
+  await card.getByRole('button', { name: /^Details for/ }).click();
+  const dialog = page.getByRole('dialog');
+  const detailMark = dialog.getByRole('button', { name: /^Completed:/ });
+  await expect(detailMark).toHaveAttribute('aria-pressed', 'true');
+  await detailMark.press('Space');
+  await expect(detailMark).toHaveAttribute('aria-pressed', 'false');
+  await detailMark.press('Space');
+  await page.keyboard.press('Escape');
+  await card.getByRole('button', { name: /^Remove / }).click();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('basel-completed-v1:data-science') ?? '{}'))).toEqual({});
+  await page.locator('.toast').getByRole('button', { name: 'Undo' }).click();
+  await expect(mark).toHaveAttribute('aria-pressed', 'true');
+  await expect(metric.locator('.metric-value')).toHaveText(planned ?? '');
+});

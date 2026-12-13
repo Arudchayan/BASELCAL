@@ -321,3 +321,58 @@ test.describe('v1 share/import blob — QA Hard FAILs', () => {
     ).toHaveCount(0);
   });
 });
+
+test('JSON includes completion by default, share defaults off, and import restores exact marks', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/');
+  const payload = await page.evaluate(async () => {
+    const { exportPlanPayload, rehydratePlan } = await import('/src/planStorage.ts');
+    const plan = rehydratePlan({ s1: ['ML-45401'], s2: [], s3: [], s4: [] });
+    return exportPlanPayload(plan, 'data-science', 0, { 'ML-45401': true });
+  });
+  const file = (object: unknown) => ({ name: 'plan.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(object)) });
+  const importFile = async (object: unknown) => {
+    await page.locator('input[type="file"]').setInputFiles(file(object));
+    await page.getByRole('button', { name: 'Import plan', exact: true }).click();
+    const report = page.getByRole('dialog', { name: 'Plan imported' });
+    await report.getByRole('button', { name: 'Close' }).click();
+  };
+  await importFile(payload);
+  const mark = page.locator('.semester-grid button[aria-pressed][aria-label^="Completed:"]');
+  await expect(mark).toHaveAttribute('aria-pressed', 'true');
+  const openMore = async () => {
+    const more = page.getByRole('button', { name: 'More', exact: true });
+    if (await more.isVisible()) await more.click();
+  };
+  await openMore();
+  await expect(page.getByRole('checkbox', { name: 'Include completion in JSON' })).toBeChecked();
+  const downloading = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export plan JSON' }).click();
+  const downloaded = JSON.parse(await readFile((await (await downloading).path())!, 'utf8'));
+  expect(downloaded.completed).toEqual({ 'ML-45401': true });
+
+  await openMore();
+  await page.getByRole('checkbox', { name: 'Include completion in JSON' }).uncheck();
+  const optedOutDownload = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export plan JSON' }).click();
+  expect(JSON.parse(await readFile((await (await optedOutDownload).path())!, 'utf8'))).not.toHaveProperty('completed');
+
+  await openMore();
+  await page.getByRole('button', { name: /Share plan/i }).click();
+  const checkbox = page.getByRole('checkbox', { name: 'Include completion in share link' });
+  await expect(checkbox).not.toBeChecked();
+  const copy = async () => {
+    await page.getByRole('button', { name: 'Copy link' }).click();
+    const text = await page.evaluate(() => navigator.clipboard.readText());
+    return JSON.parse(Buffer.from(new URL(text).hash.slice(3), 'base64url').toString('utf8'));
+  };
+  const noCompletion = await copy();
+  expect(noCompletion).not.toHaveProperty('completed');
+  await checkbox.check();
+  expect((await copy()).completed).toEqual({ 'ML-45401': true });
+  await page.keyboard.press('Escape');
+  await importFile(noCompletion);
+  await expect(mark).toHaveAttribute('aria-pressed', 'false');
+  await importFile(downloaded);
+  await expect(mark).toHaveAttribute('aria-pressed', 'true');
+});

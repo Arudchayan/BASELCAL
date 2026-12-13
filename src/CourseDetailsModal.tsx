@@ -9,10 +9,12 @@ import { creditModule, eligibleModulesFor, type Course } from './types';
 import { useFocusTrap } from './useFocusTrap';
 import { useMotionPrefs } from './useMotionPrefs';
 
-export function CourseDetailsModal({ course, onClose, timetableChanges }: {
+export function CourseDetailsModal({ course, onClose, timetableChanges, completed, onToggleCompleted }: {
   course: Course;
   onClose: () => void;
   timetableChanges?: ReactNode;
+  completed?: boolean;
+  onToggleCompleted?: () => void;
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -426,7 +428,13 @@ export function CourseDetailsModal({ course, onClose, timetableChanges }: {
                 )}
             </div>
 
-            {timetableChanges}
+            {onToggleCompleted && (
+            <button type="button" className="btn btn--ghost" aria-pressed={completed}
+              aria-label={`Completed: ${course.title}`} onClick={onToggleCompleted}>
+              {completed ? '✓ Completed' : 'Mark completed'}
+            </button>
+          )}
+          {timetableChanges}
 
             <div>
                 <strong

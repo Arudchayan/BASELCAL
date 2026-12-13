@@ -169,8 +169,20 @@ test.describe('Degree accuracy & storage', () => {
     await expect(sem3.getByText(/Machine Learning Project \(6 CP\)/i)).toHaveCount(0);
     const sem4 = page.locator('.semester-grid .glass-panel').filter({ hasText: /Sem 4/ }).first();
     await expect(sem4.getByText(/Master’s thesis/i)).toBeVisible();
-    await expect(page.getByText(/80 taught-module CP are complete before Semester 4/i)).toBeVisible();
+    await expect(page.getByText(/80 taught-module CP are planned before Semester 4/i)).toBeVisible();
     await expect(page.getByText(/remaining 4 taught-module CP/i)).toBeVisible();
+    await expect(page.getByText(/marked 0 taught-module CP completed/i)).toBeVisible();
+    await expect(page.getByText('All degree buckets satisfied (120 CP).')).toBeVisible();
+    await page.evaluate(() => {
+      const plan = JSON.parse(localStorage.getItem('basel-plan-v7:data-science')!);
+      const taught = [...plan.s1, ...plan.s2, ...plan.s3]
+        .map((item: string | { id: string }) => typeof item === 'string' ? item : item.id)
+        .filter((id: string) => id !== 'T-PREP' && id !== 'E-20901');
+      localStorage.setItem('basel-completed-v1:data-science', JSON.stringify(Object.fromEntries(taught.map((id: string) => [id, true]))));
+    });
+    await page.reload();
+    await expect(page.getByText(/marked 76 taught-module CP completed/i)).toBeVisible();
+    await expect(page.getByText('All degree buckets satisfied (120 CP).')).toBeVisible();
   });
 
   test('spring-only course in Fall shows offering mismatch', async ({ page }) => {

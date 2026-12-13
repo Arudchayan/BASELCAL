@@ -42,6 +42,46 @@ export function planStorageKey(programmeId: ProgrammeId): string {
   return `basel-plan-v${PLAN_STORAGE_VERSION}:${programmeId}`;
 }
 
+export type CompletedCourses = Record<string, true>;
+
+export function completionStorageKey(programmeId: ProgrammeId): string {
+  return `basel-completed-v1:${programmeId}`;
+}
+
+/** Trust only true marks for courses that survived plan validation. */
+export function plannedCompletion(value: unknown, plan: PlanState): CompletedCourses {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  const marks = value as Record<string, unknown>;
+  return Object.fromEntries(allPlannedCourses(plan)
+    .filter(({ id }) => Object.hasOwn(marks, id) && marks[id] === true)
+    .map(({ id }) => [id, true as const]));
+}
+
+export function readCompletion(programmeId: ProgrammeId): CompletedCourses | null {
+  try {
+    const raw = localStorage.getItem(completionStorageKey(programmeId));
+    if (raw === null) return {};
+    const marks: unknown = JSON.parse(raw);
+    if (!marks || typeof marks !== 'object' || Array.isArray(marks)) return {};
+    return Object.fromEntries(Object.entries(marks).filter(([id, value]) => value === true && courseById(id)));
+  } catch {
+    return null;
+  }
+}
+
+export function loadCompletion(programmeId: ProgrammeId, plan: PlanState): CompletedCourses {
+  return plannedCompletion(readCompletion(programmeId), plan);
+}
+
+/** Keep the read and patch together across tabs where Web Locks is available. */
+export function withCompletionLock(programmeId: ProgrammeId, edit: () => void): void {
+  if (typeof navigator !== 'undefined' && navigator.locks?.request) {
+    void navigator.locks.request(completionStorageKey(programmeId), edit);
+  } else {
+    edit();
+  }
+}
+
 export function notesStorageKey(programmeId: ProgrammeId): string {
   return `basel-notes-v${PLAN_STORAGE_VERSION}:${programmeId}`;
 }
@@ -64,6 +104,7 @@ export function clearOwnerBrowserData(): void {
   try {
     for (const programmeId of ALL_PROGRAMME_IDS) {
       localStorage.removeItem(planStorageKey(programmeId));
+      localStorage.removeItem(completionStorageKey(programmeId));
       localStorage.removeItem(notesStorageKey(programmeId));
       localStorage.removeItem(shortlistStorageKey(programmeId));
       localStorage.removeItem(timetableStorageKey(programmeId));
@@ -116,6 +157,7 @@ export type BaselcalPlanV1 = {
   programmeId: ProgrammeId;
   admissionTarget: number;
   plan: SerializedPlan;
+  completed?: CompletedCourses;
   disclaimer: string;
 };
 
@@ -495,6 +537,7 @@ export function saveJson(key: string, value: unknown): boolean {
 
 export type PlanImportResult = {
   plan: PlanState;
+  completed?: CompletedCourses;
   notes?: Record<string, string>;
   shortlist?: string[];
   droppedIds: string[];
@@ -507,13 +550,16 @@ export function exportPlanPayload(
   plan: PlanState,
   programmeId: ProgrammeId,
   admissionTarget: number = ADMISSION_TARGET_DEFAULT,
+  completed?: CompletedCourses,
 ): BaselcalPlanV1 {
+  const marks = plannedCompletion(completed, plan);
   return {
     v: 1,
     kind: PLAN_KIND,
     programmeId,
     admissionTarget: clampAdmission(admissionTarget),
     plan: planToRefs(plan),
+    ...(Object.keys(marks).length ? { completed: marks } : {}),
     disclaimer: PLAN_DISCLAIMER,
   };
 }
@@ -540,6 +586,7 @@ function importV1PlanPayload(obj: Record<string, unknown>): PlanImportResult | n
     duplicateIds,
     admissionTarget,
     programmeId: obj.programmeId,
+    completed: plannedCompletion(obj.completed, plan),
   };
 }
 
