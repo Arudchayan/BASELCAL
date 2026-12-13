@@ -47,6 +47,8 @@ import {
   completionStorageKey,
   loadCompletion,
   plannedCompletion,
+  readCompletion,
+  withCompletionLock,
   type CompletedCourses,
   importPlanPayload,
   buildPresetPlan,
@@ -200,10 +202,18 @@ function App() {
     ? savedTimetableState.saved : loadSavedTimetable(programmeId);
   const setSavedTimetable = (saved: SavedTimetable) => setSavedTimetableState({ programmeId, saved });
   type PlanSnapshot = { plan: PlanState; completed: CompletedCourses };
-  const [planHistory, setPlanHistory] = useState<{ current: PlanSnapshot; undo: PlanSnapshot[] }>(() => ({
+  type PlanUndo = { plan: PlanState; marks: Record<string, boolean> };
+  type PlanHistory = { current: PlanSnapshot; undo: PlanUndo[] };
+  const [planHistory, setPlanHistory] = useState<PlanHistory>(() => ({
     current: { plan: initialBoot.plan, completed: loadCompletion(programmeId, initialBoot.plan) },
     undo: [],
   }));
+  const historyRef = useRef(planHistory);
+  const programmeRef = useRef(programmeId);
+  const setHistory = (next: PlanHistory) => {
+    historyRef.current = next;
+    setPlanHistory(next);
+  };
   const { current: { plan, completed }, undo: undoStack } = planHistory;
   const [startupDrops] = useState<string[]>(() => initialBoot.droppedIds);
   const [startupDupes] = useState<string[]>(() => initialBoot.duplicateIds);
@@ -313,8 +323,16 @@ function App() {
   }, [plan, programmeId]);
 
   useEffect(() => {
-    reportStorage('completed', saveJson(completionStorageKey(programmeId), completed));
-  }, [completed, programmeId]);
+    const onStorage = (event: StorageEvent) => {
+      if (event.storageArea !== localStorage || (event.key !== completionStorageKey(programmeId) && event.key !== null)) return;
+      if (programmeId !== programmeRef.current) return;
+      const history = historyRef.current;
+      const current = history.current;
+      setHistory({ ...history, current: { ...current, completed: loadCompletion(programmeId, current.plan) } });
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [programmeId]);
 
   useEffect(() => {
     const t = window.setTimeout(() => {
@@ -333,55 +351,88 @@ function App() {
   }, [search]);
 
   const changeProgramme = (nextProgrammeId: ProgrammeId) => {
-    if (nextProgrammeId === programmeId || !enabledProgrammeIds.has(nextProgrammeId)) return;
+    if (nextProgrammeId === programmeRef.current || !enabledProgrammeIds.has(nextProgrammeId)) return;
 
-    reportStorage('plan', savePlanForProgramme(programmeId, plan));
-    reportStorage('completed', saveJson(completionStorageKey(programmeId), completed));
+    reportStorage('plan', savePlanForProgramme(programmeId, historyRef.current.current.plan));
     reportStorage('notes', saveJson(notesStorageKey(programmeId), personalNotes));
     reportStorage('shortlist', saveJson(shortlistStorageKey(programmeId), shortlist));
 
+    programmeRef.current = nextProgrammeId;
     setProgrammeId(nextProgrammeId);
     const nextBoot = loadPlanForProgrammeDetailed(nextProgrammeId);
-    setPlanHistory({ current: { plan: nextBoot.plan, completed: loadCompletion(nextProgrammeId, nextBoot.plan) }, undo: [] });
+    setHistory({ current: { plan: nextBoot.plan, completed: loadCompletion(nextProgrammeId, nextBoot.plan) }, undo: [] });
     setPersonalNotes(loadJson(notesStorageKey(nextProgrammeId), {}, isNotesRecord));
     setShortlist(loadJson(shortlistStorageKey(nextProgrammeId), [], isStringArray));
   };
 
-  const updatePlan = (updater: (prev: PlanState) => PlanState, importedMarks?: CompletedCourses) => {
-    setPlanHistory(({ current, undo }) => {
+  // Completion mutations are intent patches, never stale whole-tab snapshots.
+  const editPlan = (edit: (history: PlanHistory, marks: CompletedCourses) => {
+    plan: PlanState; patch: Record<string, boolean>; undo: PlanUndo[];
+  } | undefined) => {
+    const target = programmeRef.current;
+    withCompletionLock(target, () => {
+      if (target !== programmeRef.current) return;
+      const history = historyRef.current;
+      const stored = readCompletion(target);
+      const marks = { ...(stored ?? history.current.completed) };
+      const next = edit(history, marks);
+      if (!next) return;
+      let changed = false;
+      for (const [id, checked] of Object.entries(next.patch)) {
+        if (Boolean(marks[id]) === checked) continue;
+        changed = true;
+        if (checked) marks[id] = true;
+        else delete marks[id];
+      }
+      if (changed) reportStorage('completed', saveJson(completionStorageKey(target), marks));
+      setHistory({ current: { plan: next.plan, completed: plannedCompletion(marks, next.plan) }, undo: next.undo });
+    });
+  };
+
+  const updatePlan = (updater: (prev: PlanState) => PlanState, importedMarks?: CompletedCourses, resetUndo = false) => {
+    editPlan(({ current, undo }, marks) => {
       const next = updater(current.plan);
-      if (next === current.plan && !importedMarks) return { current, undo };
-      return {
-        current: { plan: next, completed: plannedCompletion(importedMarks ?? current.completed, next) },
-        undo: [...undo.slice(-19), current],
-      };
+      if (next === current.plan && !importedMarks) return;
+      const plannedIds = new Set(allPlannedCourses(next).map(({ id }) => id));
+      const patch: Record<string, boolean> = {};
+      const inverse: Record<string, boolean> = {};
+      for (const { id } of allPlannedCourses(current.plan)) {
+        if (!plannedIds.has(id) && marks[id]) {
+          patch[id] = false;
+          inverse[id] = true;
+        }
+      }
+      if (importedMarks) {
+        const wanted = plannedCompletion(importedMarks, next);
+        for (const id of plannedIds) {
+          if (Boolean(wanted[id]) === Boolean(marks[id])) continue;
+          patch[id] = Boolean(wanted[id]);
+          inverse[id] = Boolean(marks[id]);
+        }
+      }
+      return { plan: next, patch, undo: resetUndo ? [] : [...undo.slice(-19), { plan: current.plan, marks: inverse }] };
     });
   };
 
   const replaceImportedPlan = (next: PlanState, marks?: CompletedCourses, target?: ProgrammeId) => {
-    if (target && target !== programmeId) {
-      changeProgramme(target);
-      setPlanHistory({ current: { plan: next, completed: plannedCompletion(marks, next) }, undo: [] });
-    } else {
-      updatePlan(() => next, marks ?? {});
-    }
+    const switchProgramme = Boolean(target && target !== programmeRef.current);
+    if (switchProgramme && target) changeProgramme(target);
+    updatePlan(() => next, marks ?? {}, switchProgramme);
   };
 
-  const toggleCompleted = (id: string) => {
-    setPlanHistory((history) => {
-      const { current, undo } = history;
-      if (!allPlannedCourses(current.plan).some((course) => course.id === id)) return history;
-      const next = { ...current.completed };
-      if (next[id]) delete next[id];
-      else next[id] = true;
-      return { current: { plan: current.plan, completed: next }, undo: [...undo.slice(-19), current] };
+  const setCourseCompleted = (id: string, complete: boolean) => {
+    editPlan(({ current, undo }, marks) => {
+      if (!allPlannedCourses(current.plan).some((course) => course.id === id)) return;
+      const checked = Boolean(marks[id]);
+      const nextUndo = checked === complete ? undo : [...undo.slice(-19), { plan: current.plan, marks: { [id]: checked } }];
+      return { plan: current.plan, patch: { [id]: complete }, undo: nextUndo };
     });
   };
 
   const undo = () => {
-    setPlanHistory((history) => {
-      const last = history.undo.at(-1);
-      return last ? { current: last, undo: history.undo.slice(0, -1) } : history;
+    editPlan(({ undo }) => {
+      const last = undo.at(-1);
+      return last ? { plan: last.plan, patch: last.marks, undo: undo.slice(0, -1) } : undefined;
     });
   };
 
@@ -624,8 +675,7 @@ function App() {
       writeAdmissionTarget(next);
     }
     const next = buildPlanFromStudentConfig(overlay);
-    setPlanHistory({ current: { plan: next.plan, completed: plannedCompletion(completed, next.plan) }, undo: [] });
-    savePlanForProgramme(programmeId, next.plan);
+    updatePlan(() => next.plan, undefined, true);
     setShowLogin(false);
     showToast(overlay.seedPlan ? 'Owner overlay unlocked' : 'Signed in');
   };
@@ -998,7 +1048,7 @@ function App() {
                                     currentSemId={semId}
                                     onRemove={() => removeCourse(semId, index)}
                                     completed={completed[course.id] === true}
-                                    onToggleCompleted={() => toggleCompleted(course.id)}
+                                    onToggleCompleted={() => setCourseCompleted(course.id, completed[course.id] !== true)}
                                     noteText={personalNotes[course.id]}
                                     onNoteChange={(text) => updateNote(course.id, text)}
                                     onShowDetails={() => setActiveCourseDetails(course)}
@@ -1180,7 +1230,7 @@ function App() {
           course={activeCourseDetails}
           onClose={() => setActiveCourseDetails(null)}
           completed={completed[activeCourseDetails.id] === true}
-          onToggleCompleted={plannedCourseIds.has(activeCourseDetails.id) ? () => toggleCompleted(activeCourseDetails.id) : undefined}
+          onToggleCompleted={plannedCourseIds.has(activeCourseDetails.id) ? () => setCourseCompleted(activeCourseDetails.id, completed[activeCourseDetails.id] !== true) : undefined}
           timetableChanges={Object.values(plan).some((semester) => semester.some(({ id }) => id === activeCourseDetails.id)) ? (
             <TimetableChanges
               key={`${programmeId}:${activeCourseDetails.id}`}

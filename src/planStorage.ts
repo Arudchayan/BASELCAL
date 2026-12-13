@@ -57,8 +57,29 @@ export function plannedCompletion(value: unknown, plan: PlanState): CompletedCou
     .map(({ id }) => [id, true as const]));
 }
 
+export function readCompletion(programmeId: ProgrammeId): CompletedCourses | null {
+  try {
+    const raw = localStorage.getItem(completionStorageKey(programmeId));
+    if (raw === null) return {};
+    const marks: unknown = JSON.parse(raw);
+    if (!marks || typeof marks !== 'object' || Array.isArray(marks)) return {};
+    return Object.fromEntries(Object.entries(marks).filter(([id, value]) => value === true && courseById(id)));
+  } catch {
+    return null;
+  }
+}
+
 export function loadCompletion(programmeId: ProgrammeId, plan: PlanState): CompletedCourses {
-  return plannedCompletion(loadJson<unknown>(completionStorageKey(programmeId), null), plan);
+  return plannedCompletion(readCompletion(programmeId), plan);
+}
+
+/** Keep the read and patch together across tabs where Web Locks is available. */
+export function withCompletionLock(programmeId: ProgrammeId, edit: () => void): void {
+  if (typeof navigator !== 'undefined' && navigator.locks?.request) {
+    void navigator.locks.request(completionStorageKey(programmeId), edit);
+  } else {
+    edit();
+  }
 }
 
 export function notesStorageKey(programmeId: ProgrammeId): string {

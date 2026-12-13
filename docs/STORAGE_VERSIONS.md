@@ -70,3 +70,6 @@ stored. Removing a course removes its completion mark; Undo restores both. Sign
 out clears the completion keys. The existing v1 interchange optionally carries
 `completed` (JSON downloads default on, share links default off). Omitting that
 field imports a plan without marks, so prior marks cannot leak into a replacement.
+A JSON fallback opened from Share follows Share’s opt-in. Completion edits change
+only the relevant marks, and other tabs refresh their displayed marks on storage
+events. Web Locks serialize mark changes across tabs where supported.

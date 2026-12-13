@@ -32,7 +32,6 @@ export function ShareModal({
   completed,
 }: ShareModalProps) {
   const [includeCompletion, setIncludeCompletion] = useState(false);
-  const [includeJsonCompletion, setIncludeJsonCompletion] = useState(true);
   const url = useMemo(
     () => buildShareUrl(plan, programmeId, admissionTarget, includeCompletion ? completed : undefined),
     [admissionTarget, plan, programmeId, completed, includeCompletion],
@@ -89,13 +88,13 @@ export function ShareModal({
           this browser — they are not written into the link or the JSON file.
         </p>
 
-        {(!tooLong || includeCompletion) && <label className="micro">
+        <label className="micro">
           <input type="checkbox" checked={includeCompletion} onChange={(event) => {
             setIncludeCompletion(event.target.checked);
             setCopied(false);
           }} />
-          Include completion in share link
-        </label>}
+          {tooLong ? 'Include completion in JSON instead' : 'Include completion in share link'}
+        </label>
 
         <div className="share-cols">
           <div className="share-preview">
@@ -126,11 +125,7 @@ export function ShareModal({
                   and chat apps, and the QR code would be unscannable). Send the JSON file instead
                   — same v1 blob as the link (plan, programme, admission target, unofficial disclaimer).
                 </p>
-                <label className="micro">
-                  <input type="checkbox" checked={includeJsonCompletion} onChange={(event) => setIncludeJsonCompletion(event.target.checked)} />
-                  Include completion in JSON
-                </label>
-                <button type="button" className="btn" onClick={() => onExportJson(includeJsonCompletion)}>
+                <button type="button" className="btn" onClick={() => onExportJson(includeCompletion)}>
                   Download plan JSON
                 </button>
               </>
