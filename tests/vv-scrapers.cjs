@@ -126,6 +126,32 @@ test('actual catalog CLI replays a saved audit and fails closed on an empty resp
               await page.locator('#room .table-interval tbody tr td:nth-child(3)').first()
                 .evaluate((cell, interval) => { cell.textContent = interval; }, process.env.VV_INTERVAL);
             }
+            const extra = process.env.VV_EXTRA_SCHEDULE_ROW;
+            if (extra) {
+              await page.locator('#room .table-interval tbody tr').first().evaluate((row, extra) => {
+                const clone = row.cloneNode(true);
+                const cells = clone.querySelectorAll('td');
+                if (extra === 'presentation') {
+                  const empty = row.cloneNode(true);
+                  empty.querySelectorAll('td').forEach(cell => { cell.textContent = ''; });
+                  const note = document.createElement('tr');
+                  const cell = document.createElement('td');
+                  cell.colSpan = 4;
+                  cell.textContent = 'Schedule note';
+                  note.append(cell);
+                  row.after(empty, note);
+                  return;
+                }
+                if (extra === 'room-only' || extra === 'cadence-only') {
+                  cells[1].textContent = '';
+                  cells[2].textContent = '';
+                  cells[extra === 'room-only' ? 0 : 3].textContent = '';
+                } else {
+                  cells[1].textContent = extra;
+                }
+                row.after(clone);
+              }, extra);
+            }
             if (process.env.VV_BLANK_ROOM) {
               await page.locator('#room .table-interval tbody tr td:nth-child(4)').first()
                 .evaluate((cell) => { cell.textContent = ''; });
@@ -142,7 +168,8 @@ test('actual catalog CLI replays a saved audit and fails closed on an empty resp
           path.join(__dirname, '../scrape_catalog_details.cjs'), ...args], {
           cwd, env: { ...process.env, VV_TEST_FIXTURE_WS: server.wsEndpoint(),
             VV_EMPTY: mode === 'empty' ? '1' : '', VV_BLANK_ROOM: mode === 'blank-room' ? '1' : '',
-            VV_INTERVAL: interval ?? '__original__' },
+            VV_INTERVAL: interval ?? '__original__',
+            VV_EXTRA_SCHEDULE_ROW: mode.startsWith('row:') ? mode.slice(4) : '' },
           encoding: 'utf8', timeout: 6000,
         });
         return { status: 0, stdout, stderr };
@@ -190,6 +217,27 @@ test('actual catalog CLI replays a saved audit and fails closed on an empty resp
       assert.equal(rejected.status, 1, `Invalid interval ${JSON.stringify(interval)} was not rejected`);
       assert.match(rejected.stderr, /Refusing to refresh .*301992.*invalid session/i);
       assert.deepEqual(fs.readFileSync(courseFile), bytes);
+    }
+
+    for (const row of ['room-only', 'cadence-only', 'Funday', 'Freitag']) {
+      putCatalogue(before);
+      const bytes = fs.readFileSync(courseFile);
+      const auditFile = path.join(cwd, 'vv_catalog_details.json');
+      fs.unlinkSync(auditFile);
+      const mixed = await run(`row:${row}`, undefined, '--apply');
+      assert.equal(mixed.status, 1, `Malformed second row ${row} was not rejected`);
+      assert.match(mixed.stderr, /Refusing to refresh .*301992.*invalid session/i);
+      assert.deepEqual(fs.readFileSync(courseFile), bytes);
+      const audited = JSON.parse(fs.readFileSync(auditFile, 'utf8')).details['301992'].schedule;
+      assert.equal(audited.length, 2);
+      assert.equal(audited[0].day, 'Friday');
+    }
+
+    for (const [row, expectedDays] of [['Sunday', ['Friday', 'Sunday']], ['presentation', ['Friday']]]) {
+      putCatalogue(before);
+      const accepted = await run(`row:${row}`, undefined, '--apply');
+      assert.equal(accepted.status, 0, accepted.stderr || String(accepted.error));
+      assert.deepEqual(readCatalogue()[0].schedule.map(({ day }) => day), expectedDays);
     }
 
     for (const interval of ['09.15–12.00', '9:15—12:00']) {

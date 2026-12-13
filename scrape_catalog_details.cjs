@@ -13,6 +13,7 @@ const fs = require('fs');
 const policy = JSON.parse(fs.readFileSync('coverage_policy.json', 'utf8'));
 const synthetic = new Set(policy.syntheticIds || []);
 const APPLY = process.argv.includes('--apply');
+const SCHEDULE_DAYS = new Set(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']);
 
 function loadCourses() {
   const source = fs.readFileSync('src/courses.ts', 'utf8');
@@ -67,7 +68,7 @@ function assertRefreshSafe(targets, detailsById) {
   }
   for (const { vvId } of targets) {
     for (const session of detailsById[vvId].schedule || []) {
-      if (!session.day || !parseClockRange(session.time)) {
+      if (!SCHEDULE_DAYS.has(session.day) || !parseClockRange(session.time)) {
         throw new Error(`Refusing to refresh src/courses.ts: VV ${vvId} has an invalid session (${session.day || 'no day'}, ${JSON.stringify(session.time)})`);
       }
     }

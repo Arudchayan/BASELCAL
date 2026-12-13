@@ -18,7 +18,9 @@ function parseCourseDetail() {
       const cells = [...row.querySelectorAll('td')].map((cell) => cell.innerText.trim());
       // Keep incomplete data rows visible to the write preflight; do not
       // silently drop the one row that would make a partial refresh unsafe.
-      if (!cells[1] && !cells[2]) return null;
+      // A lone spanning cell is a note, not a schedule row. Otherwise
+      // cadence or room is enough to recognize an incomplete data row.
+      if (cells.length < 2 || !cells.slice(0, 4).some(Boolean)) return null;
       const time = (cells[2] || '').replace(/\./g, ':').replace(/\s*[-–—]\s*/g, ' - ');
       return { day: cells[1] || '', time, room: cells[3] || 'see VV' };
     })
