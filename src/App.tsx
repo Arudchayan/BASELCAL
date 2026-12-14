@@ -1,3 +1,4 @@
+import { findPrerequisiteHints } from './prerequisites';
 import { movePlannedCourse, previewSwap } from './planSwap';
 import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { DragDropContext, Droppable, type DropResult } from '@hello-pangea/dnd';
@@ -215,6 +216,12 @@ function App() {
     setPlanHistory(next);
   };
   const { current: { plan, completed }, undo: undoStack } = planHistory;
+  const prerequisiteHints = useMemo(() => findPrerequisiteHints(plan), [plan]);
+  const [dismissedPrerequisites, setDismissedPrerequisites] = useState<Record<string, true>>({});
+  const hintKey = (id: string) => `${programmeId}:${id}`;
+  const visibleHints = (id: string) => dismissedPrerequisites[hintKey(id)] ? undefined : prerequisiteHints.get(id);
+  const dismissHints = (id: string) => setDismissedPrerequisites(current => ({ ...current, [hintKey(id)]: true }));
+
   const [startupDrops] = useState<string[]>(() => initialBoot.droppedIds);
   const [startupDupes] = useState<string[]>(() => initialBoot.duplicateIds);
   const [sharedLoaded, setSharedLoaded] = useState<boolean>(false);
@@ -1046,6 +1053,8 @@ function App() {
                                     index={index}
                                     isPlanned
                                     currentSemId={semId}
+                                    prerequisiteHints={visibleHints(course.id)}
+                                    onDismissPrerequisites={() => dismissHints(course.id)}
                                     onRemove={() => removeCourse(semId, index)}
                                     completed={completed[course.id] === true}
                                     onToggleCompleted={() => setCourseCompleted(course.id, completed[course.id] !== true)}
@@ -1228,6 +1237,8 @@ function App() {
       {activeCourseDetails && (
         <CourseDetailsModal
           course={activeCourseDetails}
+          prerequisiteHints={visibleHints(activeCourseDetails.id)}
+          onDismissPrerequisites={() => dismissHints(activeCourseDetails.id)}
           onClose={() => setActiveCourseDetails(null)}
           completed={completed[activeCourseDetails.id] === true}
           onToggleCompleted={plannedCourseIds.has(activeCourseDetails.id) ? () => setCourseCompleted(activeCourseDetails.id, completed[activeCourseDetails.id] !== true) : undefined}

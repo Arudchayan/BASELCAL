@@ -1,3 +1,5 @@
+import { PrerequisiteHints } from './PrerequisiteHints';
+import type { PrerequisiteHint } from './prerequisites';
 import { useRef, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AlertCircle, BookOpen, Calendar, CheckCircle2, Maximize2, X, Zap } from 'lucide-react';
@@ -9,11 +11,13 @@ import { creditModule, eligibleModulesFor, type Course } from './types';
 import { useFocusTrap } from './useFocusTrap';
 import { useMotionPrefs } from './useMotionPrefs';
 
-export function CourseDetailsModal({ course, onClose, timetableChanges, completed, onToggleCompleted }: {
+export function CourseDetailsModal({ course, onClose, timetableChanges, completed, onToggleCompleted, prerequisiteHints, onDismissPrerequisites }: {
   course: Course;
   onClose: () => void;
   timetableChanges?: ReactNode;
   completed?: boolean;
+  prerequisiteHints?: PrerequisiteHint[];
+  onDismissPrerequisites?: () => void;
   onToggleCompleted?: () => void;
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -504,6 +508,7 @@ export function CourseDetailsModal({ course, onClose, timetableChanges, complete
               >
                 {course.prerequisites || missingField}
               </div>
+              <PrerequisiteHints hints={prerequisiteHints} onDismiss={onDismissPrerequisites} />
             </div>
 
             {course.url ? (

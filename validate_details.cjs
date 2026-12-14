@@ -12,6 +12,8 @@ const path = require('path');
 // Same parser the timetable, clash detection and ICS export use.
 const { parseClockRange } = require('./src/time.ts');
 
+const { createPrerequisiteMatcher } = require('./src/prerequisites.ts');
+
 const LIVE = process.argv.includes('--live');
 const PLAN_ONLY = process.argv.includes('--plan');
 const issues = [];
@@ -160,6 +162,10 @@ async function fetchLiveDetails(vvIds) {
     pass(`Catalog detail snapshot ${String(catalogSnap.fetchedAt || '').slice(0, 10)} (${catalogSnap.ok || 0} pages)`);
   }
   const courses = loadCourses();
+  const matchPrerequisites = createPrerequisiteMatcher(courses);
+  const withText = courses.filter(course => course.prerequisites?.trim());
+  const unmatched = withText.filter(course => matchPrerequisites(course).length === 0);
+  console.log(`  Prerequisite coverage (informational): ${unmatched.length}/${withText.length} texts contain no unambiguous catalogue reference.`);
 
   // Every catalogue session time must parse with the shared clock-range
   // parser, or the app would silently drop it from the timetable, clash
