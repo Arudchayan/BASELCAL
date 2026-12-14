@@ -1,3 +1,4 @@
+import { COURSES } from './courses';
 import { expect, it } from 'vitest';
 import { createPrerequisiteMatcher, findPrerequisiteHints } from './prerequisites';
 import type { Course, PlanState } from './types';
@@ -27,4 +28,16 @@ it('does not infer generic references, substrings, URLs or ambiguous numbers', (
 it('uses catalogue text instead of a stale or edited plan copy', () => {
   expect(findPrerequisiteHints(makePlan([{ ...advanced, prerequisites: 'fake' }]), [reference, advanced]).get('b')?.[0].quote)
     .toBe(advanced.prerequisites);
+});
+
+it('does not turn VV subject background into enrolment in a specific course', () => {
+  const match = createPrerequisiteMatcher(COURSES);
+  const course = (id: string) => COURSES.find(row => row.id === id)!;
+  expect(match(course('ML-45366'))).toEqual([]);
+  expect(match({ ...course('ML-45366'), prerequisites: 'Some first introduction to Machine Learning, as for example taught in the course pattern recognition.' })).toEqual([]);
+  expect(match(course('ML-66937'))).toEqual([]);
+  expect(match(course('S-17164')).map(row => row.id)).toContain('S-45402');
+  expect(match(course('E-64376')).map(row => row.id)).toContain('E-64375');
+  const named = createPrerequisiteMatcher([reference, advanced]);
+  expect(named({ ...advanced, prerequisites: 'The course Machine Learning is recommended, or equivalent study.' })).toEqual([reference]);
 });

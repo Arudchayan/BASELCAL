@@ -8,6 +8,16 @@ const compact = (value: string) => value.normalize('NFKC').replace(/\s+/g, ' ').
 const normalize = (value: string) => compact(value).toLowerCase();
 const word = /[\p{L}\p{N}_]/u;
 
+// Title casing alone also matches subject names in a list of assumed skills.
+function hasCourseContext(text: string, start: number, end: number) {
+  const before = text.slice(0, start);
+  const after = text.slice(end);
+  return (!before.trim() && /^[.!]?\s*$/.test(after)) ||
+    /(?:\bcourses?|\blectures?|\bmodules?|\bseminars?|\bvorlesung|\blehrveranstaltung)\s+(?:["“„«]\s*)?$/iu.test(before) ||
+    /["“„«]\s*$/u.test(before) && /^\s*["”»]/u.test(after) ||
+    /^\s*\(\s*\d+\s*(?:CP|ECTS)\b[^)]*\b(?:lecture|course|module|vorlesung)\b/iu.test(after);
+}
+
 /** Match named catalogue entries, not paraphrases, and prefer the longest literal at an overlap. */
 export function createPrerequisiteMatcher(catalogue: readonly Entry[]) {
   const keys = new Map<string, Entry[]>();
@@ -31,9 +41,8 @@ export function createPrerequisiteMatcher(catalogue: readonly Entry[]) {
         used.push([i, end]);
         if (candidates.length !== 1 || candidates[0].id === course.id) continue;
         const [candidate] = candidates;
-        // Exact title casing is deliberate: generic 'machine learning' knowledge
-        // should not be inferred to mean the course named 'Machine Learning'.
-        if (normalize(candidate.code) !== key && original.slice(i, end) !== compact(candidate.title)) continue;
+        if (normalize(candidate.code) !== key &&
+            (original.slice(i, end) !== compact(candidate.title) || !hasCourseContext(original, i, end))) continue;
         matched.set(candidate.id, candidate);
       }
     }
