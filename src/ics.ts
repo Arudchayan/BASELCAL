@@ -1,6 +1,6 @@
 import type { PlanState, SemesterId } from './types';
 import { SEMESTER_IDS } from './types';
-import { addDays, mondayOfWeek, semesterRange, sessionExportRange, toIsoDate } from './scheduleDates';
+import { addDays, mondayOfWeek, parseIsoDate, semesterRange, sessionExportRange, toIsoDate } from './scheduleDates';
 import { parseClockRange } from './time';
 export { SEMESTER_RANGES, semesterRange, sessionExportRange } from './scheduleDates';
 
@@ -106,6 +106,10 @@ export function buildIcs(
   disclaimer: string,
   semsOrOptions: SemesterId[] | BuildIcsOptions = SEMESTER_IDS,
 ): string {
+  return calendarFor(plan, disclaimer, semsOrOptions).content;
+}
+
+function calendarFor(plan: PlanState, disclaimer: string, semsOrOptions: SemesterId[] | BuildIcsOptions) {
   const options: BuildIcsOptions = Array.isArray(semsOrOptions)
     ? { sems: semsOrOptions }
     : semsOrOptions;
@@ -122,6 +126,8 @@ export function buildIcs(
     ...VTIMEZONE,
   ];
   const uidSeen = new Map<string, number>();
+  let events = 0;
+  let omitted = 0;
 
   for (const sem of sems) {
     const courses = plan[sem];
@@ -134,13 +140,16 @@ export function buildIcs(
         const times = parseClockRange(session.time);
         const byDay = DAY_TO_VEVENT[session.day];
         if (!times || !byDay) continue;
-        const range = sessionExportRange(session, sem);
-        if (!range) continue;
+        // Unlike the planning grid, a downloadable calendar must not turn an
+        // undated (often historical) weekly slot into confirmed meetings.
+        const range = parseIsoDate(session.from) && parseIsoDate(session.until) && sessionExportRange(session, sem);
+        if (!range) { omitted++; continue; }
         const first = firstDateOnDay(range.start, session.day);
         if (!first || first > range.until) continue;
         const uidKey = `${course.id}-${byDay}-${times.from.replace(':', '')}-${times.to.replace(':', '')}`;
         const occurrence = (uidSeen.get(uidKey) ?? 0) + 1;
         uidSeen.set(uidKey, occurrence);
+        events++;
         const summary = course.code === 'Learning contract' ? course.title : `${course.code} — ${course.title}`;
         lines.push(
           'BEGIN:VEVENT',
@@ -165,7 +174,7 @@ export function buildIcs(
   }
 
   lines.push('END:VCALENDAR');
-  return lines.join('\r\n');
+  return { content: lines.join('\r\n'), events, omitted };
 }
 
 export function downloadIcs(
@@ -173,12 +182,14 @@ export function downloadIcs(
   disclaimer: string,
   programmeId = 'plan',
   semsOrOptions?: SemesterId[] | BuildIcsOptions,
-): void {
+): { events: number; omitted: number } {
   const options: BuildIcsOptions = Array.isArray(semsOrOptions)
     ? { sems: semsOrOptions }
     : (semsOrOptions ?? {});
   const sems = options.sems ?? SEMESTER_IDS;
-  const blob = new Blob([buildIcs(plan, disclaimer, { ...options, sems })], {
+  const { content, events, omitted } = calendarFor(plan, disclaimer, { ...options, sems });
+  if (events === 0) return { events, omitted };
+  const blob = new Blob([content], {
     type: 'text/calendar;charset=utf-8',
   });
   const url = URL.createObjectURL(blob);
@@ -194,6 +205,7 @@ export function downloadIcs(
   a.download = `baselcal-${programmeId}-timetable${scope}${courseScope}-${new Date().toISOString().slice(0, 10)}.ics`;
   a.click();
   URL.revokeObjectURL(url);
+  return { events, omitted };
 }
 
 /** Default timetable week: today if inside the semester, otherwise semester start Monday. */
