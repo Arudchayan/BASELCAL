@@ -13,6 +13,7 @@ import { Toast, type ToastData } from './Toast';
 import { COURSES } from './courses';
 import { CourseCard } from './CourseCard';
 import { CourseDetailsModal } from './CourseDetailsModal';
+import './course-compare.css';
 import { TimetableChanges } from './TimetableChanges';
 import { loadSavedTimetable, type SavedTimetable } from './timetableChange';
 import { ProgressPanel } from './ProgressPanel';
@@ -87,6 +88,7 @@ const CATALOGUE_SEARCH_TEXT = new Map(COURSES.map(course => [course.id, courseSe
 const CourseExplorer = lazy(() =>
   import('./CourseExplorer').then((m) => ({ default: m.CourseExplorer })),
 );
+const CourseCompare = lazy(() => import('./CourseCompare').then((m) => ({ default: m.CourseCompare })));
 const Timetable = lazy(() => import('./Timetable').then((m) => ({ default: m.Timetable })));
 const ShareModal = lazy(() => import('./ShareModal').then((m) => ({ default: m.ShareModal })));
 const ImportReportModal = lazy(() => import('./ImportReportModal').then((m) => ({ default: m.ImportReportModal })));
@@ -255,6 +257,12 @@ function App() {
   const [priorityFilter, setPriorityFilter] = useState('');
   const [semesterFilter, setSemesterFilter] = useState<SemesterId | ''>('');
   const [showShortlistOnly, setShowShortlistOnly] = useState(false);
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [showCompare, setShowCompare] = useState(false);
+  const [compareNotice, setCompareNotice] = useState('');
+  const wishlistCourses = shortlist.map(courseById).filter((course): course is Course => Boolean(course));
+  const compareCourses = wishlistCourses.filter(({ id }) => compareIds.includes(id));
+
   const [showLogin, setShowLogin] = useState(false);
   const [ownerSession, setOwnerSession] = useState(() => isOwnerSession());
   const [admissionTarget, setAdmissionTarget] = useState(() => readAdmissionTarget());
@@ -370,6 +378,9 @@ function App() {
     setHistory({ current: { plan: nextBoot.plan, completed: loadCompletion(nextProgrammeId, nextBoot.plan) }, undo: [] });
     setPersonalNotes(loadJson(notesStorageKey(nextProgrammeId), {}, isNotesRecord));
     setShortlist(loadJson(shortlistStorageKey(nextProgrammeId), [], isStringArray));
+    setCompareIds([]);
+    setCompareNotice('');
+    setShowCompare(false);
   };
 
   // Completion mutations are intent patches, never stale whole-tab snapshots.
@@ -1145,6 +1156,31 @@ function App() {
                       <input type="checkbox" checked={showShortlistOnly} onChange={(e) => setShowShortlistOnly(e.target.checked)} />
                       <Star size={13} /> Wishlist only
                     </label>
+                    {showShortlistOnly && wishlistCourses.length > 0 && (
+                      <fieldset className="course-compare-picker">
+                        <legend>Compare 2 or 3 wishlist courses</legend>
+                        <div className="course-compare-options">
+                          {wishlistCourses.map(course => (
+                            <label key={course.id}>
+                              <input type="checkbox" checked={compareIds.includes(course.id)} onChange={(event) => {
+                                const selected = compareCourses.map(({ id }) => id);
+                                if (event.target.checked && selected.length >= 3) {
+                                  setCompareNotice('Choose up to 3 courses. Uncheck one to choose another.');
+                                  return;
+                                }
+                                setCompareNotice('');
+                                setCompareIds(event.target.checked ? [...selected, course.id] : selected.filter(id => id !== course.id));
+                              }} />
+                              {course.title} ({course.code})
+                            </label>
+                          ))}
+                        </div>
+                        <button type="button" className="btn btn--ghost" disabled={compareCourses.length < 2}
+                          onClick={() => setShowCompare(true)}>Compare selected courses</button>
+                        <span role="status">{compareNotice}</span>
+                      </fieldset>
+                    )}
+
                   </div>
                   <Droppable droppableId="catalog">
                     {(provided, snapshot) => (
@@ -1233,6 +1269,12 @@ function App() {
             onSaved={setSavedTimetable}
           />
         </section>
+      )}
+      {showCompare && compareCourses.length >= 2 && (
+        <Suspense fallback={null}>
+          <CourseCompare courses={compareCourses} plan={plan} initialSemester={semesterFilter || activeSem}
+            onClose={() => setShowCompare(false)} onAdd={addToPlanSemester} canAdd={course => !duplicateReason(course)} />
+        </Suspense>
       )}
       {activeCourseDetails && (
         <CourseDetailsModal
