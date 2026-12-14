@@ -1,3 +1,5 @@
+import { PrerequisiteHints } from './PrerequisiteHints';
+import type { PrerequisiteHint } from './prerequisites';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { Draggable } from '@hello-pangea/dnd';
 import { AlertCircle, Maximize2, Plus, StickyNote, X, Zap } from 'lucide-react';
@@ -13,6 +15,8 @@ type CourseCardProps = {
   index: number;
   isPlanned: boolean;
   currentSemId?: SemesterId;
+  prerequisiteHints?: PrerequisiteHint[];
+  onDismissPrerequisites?: () => void;
   onRemove?: () => void;
   completed?: boolean;
   onToggleCompleted?: () => void;
@@ -30,6 +34,8 @@ function CourseCardInner({
   index,
   isPlanned,
   currentSemId,
+  prerequisiteHints,
+  onDismissPrerequisites,
   onRemove,
   completed,
   onToggleCompleted,
@@ -410,6 +416,8 @@ function CourseCardInner({
               </select>
             </label>
           )}
+
+          <PrerequisiteHints hints={prerequisiteHints} onDismiss={onDismissPrerequisites} />
 
           {mismatchWarning && (
             <div
