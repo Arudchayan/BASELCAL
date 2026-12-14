@@ -41,3 +41,21 @@ it('does not turn VV subject background into enrolment in a specific course', ()
   const named = createPrerequisiteMatcher([reference, advanced]);
   expect(named({ ...advanced, prerequisites: 'The course Machine Learning is recommended, or equivalent study.' })).toEqual([reference]);
 });
+
+it('recognizes an official offering note before an explicit prerequisite, not general background', () => {
+  const course = (id: string) => COURSES.find(row => row.id === id)!;
+  const privacy = course('S-67924');
+  const systems = course('S-45402');
+  const hints = findPrerequisiteHints(makePlan(
+    [{ ...advanced, id: privacy.id }], [], [{ ...reference, id: systems.id }],
+  ));
+  expect(hints.get(privacy.id)?.map(hint => hint.referenceId)).toEqual([systems.id]);
+  const match = createPrerequisiteMatcher(COURSES);
+  for (const prerequisites of [
+    'Foundations of Distributed Systems (offered in the fall semester) is not a prerequisite.',
+    'Foundations of Distributed Systems (as background) is a prerequisite.',
+    'Knowledge of Foundations of Distributed Systems (offered in the fall semester) is a prerequisite.',
+  ]) {
+    expect(match({ ...privacy, prerequisites })).toEqual([]);
+  }
+});

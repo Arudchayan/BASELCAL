@@ -12,7 +12,10 @@ const word = /[\p{L}\p{N}_]/u;
 function hasCourseContext(text: string, start: number, end: number) {
   const before = text.slice(0, start);
   const after = text.slice(end);
-  return (!before.trim() && /^[.!]?\s*$/.test(after)) ||
+  // VV can put a semester note between the course title and the requirement.
+  const explicitOfferingPrerequisite = /(?:^|[.!?]\s+)$/.test(before) &&
+    /^\s*\(\s*offered in (?:the )?(?:fall|spring|autumn) semester\s*\)\s+is a prerequisite\b/iu.test(after);
+  return explicitOfferingPrerequisite || (!before.trim() && /^[.!]?\s*$/.test(after)) ||
     /(?:\bcourses?|\blectures?|\bmodules?|\bseminars?|\bvorlesung|\blehrveranstaltung)\s+(?:["“„«]\s*)?$/iu.test(before) ||
     /["“„«]\s*$/u.test(before) && /^\s*["”»]/u.test(after) ||
     /^\s*\(\s*\d+\s*(?:CP|ECTS)\b[^)]*\b(?:lecture|course|module|vorlesung)\b/iu.test(after);
