@@ -1,0 +1,78 @@
+import { useRef, useState, type CSSProperties } from 'react';
+import { findConflicts, formatConflictWindow } from './conflicts';
+import { getPlacementWarnings, parseOffering } from './offering';
+import { eligibleModulesFor, SEMESTERS, type Course, type PlanState, type SemesterId } from './types';
+import { useFocusTrap } from './useFocusTrap';
+
+const missing = 'Not specified';
+
+function comparisonRows(course: Course, courses: Course[], sem: SemesterId) {
+  const offering = parseOffering(course.when);
+  const clashes = findConflicts([...courses.filter(({ id }) => id !== course.id), course], sem)
+    .filter(({ courseA, courseB }) => courseA.id === course.id || courseB.id === course.id);
+  const warnings = getPlacementWarnings(course, sem);
+  return [
+    ['Credits', `${course.cp} CP`],
+    ['Eligible modules', eligibleModulesFor(course).join(', ') || missing],
+    ['Offering', course.when ? `${course.when} (${offering.season}${offering.biennial ? ', biennial' : ''})` : missing],
+    ['Scheduled sessions', course.schedule?.map(({ day, time, from, until }) =>
+      `${day} ${time}${from || until ? ` (from ${from || missing}; until ${until || missing})` : ''}`).join('\n') || missing],
+    ['Rooms', course.schedule?.map(({ day, time, room }) => `${day} ${time}: ${room?.trim() || missing}`).join('\n') || missing],
+    ['Exam', course.exam?.trim() || missing],
+    ['Lecturer', course.lecturer?.trim() || missing],
+    ['Prerequisites', course.prerequisites?.trim() || missing],
+    ['Clashes with my plan?', clashes.length ? clashes.map(({ day, timeA, timeB, dateWindow, courseA, courseB }) => {
+      const other = courseA.id === course.id ? courseB : courseA;
+      const dates = formatConflictWindow(dateWindow);
+      return `${other.title}: ${day} ${timeA} / ${timeB}${dates ? ` (${dates})` : ''}`;
+    }).join('\n') : course.schedule?.length ? 'No clashes in listed sessions' : 'Not specified: no listed sessions to compare'],
+    ['Placement warnings', warnings.map(({ message }) => message).join('\n') || 'None flagged'],
+  ] as const;
+}
+
+export function CourseCompare({ courses, plan, initialSemester, onClose, onAdd, canAdd }: {
+  courses: Course[];
+  plan: PlanState;
+  initialSemester: SemesterId;
+  onClose: () => void;
+  onAdd: (course: Course, sem: SemesterId) => void;
+  canAdd: (course: Course) => boolean;
+}) {
+  const [sem, setSem] = useState(initialSemester);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useFocusTrap(dialogRef, { onEscape: onClose, initialFocusRef: closeRef });
+  const comparison = courses.map(course => comparisonRows(course, plan[sem], sem));
+  const semesterLabel = SEMESTERS.find(({ id }) => id === sem)?.title.split('·')[0].trim() ?? sem;
+
+  return <div className="course-compare-overlay">
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="course-compare-title" className="glass-panel course-compare-dialog">
+      <header className="course-compare-header">
+        <h2 id="course-compare-title">Compare courses</h2>
+        <button ref={closeRef} type="button" className="btn btn--ghost" onClick={onClose}>Close comparison</button>
+      </header>
+      <label>Check against semester{' '}
+        <select value={sem} onChange={(event) => setSem(event.target.value as SemesterId)}>
+          {SEMESTERS.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
+        </select>
+      </label>
+      <p>Rows marked “Differs” vary between these courses.</p>
+      <div className="course-compare-columns" style={{ '--course-columns': courses.length } as CSSProperties}>
+        {courses.map((course, column) => <section key={course.id} className="course-compare-card" aria-label={course.title}>
+          <h3>{course.title} <span className="pill">{course.code}</span></h3>
+          <dl>{comparison[column].map(([label, value], row) => {
+            const differs = comparison.some(items => items[row][1] !== value);
+            return <div key={label} className={differs ? 'course-compare-differs' : undefined}>
+              <dt>{label}{differs && <small>Differs</small>}</dt>
+              <dd>{value}</dd>
+            </div>;
+          })}</dl>
+          <button type="button" className="btn btn--ghost" aria-disabled={!canAdd(course)}
+            onClick={() => { if (canAdd(course)) onAdd(course, sem); }}>
+            {canAdd(course) ? `Add to ${semesterLabel}` : 'Already planned or variant planned'}
+          </button>
+        </section>)}
+      </div>
+    </div>
+  </div>;
+}
