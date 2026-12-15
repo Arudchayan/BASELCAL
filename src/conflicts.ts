@@ -94,7 +94,7 @@ function meetingWindow(session: ScheduleSession, semester?: SemesterId, startTer
 export function sessionMeetsInWeek(session: ScheduleSession, weekMonday: Date, semester?: SemesterId, startTerm: StartTerm = DEFAULT_START_TERM): boolean {
   const day = MEETING_DAYS.indexOf(session.day);
   if (day < 0) return false;
-  if (startTerm === DEFAULT_START_TERM && !parseIsoDate(session.from) && !parseIsoDate(session.until)) return true;
+  if (!semester && !parseIsoDate(session.from) && !parseIsoDate(session.until)) return true;
   const date = addDays(weekMonday, day);
   const window = meetingWindow(session, semester, startTerm);
   return window !== null && (!window.start || date >= window.start) && (!window.until || date <= window.until);
