@@ -600,12 +600,15 @@ test('finds only clashes sharing an actual meeting date', async ({ page }) => {
       touchGrid: collectDaySessions(touch, 'Wednesday', week, 's2').length,
       nextWeek: findConflicts(touch, 's2', new Date(2027, 2, 8)).length,
       undated: findConflicts(meet(a(), b()), 's2', week).map((x) => x.dateWindow),
+      undatedBeforeTerm: findConflicts(meet(a(), b()), 's2', new Date(2027, 1, 15)).length,
+      undatedAfterTerm: collectDaySessions(meet(a(), b()), 'Wednesday', new Date(2027, 6, 5), 's2').length,
+      undatedWithoutSemester: findConflicts(meet(a(), b()), undefined, new Date(2027, 6, 5)).length,
       message: formatConflictWindow(findConflicts(touch, 's2')[0].dateWindow),
     };
   });
   expect(result).toEqual({
     outsideSemester: 0, disjoint: 0, later: 0, laterGrid: 0,
     touch: [{ from: '2027-03-03', until: '2027-03-03' }], touchGrid: 2,
-    nextWeek: 0, undated: [null], message: '3 Mar',
+    nextWeek: 0, undated: [null], undatedBeforeTerm: 0, undatedAfterTerm: 0, undatedWithoutSemester: 1, message: '3 Mar',
   });
 });
