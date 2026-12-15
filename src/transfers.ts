@@ -1,3 +1,4 @@
+import type { StartTerm } from './semesterCalendar';
 import { campusPlaceForRoom, type CampusPlace } from './campusLocations';
 import { collectDaySessions, WEEKDAYS, WEEKEND_DAYS, type TimedSession } from './conflicts';
 import type { Course, SemesterId } from './types';
@@ -25,11 +26,11 @@ const sessionKey = (session: TimedSession) => JSON.stringify([
 export const sameTransferSession = (a: TimedSession, b: TimedSession) => sessionKey(a) === sessionKey(b);
 
 /** Consecutive, unambiguous same-day sessions only. Actual overlap is handled by the clash detector. */
-export function findTightTransfers(courses: Course[], weekMonday: Date, semester: SemesterId): TightTransfer[] {
+export function findTightTransfers(courses: Course[], weekMonday: Date, semester: SemesterId, startTerm?: StartTerm): TightTransfer[] {
   const warnings: TightTransfer[] = [];
   for (const day of [...WEEKDAYS, ...WEEKEND_DAYS]) {
     const sessions = [...new Map(
-      collectDaySessions(courses, day, weekMonday, semester).map(session => [sessionKey(session), session]),
+      collectDaySessions(courses, day, weekMonday, semester, startTerm).map(session => [sessionKey(session), session]),
     ).values()].sort((a, b) => a.start - b.start || a.end - b.end);
 
     for (let i = 1; i < sessions.length; i++) {

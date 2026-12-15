@@ -1,3 +1,5 @@
+import { useStartTerm } from './startTermContext';
+import { semestersFor } from './semesterCalendar';
 import { PrerequisiteHints } from './PrerequisiteHints';
 import type { PrerequisiteHint } from './prerequisites';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
@@ -6,7 +8,7 @@ import { AlertCircle, Maximize2, Plus, StickyNote, X, Zap } from 'lucide-react';
 import { getModuleDiscrepancy, isDisputedModule } from './coveragePolicy';
 import { parseOffering, primaryMismatchMessage } from './offering';
 import { isStaleWatch } from './coveragePolicy';
-import { creditModule, eligibleModulesFor, SEMESTERS, type Course, type CourseModule, type SemesterId } from './types';
+import { creditModule, eligibleModulesFor, type Course, type CourseModule, type SemesterId } from './types';
 import { getModuleColor } from './moduleColor';
 import { courseFullLabel } from './courseLabel';
 import { hasArchivedRegistrationLink, registrationNoteFor } from './registrationNotes';
@@ -48,6 +50,7 @@ function CourseCardInner({
   onAllocationChange,
   onMoveToSemester,
 }: CourseCardProps) {
+  const startTerm = useStartTerm();
   const [copyToast, setCopyToast] = useState<string | null>(null);
   const [noteOpen, setNoteOpen] = useState(false);
   // Keep note draft local so typing does not re-render the full DnD board every keystroke
@@ -55,8 +58,8 @@ function CourseCardInner({
   const draftRef = useRef(draftNote);
   const flushTimer = useRef<number | null>(null);
   const mismatchWarning =
-    isPlanned && currentSemId ? primaryMismatchMessage(course, currentSemId) : null;
-  const registration = registrationNoteFor(course, isPlanned ? currentSemId : undefined);
+    isPlanned && currentSemId ? primaryMismatchMessage(course, currentSemId, startTerm) : null;
+  const registration = registrationNoteFor(course, isPlanned ? currentSemId : undefined, startTerm);
   const officialLabel = !registration && hasArchivedRegistrationLink(course)
     ? 'opens archived Spring 2026 listing' : 'opens official course page';
   const offering = parseOffering(course.when);
@@ -417,7 +420,7 @@ function CourseCardInner({
                 onClick={(e) => e.stopPropagation()}
                 style={{ flex: 1, minWidth: 0, fontSize: 11, padding: '4px 6px', minHeight: 32 }}
               >
-                {SEMESTERS.map((sem) => (
+                {semestersFor(startTerm).map((sem) => (
                   <option key={sem.id} value={sem.id}>
                     {sem.id.toUpperCase()}
                     {sem.id === currentSemId ? ' · here' : ''}

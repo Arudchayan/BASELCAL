@@ -1,16 +1,18 @@
+import { useStartTerm } from './startTermContext';
+import { semestersFor, type StartTerm } from './semesterCalendar';
 import { useRef, useState, type CSSProperties } from 'react';
 import { findConflicts, formatConflictWindow } from './conflicts';
 import { getPlacementWarnings, parseOffering } from './offering';
-import { eligibleModulesFor, SEMESTERS, type Course, type PlanState, type SemesterId } from './types';
+import { eligibleModulesFor, type Course, type PlanState, type SemesterId } from './types';
 import { useFocusTrap } from './useFocusTrap';
 
 const missing = 'Not specified';
 
-function comparisonRows(course: Course, courses: Course[], sem: SemesterId) {
+function comparisonRows(course: Course, courses: Course[], sem: SemesterId, startTerm: StartTerm) {
   const offering = parseOffering(course.when);
-  const clashes = findConflicts([...courses.filter(({ id }) => id !== course.id), course], sem)
+  const clashes = findConflicts([...courses.filter(({ id }) => id !== course.id), course], sem, undefined, false, startTerm)
     .filter(({ courseA, courseB }) => courseA.id === course.id || courseB.id === course.id);
-  const warnings = getPlacementWarnings(course, sem);
+  const warnings = getPlacementWarnings(course, sem, startTerm);
   return [
     ['Credits', `${course.cp} CP`],
     ['Eligible modules', eligibleModulesFor(course).join(', ') || missing],
@@ -38,12 +40,14 @@ export function CourseCompare({ courses, plan, initialSemester, onClose, onAdd, 
   onAdd: (course: Course, sem: SemesterId) => void;
   canAdd: (course: Course) => boolean;
 }) {
+  const startTerm = useStartTerm();
+  const semesters = semestersFor(startTerm);
   const [sem, setSem] = useState(initialSemester);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   useFocusTrap(dialogRef, { onEscape: onClose, initialFocusRef: closeRef });
-  const comparison = courses.map(course => comparisonRows(course, plan[sem], sem));
-  const semesterLabel = SEMESTERS.find(({ id }) => id === sem)?.title.split('·')[0].trim() ?? sem;
+  const comparison = courses.map(course => comparisonRows(course, plan[sem], sem, startTerm));
+  const semesterLabel = semesters.find(({ id }) => id === sem)?.title.split('·')[0].trim() ?? sem;
 
   return <div className="course-compare-overlay">
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="course-compare-title" className="glass-panel course-compare-dialog">
@@ -53,7 +57,7 @@ export function CourseCompare({ courses, plan, initialSemester, onClose, onAdd, 
       </header>
       <label>Check against semester{' '}
         <select value={sem} onChange={(event) => setSem(event.target.value as SemesterId)}>
-          {SEMESTERS.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
+          {semesters.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
         </select>
       </label>
       <p>Rows marked “Differs” vary between these courses.</p>

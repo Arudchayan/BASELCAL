@@ -1,3 +1,4 @@
+import { DEFAULT_START_TERM, semesterPeriod, type StartTerm } from './semesterCalendar';
 import { courseById } from './planStorage';
 import { findConflicts, parseTimeRange } from './conflicts';
 import { addDays, mondayOfWeek, semesterRange, toIsoDate } from './scheduleDates';
@@ -7,12 +8,14 @@ import { compareSpringBundle, springPractical, type PracticalChoice } from './se
 export type SwapChoice = { course: Course } | { practical: PracticalChoice };
 export type DatedClash = { date: string; a: Course; b: Course; timeA: string; timeB: string };
 
-function clashes(courses: Course[], sem: SemesterId) {
-  const { start, until } = semesterRange(sem);
+function clashes(courses: Course[], sem: SemesterId, startTerm: StartTerm) {
+  const period = semesterRange(sem, startTerm);
   const map = new Map<string, DatedClash>();
+  if (!period) return map;
+  const { start, until } = period;
   const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
   for (let week = mondayOfWeek(start); week <= until; week = addDays(week, 7)) {
-    for (const { courseA, courseB, day, timeA, timeB } of findConflicts(courses, sem, week, true)) {
+    for (const { courseA, courseB, day, timeA, timeB } of findConflicts(courses, sem, week, true, startTerm)) {
       if (courseA.id === courseB.id) continue;
       const date = toIsoDate(addDays(week, days.indexOf(day)));
       const ordered = courseA.id < courseB.id;
@@ -26,11 +29,11 @@ function clashes(courses: Course[], sem: SemesterId) {
   return map;
 }
 
-export function swapCandidate(plan: PlanState, sem: SemesterId, id: string, choice: SwapChoice) {
+export function swapCandidate(plan: PlanState, sem: SemesterId, id: string, choice: SwapChoice, startTerm: StartTerm = DEFAULT_START_TERM) {
   const courses = plan[sem];
   const current = courses.find(course => course.id === id);
   if (!current) return null;
-  const candidate = 'course' in choice ? choice.course : springPractical(current, sem, choice.practical);
+  const candidate = 'course' in choice ? choice.course : (startTerm === DEFAULT_START_TERM ? springPractical(current, sem, choice.practical) : null);
   if (!candidate) return null;
   if ('course' in choice && (id === candidate.id || Object.values(plan).flat().some(course =>
     course.id !== id && (course.id === candidate.id ||
@@ -39,16 +42,17 @@ export function swapCandidate(plan: PlanState, sem: SemesterId, id: string, choi
   return { current, candidate };
 }
 
-export function previewSwap(plan: PlanState, sem: SemesterId, id: string, choice: SwapChoice) {
-  const swap = swapCandidate(plan, sem, id, choice);
+export function previewSwap(plan: PlanState, sem: SemesterId, id: string, choice: SwapChoice, startTerm: StartTerm = DEFAULT_START_TERM) {
+  if (semesterPeriod(sem, startTerm).provisional) return null;
+  const swap = swapCandidate(plan, sem, id, choice, startTerm);
   if (!swap) return null;
   const { current, candidate } = swap;
   const courses = plan[sem];
   const nextCourses = courses.map(course => course.id === id ? candidate : course);
   const toCompare = (list: Course[]) => 'practical' in choice ? list.map(course => compareSpringBundle(course, sem)) : list;
-  const before = clashes(toCompare(courses), sem);
+  const before = clashes(toCompare(courses), sem, startTerm);
   const compared = toCompare(nextCourses);
-  const after = clashes(compared, sem);
+  const after = clashes(compared, sem, startTerm);
   const missing = compared.filter(course => course.scheduleStatus !== 'contract' && course.scheduleStatus !== 'thesis' &&
     (!course.schedule?.length || course.schedule.some(session => !parseTimeRange(session.time))));
   return {

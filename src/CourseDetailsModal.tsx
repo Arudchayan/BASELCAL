@@ -1,3 +1,4 @@
+import { useStartTerm } from './startTermContext';
 import { PrerequisiteHints } from './PrerequisiteHints';
 import type { PrerequisiteHint } from './prerequisites';
 import { useRef, type ReactNode } from 'react';
@@ -22,6 +23,7 @@ export function CourseDetailsModal({ course, plannedSemester, onClose, timetable
   onDismissPrerequisites?: () => void;
   onToggleCompleted?: () => void;
 }) {
+  const startTerm = useStartTerm();
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const motionPrefs = useMotionPrefs();
@@ -30,7 +32,7 @@ export function CourseDetailsModal({ course, plannedSemester, onClose, timetable
   if (!course) return null;
 
   const prerequisites = academicPrerequisitesFor(course);
-  const registration = registrationNoteFor(course, plannedSemester);
+  const registration = registrationNoteFor(course, plannedSemester, startTerm);
   const officialHref = registration?.url ?? course.url;
   const officialLabel = !registration && hasArchivedRegistrationLink(course)
     ? 'Open archived Spring 2026 listing' : 'Open official course page';

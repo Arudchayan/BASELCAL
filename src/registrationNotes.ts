@@ -1,4 +1,4 @@
-import { semesterRange, toIsoDate } from './scheduleDates.ts';
+import { semesterPeriod, type StartTerm } from './semesterCalendar.ts';
 import type { Course, SemesterId } from './types';
 
 type Section = Pick<Course, 'id' | 'code' | 'url' | 'prerequisites'>;
@@ -12,10 +12,10 @@ const currentOffering = Object.freeze({
 });
 const isMachineIntelligence = (course: Section) => course.id === 'ML-45366' && course.code === '45366';
 
-export function registrationNoteFor(course: Section, semester?: SemesterId) {
+export function registrationNoteFor(course: Section, semester?: SemesterId, startTerm?: StartTerm) {
   if (!semester || !isMachineIntelligence(course)) return undefined;
   // The board's ordinal is reusable; the published note is not.
-  return toIsoDate(semesterRange(semester).start) === '2027-02-22' ? currentOffering : undefined;
+  return semesterPeriod(semester, startTerm).term === 'spring-2027' ? currentOffering : undefined;
 }
 
 export function academicPrerequisitesFor(course: Section) {

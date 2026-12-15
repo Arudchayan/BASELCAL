@@ -1,3 +1,6 @@
+import { DEFAULT_START_TERM, START_TERMS, isStartTerm, semesterPeriod, semestersFor, startTermLabel, SEMESTER_DATE_SOURCE, type StartTerm } from './semesterCalendar';
+import { StartTermContext } from './startTermContext';
+import { loadStartTerm, saveStartTerm } from './planStorage';
 import { findPrerequisiteHints } from './prerequisites';
 import { movePlannedCourse, previewSwap } from './planSwap';
 import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
@@ -73,7 +76,6 @@ import {
   EXAMPLE_PLAN_ADMISSION_TARGET,
   EXAMPLE_PLAN_IDS,
   EXAMPLE_PLAN_NAME,
-  SEMESTERS,
   SEMESTER_IDS,
   SEM_LOAD_MAX,
   eligibleModulesFor,
@@ -113,6 +115,7 @@ const pendingSharedBoot: {
   admissionTarget?: number;
   completed?: CompletedCourses;
   programmeId?: ProgrammeId;
+  startTerm?: StartTerm;
   skipped: string[];
 } | null = (() => {
   const shared = readSharedPlanDetailedFromHash();
@@ -126,7 +129,7 @@ const pendingSharedBoot: {
   if (shared.duplicateIds.length > 0) {
     skipped.push(`${shared.duplicateIds.length} duplicate placement(s) will be skipped.`);
   }
-  return { plan: shared.plan, admissionTarget: shared.admissionTarget, programmeId: shared.programmeId, completed: shared.completed, skipped };
+  return { plan: shared.plan, admissionTarget: shared.admissionTarget, programmeId: shared.programmeId, completed: shared.completed, startTerm: shared.startTerm, skipped };
 })();
 
 type ConfirmRequest = {
@@ -191,6 +194,9 @@ const daysSince = (iso: string): number | null => {
 function App() {
   const { programmeId, setProgrammeId, manifest, enabledProgrammes } = useProgramme();
   const motionPrefs = useMotionPrefs();
+  const [startTerm, setStartTerm] = useState(() => loadStartTerm(programmeId));
+  const startTermRef = useRef(startTerm);
+  const semesters = semestersFor(startTerm);
   const [initialBoot] = useState(() => loadPlanForProgrammeDetailed(programmeId));
   const [theme, setTheme] = useState<'dark' | 'light'>(() =>
     loadJson<'dark' | 'light'>(STORAGE_KEYS.theme, 'light'),
@@ -198,7 +204,7 @@ function App() {
   const [viewMode, setViewMode] = useState<'board' | 'timetable'>('board');
   const [activeSem, setActiveSem] = useState<SemesterId>('s1');
   const [contactWeeks, setContactWeeks] = useState(() =>
-    Object.fromEntries(SEMESTERS.map(({ id }) => [id, defaultTimetableWeek(id)])) as Record<SemesterId, Date>,
+    Object.fromEntries(semesters.map(({ id }) => [id, defaultTimetableWeek(id, undefined, startTerm)])) as Record<SemesterId, Date>,
   );
 
   const [showExplorer, setShowExplorer] = useState(false);
@@ -212,7 +218,7 @@ function App() {
     ? savedTimetableState.saved : loadSavedTimetable(programmeId);
   const setSavedTimetable = (saved: SavedTimetable) => setSavedTimetableState({ programmeId, saved });
   type PlanSnapshot = { plan: PlanState; completed: CompletedCourses };
-  type PlanUndo = { plan: PlanState; marks: Record<string, boolean> };
+  type PlanUndo = { plan: PlanState; marks: Record<string, boolean>; startTerm?: StartTerm };
   type PlanHistory = { current: PlanSnapshot; undo: PlanUndo[] };
   const [planHistory, setPlanHistory] = useState<PlanHistory>(() => ({
     current: { plan: initialBoot.plan, completed: loadCompletion(programmeId, initialBoot.plan) },
@@ -238,7 +244,7 @@ function App() {
   const [startupDupes] = useState<string[]>(() => initialBoot.duplicateIds);
   const [sharedLoaded, setSharedLoaded] = useState<boolean>(false);
   const [storageOk, setStorageOk] = useState(true);
-  const storageFlags = useRef({ plan: true, theme: true, notes: true, shortlist: true, admission: true, completed: true });
+  const storageFlags = useRef({ plan: true, theme: true, notes: true, shortlist: true, admission: true, completed: true, startTerm: true });
   const [toast, setToast] = useState<ToastData | null>(null);
   const toastTimer = useRef<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -294,7 +300,7 @@ function App() {
       writeAdmissionTarget(next);
     }
     const sharedPlan = pendingSharedBoot.plan;
-    replaceImportedPlan(sharedPlan, pendingSharedBoot.completed, pendingSharedBoot.programmeId);
+    replaceImportedPlan(sharedPlan, pendingSharedBoot.completed, pendingSharedBoot.programmeId, pendingSharedBoot.startTerm);
     openSemestersWithCourses(sharedPlan);
     setSharedLoaded(true);
     clearShareHash();
@@ -329,6 +335,14 @@ function App() {
     storageFlags.current[key] = ok;
     const allOk = Object.values(storageFlags.current).every(Boolean);
     setStorageOk(allOk);
+  };
+
+  const applyStartTerm = (term: StartTerm, target = programmeRef.current, persist = true) => {
+    startTermRef.current = term;
+    setStartTerm(term);
+    setContactWeeks(Object.fromEntries(semestersFor(term).map(({ id }) =>
+      [id, defaultTimetableWeek(id, undefined, term)])) as Record<SemesterId, Date>);
+    if (persist) reportStorage('startTerm', saveStartTerm(target, term));
   };
 
   const showToast = (message: string, action?: ToastData['action']) => {
@@ -384,6 +398,7 @@ function App() {
 
     programmeRef.current = nextProgrammeId;
     setProgrammeId(nextProgrammeId);
+    applyStartTerm(loadStartTerm(nextProgrammeId), nextProgrammeId, false);
     const nextBoot = loadPlanForProgrammeDetailed(nextProgrammeId);
     setHistory({ current: { plan: nextBoot.plan, completed: loadCompletion(nextProgrammeId, nextBoot.plan) }, undo: [] });
     setPersonalNotes(loadJson(notesStorageKey(nextProgrammeId), {}, isNotesRecord));
@@ -395,7 +410,7 @@ function App() {
 
   // Completion mutations are intent patches, never stale whole-tab snapshots.
   const editPlan = (edit: (history: PlanHistory, marks: CompletedCourses) => {
-    plan: PlanState; patch: Record<string, boolean>; undo: PlanUndo[];
+    plan: PlanState; patch: Record<string, boolean>; undo: PlanUndo[]; startTerm?: StartTerm;
   } | undefined) => {
     const target = programmeRef.current;
     withCompletionLock(target, () => {
@@ -413,11 +428,12 @@ function App() {
         else delete marks[id];
       }
       if (changed) reportStorage('completed', saveJson(completionStorageKey(target), marks));
+      if (next.startTerm !== undefined) applyStartTerm(next.startTerm, target);
       setHistory({ current: { plan: next.plan, completed: plannedCompletion(marks, next.plan) }, undo: next.undo });
     });
   };
 
-  const updatePlan = (updater: (prev: PlanState) => PlanState, importedMarks?: CompletedCourses, resetUndo = false) => {
+  const updatePlan = (updater: (prev: PlanState) => PlanState, importedMarks?: CompletedCourses, resetUndo = false, importedTerm?: StartTerm) => {
     editPlan(({ current, undo }, marks) => {
       const next = updater(current.plan);
       if (next === current.plan && !importedMarks) return;
@@ -438,14 +454,20 @@ function App() {
           inverse[id] = Boolean(marks[id]);
         }
       }
-      return { plan: next, patch, undo: resetUndo ? [] : [...undo.slice(-19), { plan: current.plan, marks: inverse }] };
+      const previousTerm = startTermRef.current;
+      const termChanged = importedTerm !== undefined && importedTerm !== previousTerm;
+      const previous: PlanUndo = {
+        plan: current.plan, marks: inverse, ...(termChanged ? { startTerm: previousTerm } : {}),
+      };
+      return { plan: next, patch, undo: resetUndo ? [] : [...undo.slice(-19), previous],
+        startTerm: termChanged ? importedTerm : undefined };
     });
   };
 
-  const replaceImportedPlan = (next: PlanState, marks?: CompletedCourses, target?: ProgrammeId) => {
+  const replaceImportedPlan = (next: PlanState, marks?: CompletedCourses, target?: ProgrammeId, term = DEFAULT_START_TERM) => {
     const switchProgramme = Boolean(target && target !== programmeRef.current);
     if (switchProgramme && target) changeProgramme(target);
-    updatePlan(() => next, marks ?? {}, switchProgramme);
+    updatePlan(() => next, marks ?? {}, switchProgramme, term);
   };
 
   const setCourseCompleted = (id: string, complete: boolean) => {
@@ -460,7 +482,7 @@ function App() {
   const undo = () => {
     editPlan(({ undo }) => {
       const last = undo.at(-1);
-      return last ? { plan: last.plan, patch: last.marks, undo: undo.slice(0, -1) } : undefined;
+      return last ? { plan: last.plan, patch: last.marks, undo: undo.slice(0, -1), startTerm: last.startTerm } : undefined;
     });
   };
 
@@ -509,21 +531,20 @@ function App() {
       const matchModule = moduleFilter ? eligibleModulesFor(c).includes(moduleFilter as CourseModule) : true;
       const matchPriority = priorityFilter ? c.priority === priorityFilter : true;
       const matchShortlist = showShortlistOnly ? shortlist.includes(c.id) : true;
-      const matchSemester = matchesSemesterFilter(c, semesterFilter);
+      const matchSemester = matchesSemesterFilter(c, semesterFilter, startTerm);
       const notPlanned = !plannedCourseIds.has(c.id) &&
         (!c.projectVariantGroup || !plannedProjectGroups.has(c.projectVariantGroup));
       return matchSearch && matchModule && matchPriority && matchShortlist && matchSemester && notPlanned;
     });
-  }, [searchKey, moduleFilter, priorityFilter, semesterFilter, plannedCourseIds, plannedProjectGroups, showShortlistOnly, shortlist]);
+  }, [searchKey, moduleFilter, priorityFilter, semesterFilter, plannedCourseIds, plannedProjectGroups, showShortlistOnly, shortlist, startTerm]);
 
   const hasActiveFilters = search !== '' || moduleFilter !== '' || priorityFilter !== '' ||
     semesterFilter !== '' || showShortlistOnly;
 
   const preferredSemesterFor = (course: Course): SemesterId => {
     const meta = parseOffering(course.when);
-    if (meta.season === 'spring') return 's2';
-    if (meta.season === 'fall') return 's1';
-    if (course.id.endsWith('-2')) return 's2';
+    if (meta.season === 'spring' || course.id.endsWith('-2')) return semesters.find(s => s.season === 'spring')!.id;
+    if (meta.season === 'fall') return semesters.find(s => s.season === 'fall')!.id;
     if (course.module === 'Thesis' && course.title.toLowerCase().includes('thesis') && !course.title.toLowerCase().includes('prep')) {
       return 's4';
     }
@@ -531,7 +552,7 @@ function App() {
   };
 
   const semShortLabel = (sem: SemesterId): string =>
-    SEMESTERS.find((s) => s.id === sem)?.title.split('·')[0].trim() ?? sem;
+    semesters.find((s) => s.id === sem)?.title.split('·')[0].trim() ?? sem;
 
   const duplicateReason = (course: Course): 'duplicate' | 'variant' | null => {
     if (plannedCourseIds.has(course.id)) return 'duplicate';
@@ -714,7 +735,7 @@ function App() {
   };
 
   const handleExport = (includeCompletion: boolean) => {
-    const payload = exportPlanPayload(plan, programmeId, admissionTarget, includeCompletion ? completed : undefined);
+    const payload = exportPlanPayload(plan, programmeId, admissionTarget, includeCompletion ? completed : undefined, startTerm);
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -767,27 +788,29 @@ function App() {
       showToast('No weekly slots to export — add scheduled courses or load the example outline');
       return;
     }
-    downloadIcs(plan, PLAN_DISCLAIMER, programmeId);
-    showToast('Calendar file downloaded — weekly slots included');
+    downloadIcs(plan, PLAN_DISCLAIMER, programmeId, { startTerm });
+    showToast(semesters.some(s => s.provisional) ? 'Calendar downloaded — unpublished terms omitted' : 'Calendar file downloaded — weekly slots included');
   };
 
   const handleExportSemester = () => {
+    if (semesterPeriod(activeSem, startTerm).provisional) return;
     const hasSlots = plan[activeSem].some((course) => (course.schedule?.length ?? 0) > 0);
     if (!hasSlots) {
       showToast('No weekly slots to export — add scheduled courses or load the example outline');
       return;
     }
-    downloadIcs(plan, PLAN_DISCLAIMER, programmeId, [activeSem]);
+    downloadIcs(plan, PLAN_DISCLAIMER, programmeId, { sems: [activeSem], startTerm });
     showToast(`Semester calendar downloaded — ${semShortLabel(activeSem)} weekly slots included`);
   };
 
   const handleExportCourse = (courseId: string) => {
+    if (semesterPeriod(activeSem, startTerm).provisional) return;
     const course = plan[activeSem].find((c) => c.id === courseId);
     if (!course || !(course.schedule?.length ?? 0)) {
       showToast('No weekly slots to export for this course');
       return;
     }
-    downloadIcs(plan, PLAN_DISCLAIMER, programmeId, { sems: [activeSem], courseIds: [courseId] });
+    downloadIcs(plan, PLAN_DISCLAIMER, programmeId, { sems: [activeSem], courseIds: [courseId], startTerm });
     showToast(`Calendar downloaded — ${courseFullLabel(course)}`);
   };
 
@@ -820,13 +843,13 @@ function App() {
             setAdmissionTarget(nextAdmission);
             reportStorage('admission', writeAdmissionTarget(nextAdmission));
           }
-          replaceImportedPlan(imported.plan, imported.completed, imported.programmeId);
+          replaceImportedPlan(imported.plan, imported.completed, imported.programmeId, imported.startTerm);
           openSemestersWithCourses(imported.plan);
           if (imported.notes && typeof imported.notes === 'object') setPersonalNotes(imported.notes);
           if (imported.shortlist) setShortlist(imported.shortlist);
           const courses = allPlannedCourses(imported.plan);
           const ev = evaluatePack(courses, packRules, nextAdmission);
-          const conflictCount = SEMESTER_IDS.reduce((n, sem) => n + findConflicts(imported.plan[sem], sem).length, 0);
+          const conflictCount = SEMESTER_IDS.reduce((n, sem) => n + findConflicts(imported.plan[sem], sem, undefined, false, imported.startTerm).length, 0);
           const disputedCount = courses.filter((c) => isDisputedModule(c.id)).length;
           const missingSched = courses.filter(
             (c) =>
@@ -845,7 +868,7 @@ function App() {
               : 'All buckets OK and no conflict/dispute/schedule caveats flagged.'
             : ev.issues.slice(0, 3).join('; ');
           const kept = SEMESTER_IDS.map((sem) => ({
-            semTitle: SEMESTERS.find((s) => s.id === sem)?.title ?? sem,
+            semTitle: semestersFor(imported.startTerm).find((s) => s.id === sem)?.title ?? sem,
             courses: imported.plan[sem],
           })).filter((section) => section.courses.length > 0);
           setImportReport({
@@ -894,6 +917,7 @@ function App() {
   }, []);
 
   return (
+    <StartTermContext.Provider value={startTerm}>
     <div className="app-shell" style={{ padding: '20px 32px 48px', maxWidth: '1600px', margin: '0 auto', position: 'relative' }}>
       {(startupDrops.length > 0 || startupDupes.length > 0 || !storageOk || sharedLoaded) && (
         <div
@@ -954,7 +978,7 @@ function App() {
         onExport={handleExport}
         fileInputRef={fileInputRef}
         onImportFile={(f) => void handleImportFile(f)}
-        onImportUnical={() => setShowUnicalImport(true)}
+        onImportUnical={() => startTerm === DEFAULT_START_TERM ? setShowUnicalImport(true) : showToast('UniCal import is only available for the Fall 2026 start.')}
         onShare={openShare}
         onIcs={handleIcs}
         theme={theme}
@@ -963,6 +987,15 @@ function App() {
 
       <div className="subbar" style={{ marginTop: 8 }}>
         <span role="note">{PLAN_DISCLAIMER}</span>
+        <label className="admission-control">
+          <span>Start term</span>
+          <select aria-label="Start term" value={startTerm} onChange={event => {
+            const term = event.target.value;
+            if (isStartTerm(term)) applyStartTerm(term);
+          }}>
+            {START_TERMS.map(term => <option key={term} value={term}>{startTermLabel(term)}</option>)}
+          </select>
+        </label>
         <label className="admission-control" title="From your Zulassungsbescheid. Integer 0–30 CP; 0 means none. Values above 30 are excluded.">
           <span>Auflagen</span>
           <input
@@ -995,6 +1028,13 @@ function App() {
         </span>
       </div>
 
+      {startTerm !== DEFAULT_START_TERM && (
+        <p role="note">Course meeting times are planning estimates, not confirmed for your selected term.{' '}
+          <a href={SEMESTER_DATE_SOURCE} target="_blank" rel="noreferrer">Official teaching periods</a>.
+          {semesters.some(s => s.provisional) && ' Provisional terms have no published dates and are omitted from calendar exports.'}
+        </p>
+      )}
+
       <AnimatePresence mode="wait">
         {viewMode === 'board' ? (
           <motion.div key="board" initial={{ opacity: 0, y: motionPrefs.y(8) }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: motionPrefs.y(-8) }} transition={motionPrefs.slide}>
@@ -1011,13 +1051,13 @@ function App() {
                     className="semester-grid"
                     style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16, flex: 1 }}
                   >
-                    {SEMESTERS.map((sem) => {
+                    {semesters.map((sem) => {
                       const semId = sem.id as SemesterId;
                       const cp = plan[semId].reduce((sum, c) => sum + c.cp, 0);
                       const max = SEM_LOAD_MAX[semId];
                       const ratio = cp / max;
                       const loadColor = ratio > 1.05 ? 'var(--bad)' : ratio > 0.95 ? 'var(--warn)' : 'var(--module-math)';
-                      const semConflicts = findConflicts(plan[semId], semId);
+                      const semConflicts = findConflicts(plan[semId], semId, undefined, false, startTerm);
                       return (
                         <details
                           key={sem.id}
@@ -1158,7 +1198,7 @@ function App() {
                         style={{ flex: 1, minWidth: 120, padding: '7px 8px' }}
                       >
                         <option value="">All semesters</option>
-                        {SEMESTERS.map((s) => (
+                        {semesters.map((s) => (
                           <option key={s.id} value={s.id}>
                             {s.title}
                           </option>
@@ -1255,12 +1295,12 @@ function App() {
                 setActiveSem={setActiveSem}
                 onExportSemester={handleExportSemester}
                 onExportCourse={handleExportCourse}
-                onImportUnical={() => setShowUnicalImport(true)}
+                onImportUnical={startTerm === DEFAULT_START_TERM ? () => setShowUnicalImport(true) : undefined}
                 onShowDetails={setActiveCourseDetails}
                 shortlist={shortlist.map(courseById).filter((course): course is Course => Boolean(course))}
                 onApplySwap={(sem, id, choice) => {
-                  if (!previewSwap(plan, sem, id, choice)) return;
-                  updatePlan(prev => previewSwap(prev, sem, id, choice)?.plan ?? prev);
+                  if (!previewSwap(plan, sem, id, choice, startTerm)) return;
+                  updatePlan(prev => previewSwap(prev, sem, id, choice, startTerm)?.plan ?? prev);
                   showToast('Swap applied to this semester.', { label: 'Undo', onClick: undo });
                 }}
               />
@@ -1303,7 +1343,7 @@ function App() {
               key={`${programmeId}:${activeCourseDetails.id}`}
               programmeId={programmeId}
               section={activeCourseDetails}
-              currentOfferingUrl={registrationNoteFor(activeCourseDetails, plannedDetailSemester)?.url}
+              currentOfferingUrl={registrationNoteFor(activeCourseDetails, plannedDetailSemester, startTerm)?.url}
               current={(COURSES as Course[]).find(({ id }) => id === activeCourseDetails.id)}
               saved={savedTimetable}
               onSaved={setSavedTimetable}
@@ -1378,6 +1418,7 @@ function App() {
 
       <Toast toast={toast} onDismiss={() => setToast(null)} />
     </div>
+    </StartTermContext.Provider>
   );
 }
 

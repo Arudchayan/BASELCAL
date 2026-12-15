@@ -1,3 +1,4 @@
+import { semesterPeriod, DEFAULT_START_TERM, type StartTerm } from './semesterCalendar.ts';
 import type { ScheduleSession, SemesterId } from './types';
 
 export function parseIsoDate(value: string | undefined): Date | null {
@@ -51,16 +52,10 @@ export function sessionActiveInWeek(session: ScheduleSession, weekMonday: Date):
 
 type Range = { start: Date; until: Date };
 
-/** Official University of Basel teaching periods for this Fall 2026 cohort. */
-export const SEMESTER_RANGES: Record<SemesterId, Range> = {
-  s1: { start: new Date(2026, 8, 14), until: new Date(2026, 11, 18) },
-  s2: { start: new Date(2027, 1, 22), until: new Date(2027, 5, 4) },
-  s3: { start: new Date(2027, 8, 20), until: new Date(2027, 11, 23) },
-  s4: { start: new Date(2028, 1, 21), until: new Date(2028, 5, 2) },
-};
-
-export function semesterRange(sem: SemesterId): Range {
-  return SEMESTER_RANGES[sem];
+export function semesterRange(sem: SemesterId, startTerm: StartTerm = DEFAULT_START_TERM): Range | null {
+  const period = semesterPeriod(sem, startTerm);
+  const start = parseIsoDate(period.from ?? undefined), until = parseIsoDate(period.until ?? undefined);
+  return start && until ? { start, until } : null;
 }
 
 function maxDate(a: Date, b: Date): Date {
@@ -75,8 +70,11 @@ function minDate(a: Date, b: Date): Date {
 export function sessionExportRange(
   session: ScheduleSession,
   sem: SemesterId,
+  startTerm?: StartTerm,
 ): { start: Date; until: Date } | null {
-  const { start: semStart, until: semUntil } = semesterRange(sem);
+  const period = semesterRange(sem, startTerm);
+  if (!period) return null;
+  const { start: semStart, until: semUntil } = period;
   const from = parseIsoDate(session.from) ?? semStart;
   const until = parseIsoDate(session.until) ?? semUntil;
   const start = maxDate(semStart, from);

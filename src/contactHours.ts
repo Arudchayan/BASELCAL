@@ -1,10 +1,11 @@
+import type { StartTerm } from './semesterCalendar';
 import { sessionMeetsInWeek, WEEKDAYS, WEEKEND_DAYS } from './conflicts';
 import { parseClockRange } from './time';
 import type { Course, SemesterId } from './types';
 
 export const CONTACT_DAYS = [...WEEKDAYS, ...WEEKEND_DAYS];
 
-export function weeklyContactHours(courses: readonly Course[], weekMonday?: Date, semester?: SemesterId) {
+export function weeklyContactHours(courses: readonly Course[], weekMonday?: Date, semester?: SemesterId, startTerm?: StartTerm) {
   const minutesByDay = CONTACT_DAYS.map(() => 0);
   const noFixedSchedule: Course[] = [];
   const seen = new Set<string>();
@@ -16,7 +17,7 @@ export function weeklyContactHours(courses: readonly Course[], weekMonday?: Date
         const range = parseClockRange(session.time);
         if (day < 0 || !range) continue;
         hasFixedTime = true;
-        if (weekMonday && !sessionMeetsInWeek(session, weekMonday, semester)) continue;
+        if (weekMonday && !sessionMeetsInWeek(session, weekMonday, semester, startTerm)) continue;
         const key = JSON.stringify([course.id, day, range.from, range.to]);
         if (seen.has(key)) continue;
         seen.add(key);
