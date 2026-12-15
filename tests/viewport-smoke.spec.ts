@@ -47,3 +47,21 @@ test.describe('viewport critical UI smoke', () => {
     await expect(titleLink).toHaveAttribute('title', /opens official course page$/i);
   });
 });
+
+test('first load uses local fonts without contacting Google Fonts', async ({ page, baseURL }) => {
+  const requests: string[] = [];
+  page.on('request', request => requests.push(request.url()));
+  await page.goto('/');
+  const families = await page.evaluate(async () => {
+    const samples = ['400 16px Archivo', '600 24px Fraunces', '400 12px "IBM Plex Mono"'];
+    return Promise.all(samples.map(async sample =>
+      (await document.fonts.load(sample, 'Basel 123')).some(face => face.status === 'loaded')));
+  });
+  expect(families).toEqual([true, true, true]);
+  const urls = requests.map(url => new URL(url));
+  const fonts = urls.filter(url => url.pathname.endsWith('.woff2'));
+  expect(fonts.length).toBeGreaterThanOrEqual(3);
+  expect(fonts.every(url => url.origin === new URL(baseURL ?? page.url()).origin)).toBe(true);
+  expect(urls.filter(url => ['fonts.googleapis.com', 'fonts.gstatic.com'].includes(url.hostname))).toEqual([]);
+  expect(await page.locator('link[rel="preconnect"][href*="fonts.google"]').count()).toBe(0);
+});
