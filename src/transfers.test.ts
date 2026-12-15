@@ -18,6 +18,13 @@ describe('tight campus transfers', () => {
     }]);
   });
 
+  it('distinguishes the Physics building from Physical Chemistry', () => {
+    const physics = c('B', '10:05–11:00', 'Physik, Seminarzimmer 4.1');
+    const chemistry = c('C', '10:05–11:00', 'Chemie, Physikalische, Kleiner Hörsaal PC 4.04');
+    expect(transfers(first, physics)).toMatchObject([{ gapMinutes: 5, walkingMinutes: 16 }]);
+    expect(transfers(first, chemistry)).toEqual([]);
+  });
+
   it('includes an exact back-to-back transfer, but not a direct overlap', () => {
     const next = c('B', '10:00–11:00', 'Biozentrum');
     expect(transfers(first, next)[0].gapMinutes).toBe(0);

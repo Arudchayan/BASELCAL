@@ -106,7 +106,10 @@ export const UNIVERSITY_LIBRARIES: CampusPlace[] = [
 ];
 
 export function campusPlaceForRoom(room: string): CampusPlace | undefined {
-  return CLASS_LOCATIONS.find((place) => place.matches?.some((match) => room.includes(match)));
+  return CLASS_LOCATIONS.find((place) => place.matches?.some((match) =>
+    // The catalogue's Physics rooms start with “Physik,”. “Physikalische” is not Physics.
+    match === 'Physik' ? /^Physik(?:\s*,|\s*$)/.test(room.trimStart()) : room.includes(match),
+  ));
 }
 
 export function openStreetMapDirectionsUrl(from: CampusPlace, to: CampusPlace): string {
