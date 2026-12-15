@@ -195,6 +195,7 @@ function App() {
   const { programmeId, setProgrammeId, manifest, enabledProgrammes } = useProgramme();
   const motionPrefs = useMotionPrefs();
   const [startTerm, setStartTerm] = useState(() => loadStartTerm(programmeId));
+  const startTermRef = useRef(startTerm);
   const semesters = semestersFor(startTerm);
   const [initialBoot] = useState(() => loadPlanForProgrammeDetailed(programmeId));
   const [theme, setTheme] = useState<'dark' | 'light'>(() =>
@@ -217,7 +218,7 @@ function App() {
     ? savedTimetableState.saved : loadSavedTimetable(programmeId);
   const setSavedTimetable = (saved: SavedTimetable) => setSavedTimetableState({ programmeId, saved });
   type PlanSnapshot = { plan: PlanState; completed: CompletedCourses };
-  type PlanUndo = { plan: PlanState; marks: Record<string, boolean> };
+  type PlanUndo = { plan: PlanState; marks: Record<string, boolean>; startTerm?: StartTerm };
   type PlanHistory = { current: PlanSnapshot; undo: PlanUndo[] };
   const [planHistory, setPlanHistory] = useState<PlanHistory>(() => ({
     current: { plan: initialBoot.plan, completed: loadCompletion(programmeId, initialBoot.plan) },
@@ -337,6 +338,7 @@ function App() {
   };
 
   const applyStartTerm = (term: StartTerm, target = programmeRef.current, persist = true) => {
+    startTermRef.current = term;
     setStartTerm(term);
     setContactWeeks(Object.fromEntries(semestersFor(term).map(({ id }) =>
       [id, defaultTimetableWeek(id, undefined, term)])) as Record<SemesterId, Date>);
@@ -408,7 +410,7 @@ function App() {
 
   // Completion mutations are intent patches, never stale whole-tab snapshots.
   const editPlan = (edit: (history: PlanHistory, marks: CompletedCourses) => {
-    plan: PlanState; patch: Record<string, boolean>; undo: PlanUndo[];
+    plan: PlanState; patch: Record<string, boolean>; undo: PlanUndo[]; startTerm?: StartTerm;
   } | undefined) => {
     const target = programmeRef.current;
     withCompletionLock(target, () => {
@@ -426,11 +428,12 @@ function App() {
         else delete marks[id];
       }
       if (changed) reportStorage('completed', saveJson(completionStorageKey(target), marks));
+      if (next.startTerm !== undefined) applyStartTerm(next.startTerm, target);
       setHistory({ current: { plan: next.plan, completed: plannedCompletion(marks, next.plan) }, undo: next.undo });
     });
   };
 
-  const updatePlan = (updater: (prev: PlanState) => PlanState, importedMarks?: CompletedCourses, resetUndo = false) => {
+  const updatePlan = (updater: (prev: PlanState) => PlanState, importedMarks?: CompletedCourses, resetUndo = false, importedTerm?: StartTerm) => {
     editPlan(({ current, undo }, marks) => {
       const next = updater(current.plan);
       if (next === current.plan && !importedMarks) return;
@@ -451,15 +454,20 @@ function App() {
           inverse[id] = Boolean(marks[id]);
         }
       }
-      return { plan: next, patch, undo: resetUndo ? [] : [...undo.slice(-19), { plan: current.plan, marks: inverse }] };
+      const previousTerm = startTermRef.current;
+      const termChanged = importedTerm !== undefined && importedTerm !== previousTerm;
+      const previous: PlanUndo = {
+        plan: current.plan, marks: inverse, ...(termChanged ? { startTerm: previousTerm } : {}),
+      };
+      return { plan: next, patch, undo: resetUndo ? [] : [...undo.slice(-19), previous],
+        startTerm: termChanged ? importedTerm : undefined };
     });
   };
 
   const replaceImportedPlan = (next: PlanState, marks?: CompletedCourses, target?: ProgrammeId, term = DEFAULT_START_TERM) => {
     const switchProgramme = Boolean(target && target !== programmeRef.current);
     if (switchProgramme && target) changeProgramme(target);
-    applyStartTerm(term, target ?? programmeRef.current);
-    updatePlan(() => next, marks ?? {}, switchProgramme);
+    updatePlan(() => next, marks ?? {}, switchProgramme, term);
   };
 
   const setCourseCompleted = (id: string, complete: boolean) => {
@@ -474,7 +482,7 @@ function App() {
   const undo = () => {
     editPlan(({ undo }) => {
       const last = undo.at(-1);
-      return last ? { plan: last.plan, patch: last.marks, undo: undo.slice(0, -1) } : undefined;
+      return last ? { plan: last.plan, patch: last.marks, undo: undo.slice(0, -1), startTerm: last.startTerm } : undefined;
     });
   };
 

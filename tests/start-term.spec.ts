@@ -27,6 +27,14 @@ test('default stays unchanged; Spring persists and changes the board and seasona
   expect(await page.evaluate(key => localStorage.getItem(key), planKey)).toBe(before);
   await select.selectOption('fall-2026');
   expect(await page.evaluate(key => localStorage.getItem(key), startKey)).toBeNull();
+
+  await semester.getByRole('button', { name: 'Remove Numerical Methods for Partial Differential Equations', exact: true }).click();
+  await expect(semester).not.toContainText('Numerical Methods');
+  await select.selectOption('fall-2027');
+  await select.blur();
+  await page.keyboard.press('Control+z');
+  await expect(semester).toContainText('Numerical Methods');
+  await expect(select).toHaveValue('fall-2027');
 });
 
 test('an alternate start travels in the actual share and the calendar marks provisional periods', async ({page, context}) => {
@@ -43,10 +51,23 @@ test('an alternate start travels in the actual share and the calendar marks prov
   await page.getByRole('button', { name: /Share plan/i }).click();
   await page.getByRole('button', { name: 'Copy link', exact: true }).click();
   const link = await page.evaluate(() => navigator.clipboard.readText());
-  await page.evaluate(key => localStorage.removeItem(key), startKey);
+  // Use the real copied link, but prepare a distinct saved plan and start term
+  // before opening it to make restoration of each value observable.
+  await page.evaluate(({startKey, planKey}) => {
+    localStorage.setItem(startKey, 'spring-2027');
+    localStorage.setItem(planKey, JSON.stringify({s1: ['ML-45366'], s2: [], s3: [], s4: []}));
+  }, {startKey, planKey});
   await page.goto(link);
   await page.reload();
   await page.getByRole('button', { name: 'Load shared plan', exact: true }).click();
   await expect(select).toHaveValue('spring-2032');
   await expect(page.locator('.semester-card').nth(1)).toContainText('Fall 2032 · provisional');
+  await expect(page.locator('.semester-card').first()).toContainText('Numerical Methods');
+  await page.keyboard.press('Control+z');
+  await expect(select).toHaveValue('spring-2027');
+  await expect(page.locator('.semester-card').first()).toContainText('Machine Intelligence');
+  await expect.poll(() => page.evaluate(key => localStorage.getItem(key), startKey)).toBe('spring-2027');
+  await page.reload();
+  await expect(select).toHaveValue('spring-2027');
+  await expect(page.locator('.semester-card').first()).toContainText('Machine Intelligence');
 });
