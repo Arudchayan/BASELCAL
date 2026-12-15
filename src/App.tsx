@@ -15,6 +15,7 @@ import { CourseCard } from './CourseCard';
 import { CourseDetailsModal } from './CourseDetailsModal';
 import './course-compare.css';
 import { TimetableChanges } from './TimetableChanges';
+import { registrationNoteFor } from './registrationNotes';
 import { loadSavedTimetable, type SavedTimetable } from './timetableChange';
 import { ProgressPanel } from './ProgressPanel';
 import { QuickTips } from './QuickTips';
@@ -224,6 +225,9 @@ function App() {
     setPlanHistory(next);
   };
   const { current: { plan, completed }, undo: undoStack } = planHistory;
+  const plannedDetailSemester = activeCourseDetails
+    ? SEMESTER_IDS.find(sem => plan[sem].some(({ id }) => id === activeCourseDetails.id))
+    : undefined;
   const prerequisiteHints = useMemo(() => findPrerequisiteHints(plan), [plan]);
   const [dismissedPrerequisites, setDismissedPrerequisites] = useState<Record<string, true>>({});
   const hintKey = (id: string) => `${programmeId}:${id}`;
@@ -1288,6 +1292,7 @@ function App() {
       {activeCourseDetails && (
         <CourseDetailsModal
           course={activeCourseDetails}
+          plannedSemester={plannedDetailSemester}
           prerequisiteHints={visibleHints(activeCourseDetails.id)}
           onDismissPrerequisites={() => dismissHints(activeCourseDetails.id)}
           onClose={() => setActiveCourseDetails(null)}
@@ -1298,6 +1303,7 @@ function App() {
               key={`${programmeId}:${activeCourseDetails.id}`}
               programmeId={programmeId}
               section={activeCourseDetails}
+              currentOfferingUrl={registrationNoteFor(activeCourseDetails, plannedDetailSemester)?.url}
               current={(COURSES as Course[]).find(({ id }) => id === activeCourseDetails.id)}
               saved={savedTimetable}
               onSaved={setSavedTimetable}
