@@ -108,7 +108,8 @@ test.describe('BASELCAL App Main Functionality', () => {
     await expect(timetableBtn).toBeVisible();
     await timetableBtn.click();
 
-    const mondayColumn = page.getByText('Monday');
+    await expect(page.getByRole('heading', { name: 'Weekly Timetable Preview' })).toBeVisible();
+    const mondayColumn = page.locator('.timetable-grid .tt-day-head').filter({ hasText: /^Monday$/ });
     await expect(mondayColumn).toBeVisible();
     await expect(page.getByRole('heading', { name: /Classes, walks & study breaks/i })).toBeVisible();
     await expect(page.getByText('36 CP').first()).toBeVisible();
