@@ -64,7 +64,9 @@ import { COVERAGE_POLICY, isDisputedModule } from './coveragePolicy';
 import { readSharedPlanDetailedFromHash, clearShareHash } from './share';
 import { useMotionPrefs } from './useMotionPrefs';
 import { useFocusTrap } from './useFocusTrap';
-import { downloadIcs } from './ics';
+import { defaultTimetableWeek, downloadIcs } from './ics';
+import { weeklyContactHours } from './contactHours';
+import { ContactHours } from './WeeklyContactSummary';
 import { courseFullLabel } from './courseLabel';
 import {
   EXAMPLE_PLAN_ADMISSION_TARGET,
@@ -194,6 +196,10 @@ function App() {
   );
   const [viewMode, setViewMode] = useState<'board' | 'timetable'>('board');
   const [activeSem, setActiveSem] = useState<SemesterId>('s1');
+  const [contactWeeks, setContactWeeks] = useState(() =>
+    Object.fromEntries(SEMESTERS.map(({ id }) => [id, defaultTimetableWeek(id)])) as Record<SemesterId, Date>,
+  );
+
   const [showExplorer, setShowExplorer] = useState(false);
   const [showShare, setShowShare] = useState(false);
   const [showUnicalImport, setShowUnicalImport] = useState(false);
@@ -991,7 +997,8 @@ function App() {
             <DragDropContext onDragEnd={onDragEnd}>
               <div className="board-layout" style={{ display: 'grid', gridTemplateColumns: '360px 1fr', gap: 24, marginTop: 20 }}>
                 <div className="plan-column" style={{ display: 'flex', flexDirection: 'column', gap: 24, minWidth: 0 }}>
-                  <ProgressPanel plan={plan} courses={allPlannedCourses(plan)} admissionTarget={admissionTarget} completed={completed} />
+                  <ProgressPanel plan={plan} courses={allPlannedCourses(plan)} admissionTarget={admissionTarget} completed={completed} contactWeeks={contactWeeks}
+                    onContactWeekChange={(sem, date) => setContactWeeks(weeks => ({ ...weeks, [sem]: date }))} />
 
                   <motion.div
                     initial={{ y: motionPrefs.y(16), opacity: 0 }}
@@ -1037,6 +1044,8 @@ function App() {
                               <div className="load-bar" title={`Recommended max ${max} CP`}>
                                 <div className="load-bar-fill" style={{ width: `${Math.min(100, ratio * 100)}%`, background: loadColor }} />
                               </div>
+                              <ContactHours compact week={contactWeeks[semId]}
+                                load={weeklyContactHours(plan[semId], contactWeeks[semId], semId)} />
                             </div>
                           </summary>
                           <Droppable droppableId={sem.id}>
