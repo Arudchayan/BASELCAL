@@ -10,10 +10,13 @@ import { getPlacementWarnings } from './offering';
 import { allPlannedCourses, type CompletedCourses } from './planStorage';
 import { COVERAGE_POLICY, isStaleWatch, getModuleDiscrepancy } from './coveragePolicy';
 import type { Course, PlanState, SemesterId } from './types';
-import { creditModule, SEMESTER_IDS } from './types';
+import { creditModule, SEMESTERS, SEMESTER_IDS } from './types';
 import { SEM_LOAD_MAX } from './types';
 import { bucketColor } from './moduleColor';
 import { useMotionPrefs } from './useMotionPrefs';
+import { ContactHours } from './WeeklyContactSummary';
+import { weeklyContactHours } from './contactHours';
+import { mondayOfWeek, parseIsoDate, toIsoDate } from './scheduleDates';
 
 type ConflictPair = {
   sem: SemesterId;
@@ -60,11 +63,15 @@ export function ProgressPanel({
   courses: providedCourses,
   admissionTarget,
   completed,
+  contactWeeks,
+  onContactWeekChange,
 }: {
   plan: PlanState;
   courses?: Course[];
   admissionTarget: number;
   completed: CompletedCourses;
+  contactWeeks: Record<SemesterId, Date>;
+  onContactWeekChange: (sem: SemesterId, date: Date) => void;
 }) {
   const { programmeId, manifest } = useProgramme();
   const packRules = getPackRules(programmeId);
@@ -201,6 +208,25 @@ export function ProgressPanel({
           />
         ))}
       </div>
+
+      <details style={{ marginTop: 16 }}>
+        <summary>Weekly contact hours</summary>
+        <p className="micro">Scheduled lecture and practical time. Excludes self-study and sessions without times.
+          Undated weekly slots are estimates; overlapping classes both count.</p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+          {SEMESTERS.map(({ id, title }) => (
+            <section key={id} aria-label={`${title} contact hours`}>
+              <label>{title} · Week{' '}
+                <input type="date" value={toIsoDate(contactWeeks[id])} onChange={event => {
+                  const date = parseIsoDate(event.target.value);
+                  if (date) onContactWeekChange(id, mondayOfWeek(date));
+                }} />
+              </label>
+              <ContactHours week={contactWeeks[id]} load={weeklyContactHours(plan[id], contactWeeks[id], id)} />
+            </section>
+          ))}
+        </div>
+      </details>
 
       <details style={{ marginTop: '16px', borderTop: '1px solid var(--border-subtle)', paddingTop: '12px' }}>
         <summary
