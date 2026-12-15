@@ -16,6 +16,7 @@ import type { Course, PlanState, SemesterId } from './types';
 import { creditModule, SEMESTERS } from './types';
 import { courseFullLabel, displayCode } from './courseLabel';
 import { getModuleColor } from './moduleColor';
+import { findTightTransfers, sameTransferSession, TRANSFER_WALKING_KMH } from './transfers';
 import { AssessmentsPanel } from './AssessmentsPanel';
 import { addDays, mondayOfWeek, toIsoDate } from './scheduleDates';
 import { defaultTimetableWeek, formatWeekLabel, weekInputValue } from './ics';
@@ -79,6 +80,10 @@ export function Timetable({
   const isBelowGridWidth = useNarrowViewport(`(max-width: ${860 + weekendDays.length * 116}px)`);
   const showGridScrollHint = !isNarrow && isBelowGridWidth;
   const conflicts = findConflicts(plannedCourses, activeSem, weekMonday);
+  const transfers = findTightTransfers(plannedCourses, weekMonday, activeSem);
+  const hasTightTransfer = (session: Parameters<typeof sameTransferSession>[0]) =>
+    transfers.some(({ to }) => sameTransferSession(to, session));
+
   const [swap, setSwap] = useState<Course[] | null>(null);
 
   useEffect(() => {
@@ -243,6 +248,22 @@ export function Timetable({
         </div>
       )}
 
+      {transfers.length > 0 && (
+        <section aria-labelledby="timetable-transfers-title" style={{
+          marginBottom: 16, padding: '12px 16px', border: '1px dashed var(--warn)', borderRadius: 10,
+        }}>
+          <h3 id="timetable-transfers-title">Tight campus transfers</h3>
+          <p className="micro">Estimated straight-line walking time at {TRANSFER_WALKING_KMH} km/h.
+            Actual routes may take longer. These are not timetable clashes.</p>
+          <ul style={{ margin: 0, paddingLeft: 18 }}>
+            {transfers.map(({ day, from, to, gapMinutes, walkingMinutes }, i) => (
+              <li key={i}><strong>{day}</strong>: {from.course.title} ({from.room}) → {to.course.title} ({to.room}).
+                {' '}{gapMinutes} min between classes; estimated walk {walkingMinutes} min.</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {swap && <SwapPreview plan={plan} sem={activeSem} participants={swap} shortlist={shortlist}
         onClose={() => setSwap(null)} onApply={(id, choice) => {
           onApplySwap(activeSem, id, choice);
@@ -375,6 +396,8 @@ export function Timetable({
                       width: width + '%',
                       height: visualHeight + 'px',
                       borderStyle: mandatory ? 'solid' : 'dashed',
+                      outline: hasTightTransfer(sess) ? '2px dashed var(--warn)' : undefined,
+                      outlineOffset: hasTightTransfer(sess) ? '-2px' : undefined,
                       boxSizing: 'border-box',
                       opacity: sess.start < 8 || sess.end > 19 ? 0.85 : 1,
                     }}
@@ -470,7 +493,11 @@ export function Timetable({
                   <li
                     key={`${sess.course.id}-${i}`}
                     className="timetable-agenda__item"
-                    style={{ borderLeftColor: getModuleColor(creditModule(sess.course)) }}
+                    style={{
+                      borderLeftColor: getModuleColor(creditModule(sess.course)),
+                      outline: hasTightTransfer(sess) ? '2px dashed var(--warn)' : undefined,
+                      outlineOffset: hasTightTransfer(sess) ? '-2px' : undefined,
+                    }}
                   >
                     <div className="timetable-agenda__row">
                       <div className="mono timetable-agenda__time">{sess.time}</div>

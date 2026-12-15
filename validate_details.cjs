@@ -11,6 +11,7 @@ const fs = require('fs');
 const path = require('path');
 // Same parser the timetable, clash detection and ICS export use.
 const { parseClockRange } = require('./src/time.ts');
+const { campusPlaceForRoom } = require('./src/campusLocations.ts');
 
 const { createPrerequisiteMatcher } = require('./src/prerequisites.ts');
 
@@ -253,6 +254,10 @@ async function fetchLiveDetails(vvIds) {
 
   pass(`Compared ${compared} courses with official VV snapshots`);
   pass(`${scheduled} of those have catalog timetable slots`);
+  const unmapped = targets.flatMap(course => course.schedule || [])
+    .filter(session => !campusPlaceForRoom(session.room ?? '')).length;
+  console.log(`  ${unmapped} catalog schedule slots have no mapped campus coordinates (no transfer estimate).`);
+
   if (noOfficial && PLAN_ONLY) {
     warn(`${noOfficial} planned courses have no Fall 2026 module-tree snapshot`);
   } else if (noOfficial) {
