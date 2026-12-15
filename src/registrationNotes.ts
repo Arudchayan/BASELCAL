@@ -27,6 +27,6 @@ export function academicPrerequisitesFor(course: Section) {
     : original;
 }
 
-export function hasArchivedRegistrationLink(course: Section) {
-  return isMachineIntelligence(course) && /[?&]id=297695(?:[&#]|$)/.test(course.url ?? '');
+export function hasArchivedRegistrationLink(course: Pick<Section, 'id' | 'url'>) {
+  return course.id === 'ML-45366' && /[?&]id=297695(?:[&#]|$)/.test(course.url ?? '');
 }
