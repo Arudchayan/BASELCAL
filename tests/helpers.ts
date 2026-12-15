@@ -34,6 +34,7 @@ export async function clearPlanStorage(page: Page) {
       if (
         exactKeys.includes(key) ||
         key.startsWith('basel-plan-v7:') ||
+        key.startsWith('basel-start-term-v1:') ||
         key.startsWith('basel-completed-v1:') ||
         key.startsWith('basel-notes-v7:') ||
         key.startsWith('basel-shortlist-v7:')

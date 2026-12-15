@@ -1,3 +1,5 @@
+import { useStartTerm } from './startTermContext';
+import { DEFAULT_START_TERM, semestersFor } from './semesterCalendar';
 import { useId, useState } from 'react';
 import { motion } from 'framer-motion';
 import { AlertCircle, BookOpen, CheckCircle2, Info } from 'lucide-react';
@@ -10,7 +12,7 @@ import { getPlacementWarnings } from './offering';
 import { allPlannedCourses, type CompletedCourses } from './planStorage';
 import { COVERAGE_POLICY, isStaleWatch, getModuleDiscrepancy } from './coveragePolicy';
 import type { Course, PlanState, SemesterId } from './types';
-import { creditModule, SEMESTERS, SEMESTER_IDS } from './types';
+import { creditModule, SEMESTER_IDS } from './types';
 import { SEM_LOAD_MAX } from './types';
 import { bucketColor } from './moduleColor';
 import { useMotionPrefs } from './useMotionPrefs';
@@ -73,6 +75,7 @@ export function ProgressPanel({
   contactWeeks: Record<SemesterId, Date>;
   onContactWeekChange: (sem: SemesterId, date: Date) => void;
 }) {
+  const startTerm = useStartTerm();
   const { programmeId, manifest } = useProgramme();
   const packRules = getPackRules(programmeId);
   const motionPrefs = useMotionPrefs();
@@ -95,7 +98,7 @@ export function ProgressPanel({
   const placementIssues: string[] = [];
   for (const sem of SEMESTER_IDS) {
     for (const c of plan[sem]) {
-      const warns = getPlacementWarnings(c, sem as SemesterId).filter((w) => w.level === 'error');
+      const warns = getPlacementWarnings(c, sem, startTerm).filter((w) => w.level === 'error');
       for (const w of warns) {
         placementIssues.push(`${c.title} (${sem}): ${w.message}`);
       }
@@ -103,7 +106,7 @@ export function ProgressPanel({
   }
 
   const allConflicts = SEMESTER_IDS.flatMap((sem) =>
-    findConflicts(plan[sem]).map((pair) => {
+    findConflicts(plan[sem], startTerm === DEFAULT_START_TERM ? undefined : sem, undefined, false, startTerm).map((pair) => {
       return {
         sem,
         ...pair,
@@ -214,15 +217,17 @@ export function ProgressPanel({
         <p className="micro">Scheduled lecture and practical time. Excludes self-study and sessions without times.
           Undated weekly slots are estimates; overlapping classes both count.</p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
-          {SEMESTERS.map(({ id, title }) => (
+          {semestersFor(startTerm).map(({ id, title, provisional }) => (
             <section key={id} aria-label={`${title} contact hours`}>
+              {provisional ? <p>{title}: teaching dates unpublished.</p> : <>
               <label>{title} · Week{' '}
                 <input type="date" value={toIsoDate(contactWeeks[id])} onChange={event => {
                   const date = parseIsoDate(event.target.value);
                   if (date) onContactWeekChange(id, mondayOfWeek(date));
                 }} />
               </label>
-              <ContactHours week={contactWeeks[id]} load={weeklyContactHours(plan[id], contactWeeks[id], id)} />
+              <ContactHours week={contactWeeks[id]} load={weeklyContactHours(plan[id], contactWeeks[id], id, startTerm)} />
+              </>}
             </section>
           ))}
         </div>

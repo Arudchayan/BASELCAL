@@ -1,3 +1,4 @@
+import { DEFAULT_START_TERM, semesterPeriod, type StartTerm } from './semesterCalendar.ts';
 import type { Course, SemesterId } from './types';
 
 export type OfferingSeason = 'fall' | 'spring' | 'both' | 'irregular' | 'contract' | 'unknown';
@@ -7,13 +8,6 @@ export type OfferingMeta = {
   biennial: boolean;
   annual: boolean;
   raw: string;
-};
-
-export const SEMESTER_SEASONS: Record<SemesterId, 'fall' | 'spring'> = {
-  s1: 'fall',
-  s2: 'spring',
-  s3: 'fall',
-  s4: 'spring',
 };
 
 /**
@@ -81,9 +75,9 @@ function annualHalfWarning(course: Course, semSeason: 'fall' | 'spring'): Placem
   return null;
 }
 
-export function getPlacementWarnings(course: Course, semesterId: SemesterId): PlacementWarning[] {
+export function getPlacementWarnings(course: Course, semesterId: SemesterId, startTerm: StartTerm = DEFAULT_START_TERM): PlacementWarning[] {
   const warnings: PlacementWarning[] = [];
-  const semSeason = SEMESTER_SEASONS[semesterId];
+  const semSeason = semesterPeriod(semesterId, startTerm).season;
   const meta = parseOffering(course.when);
 
   const half = annualHalfWarning(course, semSeason);
@@ -132,8 +126,8 @@ export function getPlacementWarnings(course: Course, semesterId: SemesterId): Pl
   return warnings;
 }
 
-export function primaryMismatchMessage(course: Course, semesterId: SemesterId): string | null {
-  const warnings = getPlacementWarnings(course, semesterId);
+export function primaryMismatchMessage(course: Course, semesterId: SemesterId, startTerm?: StartTerm): string | null {
+  const warnings = getPlacementWarnings(course, semesterId, startTerm);
   const err = warnings.find((w) => w.level === 'error');
   if (err) return err.message;
   const warn = warnings.find((w) => w.level === 'warn');
@@ -142,7 +136,7 @@ export function primaryMismatchMessage(course: Course, semesterId: SemesterId): 
 }
 
 /** True when a course can be placed in the given plan semester (no offering-season errors). */
-export function matchesSemesterFilter(course: Course, semesterId: SemesterId | ''): boolean {
+export function matchesSemesterFilter(course: Course, semesterId: SemesterId | '', startTerm?: StartTerm): boolean {
   if (!semesterId) return true;
-  return !getPlacementWarnings(course, semesterId).some((w) => w.level === 'error');
+  return !getPlacementWarnings(course, semesterId, startTerm).some((w) => w.level === 'error');
 }

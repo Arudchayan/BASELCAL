@@ -1,9 +1,11 @@
+import { useStartTerm } from './startTermContext';
+import { semestersFor } from './semesterCalendar';
 import { useMemo, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { buildShareUrl, isShareUrlTooLong, MAX_SHARE_URL_LENGTH } from './share';
 import { courseFullLabel } from './courseLabel';
 import type { ProgrammeId } from './degrees/types';
-import { SEMESTERS, type PlanState } from './types';
+import type { PlanState } from './types';
 import type { CompletedCourses } from './planStorage';
 import { useFocusTrap } from './useFocusTrap';
 
@@ -31,10 +33,11 @@ export function ShareModal({
   onExportJson,
   completed,
 }: ShareModalProps) {
+  const startTerm = useStartTerm();
   const [includeCompletion, setIncludeCompletion] = useState(false);
   const url = useMemo(
-    () => buildShareUrl(plan, programmeId, admissionTarget, includeCompletion ? completed : undefined),
-    [admissionTarget, plan, programmeId, completed, includeCompletion],
+    () => buildShareUrl(plan, programmeId, admissionTarget, includeCompletion ? completed : undefined, startTerm),
+    [admissionTarget, plan, programmeId, completed, includeCompletion, startTerm],
   );
   const tooLong = isShareUrlTooLong(url);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -55,7 +58,7 @@ export function ShareModal({
     }
   };
 
-  const sections = SEMESTERS.map((sem) => {
+  const sections = semestersFor(startTerm).map((sem) => {
     const courses = plan[sem.id] ?? [];
     const cp = courses.reduce((n, c) => n + (c.cp ?? 0), 0);
     return { sem, courses, cp };

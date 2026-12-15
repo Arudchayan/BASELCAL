@@ -1,3 +1,5 @@
+import { useStartTerm } from './startTermContext';
+import { DEFAULT_START_TERM, semesterPeriod, semestersFor } from './semesterCalendar';
 import { SwapPreview } from './SwapPreview';
 import type { SwapChoice } from './planSwap';
 import { lazy, Suspense, useEffect, useState } from 'react';
@@ -13,7 +15,7 @@ import {
   sessionMeetsInWeek,
 } from './conflicts';
 import type { Course, PlanState, SemesterId } from './types';
-import { creditModule, SEMESTERS } from './types';
+import { creditModule } from './types';
 import { courseFullLabel, displayCode } from './courseLabel';
 import { getModuleColor } from './moduleColor';
 import { findTightTransfers, sameTransferSession, TRANSFER_WALKING_KMH } from './transfers';
@@ -68,19 +70,21 @@ export function Timetable({
   shortlist: Course[];
   onApplySwap: (sem: SemesterId, id: string, choice: SwapChoice) => void;
 }) {
+  const startTerm = useStartTerm();
   const HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
   const HOUR_HEIGHT = 60;
 
+  const period = semesterPeriod(activeSem, startTerm);
   const plannedCourses = plan[activeSem] || [];
   const isNarrow = useNarrowViewport();
-  const [weekMonday, setWeekMonday] = useState(() => defaultTimetableWeek(activeSem));
-  const weekendDays = WEEKEND_DAYS.filter((day) => collectDaySessions(plannedCourses, day, weekMonday, activeSem).length > 0);
+  const [weekMonday, setWeekMonday] = useState(() => defaultTimetableWeek(activeSem, undefined, startTerm));
+  const weekendDays = WEEKEND_DAYS.filter((day) => collectDaySessions(plannedCourses, day, weekMonday, activeSem, startTerm).length > 0);
   const days = [...WEEKDAYS, ...weekendDays];
   const weekendGridWidth = weekendDays.length ? 640 + weekendDays.length * 116 : undefined;
   const isBelowGridWidth = useNarrowViewport(`(max-width: ${860 + weekendDays.length * 116}px)`);
   const showGridScrollHint = !isNarrow && isBelowGridWidth;
-  const conflicts = findConflicts(plannedCourses, activeSem, weekMonday);
-  const transfers = findTightTransfers(plannedCourses, weekMonday, activeSem);
+  const conflicts = findConflicts(plannedCourses, activeSem, weekMonday, false, startTerm);
+  const transfers = findTightTransfers(plannedCourses, weekMonday, activeSem, startTerm);
   const hasTightTransfer = (session: Parameters<typeof sameTransferSession>[0]) =>
     transfers.some(({ to }) => sameTransferSession(to, session));
 
@@ -88,20 +92,20 @@ export function Timetable({
 
   useEffect(() => {
     setSwap(null);
-    setWeekMonday(defaultTimetableWeek(activeSem));
-  }, [activeSem]);
+    setWeekMonday(defaultTimetableWeek(activeSem, undefined, startTerm));
+  }, [activeSem, startTerm]);
 
   const unscheduledCourses = plannedCourses.filter((course) => !course.schedule || course.schedule.length === 0);
   const offThisWeek = plannedCourses.filter((course) => {
     if (!course.schedule || course.schedule.length === 0) return false;
-    return !course.schedule.some((sess) => sessionMeetsInWeek(sess, weekMonday, activeSem));
+    return !course.schedule.some((sess) => sessionMeetsInWeek(sess, weekMonday, activeSem, startTerm));
   });
 
   const totalCp = plannedCourses.reduce((sum, c) => sum + c.cp, 0);
   let rawHours = 0;
   for (const d of days) {
     const seen = new Set<string>();
-    for (const sess of collectDaySessions(plannedCourses, d, weekMonday, activeSem)) {
+    for (const sess of collectDaySessions(plannedCourses, d, weekMonday, activeSem, startTerm)) {
       const key = `${sess.course.id}|${sess.time}`;
       if (seen.has(key)) continue;
       seen.add(key);
@@ -121,17 +125,17 @@ export function Timetable({
         </h2>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
-            <span className="micro-label">≈ {contactHours}h contact / week · {totalCp} CP</span>
+            <span className="micro-label">{period.provisional ? 'Dates unpublished' : `≈ ${contactHours}h contact / week`} · {totalCp} CP</span>
           </div>
           <div className="segmented" role="group" aria-label="Timetable semester">
-            {SEMESTERS.map((s) => (
+            {semestersFor(startTerm).map((s) => (
               <button
                 key={s.id}
                 onClick={() => setActiveSem(s.id as SemesterId)}
                 aria-pressed={activeSem === s.id}
                 className={activeSem === s.id ? 'is-active' : undefined}
               >
-                {s.title.split('·')[0].trim() || s.id.toUpperCase()}
+                {startTerm === DEFAULT_START_TERM ? s.title.split('·')[0].trim() : s.title}
               </button>
             ))}
           </div>
@@ -149,7 +153,7 @@ export function Timetable({
             type="button"
             className="btn btn--ghost"
             onClick={onExportSemester}
-            disabled={plannedCourses.length === 0}
+            disabled={plannedCourses.length === 0 || period.provisional}
             title="Download this semester only as a calendar file"
           >
             Export Sem {activeSem.slice(1)} (.ics)
@@ -157,6 +161,7 @@ export function Timetable({
         </div>
       </div>
 
+      {period.provisional ? <p role="note">Provisional term: teaching dates are unpublished. The weekly grid and semester calendar are unavailable.</p> : <>
       <AssessmentsPanel courses={plannedCourses} semester={activeSem} />
 
       <div className="timetable-weeknav" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
@@ -179,7 +184,7 @@ export function Timetable({
           <ChevronRight size={15} />
         </button>
         <span className="micro" style={{ margin: 0 }}>{formatWeekLabel(weekMonday)}</span>
-        <button type="button" className="btn btn--ghost" onClick={() => setWeekMonday(defaultTimetableWeek(activeSem))}>
+        <button type="button" className="btn btn--ghost" onClick={() => setWeekMonday(defaultTimetableWeek(activeSem, undefined, startTerm))}>
           Reset week
         </button>
       </div>
@@ -299,11 +304,12 @@ export function Timetable({
         </div>
       </div>
 
-      {activeSem !== 's1' && (
+      {(activeSem !== 's1' || startTerm !== DEFAULT_START_TERM) && (
         <div style={{ marginBottom: 16, padding: '12px 14px', borderRadius: 10, background: 'var(--warn-bg)', borderLeft: '3px solid var(--warn)', color: 'var(--text-secondary)', fontSize: 12.5, lineHeight: 1.5 }}>
-          <strong style={{ color: 'var(--warn)' }}>Provisional timetable.</strong> Spring 2027 and later offerings and
-          meeting times have not yet been audited against the live VV semester. Treat this as a planning sketch and
-          recheck it before enrollment.
+          <strong style={{ color: 'var(--warn)' }}>Provisional timetable.</strong>{' '}
+          {startTerm === DEFAULT_START_TERM
+            ? 'Spring 2027 and later offerings and meeting times have not yet been audited against the live VV semester. Treat this as a planning sketch and recheck it before enrollment.'
+            : 'The course catalogue can contain archived schedules. Confirm course meetings for your selected term in the official listing.'}
         </div>
       )}
 
@@ -344,7 +350,7 @@ export function Timetable({
         </div>
 
         {days.map((d) => {
-          const sessions = collectDaySessions(plannedCourses, d, weekMonday, activeSem);
+          const sessions = collectDaySessions(plannedCourses, d, weekMonday, activeSem, startTerm);
           const columns = assignColumns(sessions);
 
           return (
@@ -483,7 +489,7 @@ export function Timetable({
       {isNarrow && (
       <div className="timetable-agenda" aria-label="Day-by-day agenda view">
         {days.map((d) => {
-          const sessions = collectDaySessions(plannedCourses, d, weekMonday, activeSem);
+          const sessions = collectDaySessions(plannedCourses, d, weekMonday, activeSem, startTerm);
           if (sessions.length === 0) return null;
           return (
             <section key={d} className="timetable-agenda__day">
@@ -591,6 +597,7 @@ export function Timetable({
         </div>
         );
       })()}
+      </>}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import type { StartTerm } from './semesterCalendar';
 import type { ProgrammeId } from './degrees/types';
 import type { PlanState } from './types';
 import {
@@ -54,8 +55,9 @@ export function buildShareUrl(
   programmeId: ProgrammeId,
   admissionTarget: number,
   completed?: CompletedCourses,
+  startTerm?: StartTerm,
 ): string {
-  const payload = toBase64Url(JSON.stringify(exportPlanPayload(plan, programmeId, admissionTarget, completed)));
+  const payload = toBase64Url(JSON.stringify(exportPlanPayload(plan, programmeId, admissionTarget, completed, startTerm)));
   const { origin, pathname, search } = window.location;
   return `${origin}${pathname}${search}${HASH_PREFIX}${payload}`;
 }

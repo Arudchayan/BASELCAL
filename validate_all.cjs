@@ -60,6 +60,20 @@ const OFFICIAL = {
 
 console.log('=== BASELCAL VALIDATION ===\n');
 
+const semesterCalendar = JSON.parse(fs.readFileSync('degrees/semesters.json', 'utf8'));
+const { parseIsoDate, toIsoDate } = require('./src/scheduleDates.ts');
+const officialSemesterSource = 'https://www.unibas.ch/en/Studies/In-My-Studies/Dates-Events/Semester-Dates.html';
+const periods = Object.entries(semesterCalendar.periods ?? {});
+const validDate = (value) => typeof value === 'string' && parseIsoDate(value) && toIsoDate(parseIsoDate(value)) === value;
+if (!periods.length || semesterCalendar.officialSource !== officialSemesterSource) fail('Published periods need the official University of Basel semester dates source');
+for (const [term, dates] of periods) {
+  if (!/^(fall|spring)-20\d{2}$/.test(term) || !Array.isArray(dates) || dates.length !== 2 ||
+    !dates.every(validDate) || !dates.every(date => date.startsWith(term.slice(-4) + '-')) || dates[0] > dates[1]) {
+    fail(`Invalid teaching period: ${term}`);
+  }
+}
+if (!issues.length) pass(`${periods.length} teaching periods have valid dates and an official source; unpublished periods have no date rows`);
+
 console.log('CHECK 1: Catalog structure');
 const ids = courses.map(c => c.id);
 const dupIds = ids.filter((id, i) => ids.indexOf(id) !== i);

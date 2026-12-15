@@ -1,8 +1,10 @@
+import { useStartTerm } from './startTermContext';
 import { useId, useState } from 'react';
 import { ASSESSMENT_CERTAINTY, assessmentsFor, formatAssessmentDate } from './assessments';
 import type { Course, SemesterId } from './types';
 
 export function AssessmentsPanel({ courses, semester }: { courses: readonly Course[]; semester: SemesterId }) {
+  const startTerm = useStartTerm();
   const [expanded, setExpanded] = useState(false);
   const labelId = useId();
   const contentId = useId();
@@ -30,7 +32,7 @@ export function AssessmentsPanel({ courses, semester }: { courses: readonly Cour
             ) : (
               <ul className="assessments-panel__courses">
                 {courses.map((course) => {
-                  const { sourceUrl, entries } = assessmentsFor(course.id, semester);
+                  const { sourceUrl, entries } = assessmentsFor(course.id, semester, startTerm);
                   return (
                     <li key={course.id}>
                       <h4>{course.title}</h4>
