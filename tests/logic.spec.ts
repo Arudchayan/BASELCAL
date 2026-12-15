@@ -255,6 +255,11 @@ test.describe('Degree accuracy & storage', () => {
     const allocation = page.getByRole('combobox', { name: /Credit allocation for Bioinformatics Algorithms/i });
     await expect(allocation).toHaveValue('Electives in Data Science');
     await allocation.selectOption('Machine Learning Foundations');
+    // Reload only after the changed allocation has reached programme storage.
+    await expect.poll(() => page.evaluate(() => {
+      const saved = JSON.parse(localStorage.getItem('basel-plan-v7:data-science') ?? '{}');
+      return saved.s1?.find((entry: { id: string }) => entry.id === 'ML-45401')?.allocatedModule;
+    })).toBe('Machine Learning Foundations');
     await page.reload();
     await expect(page.getByRole('combobox', { name: /Credit allocation for Bioinformatics Algorithms/i }))
       .toHaveValue('Machine Learning Foundations');
