@@ -204,7 +204,9 @@ export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses:
     setIsSettingHome(false);
   };
 
-  if (!availableDays.length) return null;
+  if (!availableDays.length) {
+    return <p className="micro" role="status">No scheduled weekday classes for this week.</p>;
+  }
 
   return (
     <section className="campus-route" aria-labelledby="campus-route-title">
