@@ -111,6 +111,7 @@ test.describe('BASELCAL App Main Functionality', () => {
     await expect(page.getByRole('heading', { name: 'Weekly Timetable Preview' })).toBeVisible();
     const mondayColumn = page.locator('.timetable-grid .tt-day-head').filter({ hasText: /^Monday$/ });
     await expect(mondayColumn).toBeVisible();
+    await page.getByRole('button', { name: 'Show campus map and route' }).click();
     await expect(page.getByRole('heading', { name: /Classes, walks & study breaks/i })).toBeVisible();
     await expect(page.getByText('36 CP').first()).toBeVisible();
     await expect(page.locator('.leaflet-container')).toBeVisible();
@@ -127,6 +128,7 @@ test.describe('BASELCAL App Main Functionality', () => {
   test('campus map slides under the sticky header, not over it', async ({ page }) => {
     await loadExampleOutline(page);
     await page.getByRole('button', { name: 'Timetable view' }).click();
+    await page.getByRole('button', { name: 'Show campus map and route' }).click();
     const map = page.locator('.campus-route__map');
     await expect(map).toBeVisible();
     // The map box must establish a stacking context containing Leaflet's

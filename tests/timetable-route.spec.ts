@@ -15,6 +15,7 @@ async function openTimetableWithPlan(page: Page, plan: SeedPlan) {
   await page.goto('/');
   await page.getByRole('button', { name: 'Timetable view' }).click();
   await expect(page.getByRole('heading', { name: 'Weekly Timetable Preview' })).toBeVisible();
+  await page.getByRole('button', { name: 'Show campus map and route' }).click();
 }
 
 test.describe('timetable and campus route consistency', () => {

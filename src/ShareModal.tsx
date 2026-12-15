@@ -1,13 +1,14 @@
 import { useStartTerm } from './startTermContext';
 import { semestersFor } from './semesterCalendar';
-import { useMemo, useRef, useState } from 'react';
-import { QRCodeSVG } from 'qrcode.react';
+import { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import { buildShareUrl, isShareUrlTooLong, MAX_SHARE_URL_LENGTH } from './share';
 import { courseFullLabel } from './courseLabel';
 import type { ProgrammeId } from './degrees/types';
 import type { PlanState } from './types';
 import type { CompletedCourses } from './planStorage';
 import { useFocusTrap } from './useFocusTrap';
+
+const QRCodeSVG = lazy(() => import('qrcode.react').then(({ QRCodeSVG }) => ({ default: QRCodeSVG })));
 
 interface ShareModalProps {
   plan: PlanState;
@@ -24,7 +25,7 @@ interface ShareModalProps {
  * Share dialog: previews the unsigned v1 blob (placements, allocations, Zulassungsbescheid).
  * Notes and wishlist stay in this browser — they are not in the link or JSON export.
  */
-export function ShareModal({
+export default function ShareModal({
   plan,
   programmeId,
   admissionTarget,
@@ -135,7 +136,9 @@ export function ShareModal({
             ) : (
               <>
                 <div style={{ background: '#fff', padding: 10, borderRadius: 8 }}>
-                  <QRCodeSVG value={url} size={150} bgColor="#ffffff" fgColor="#000000" aria-label="QR code for the share link" />
+                  <Suspense fallback={<span className="micro" role="status">Loading QR code…</span>}>
+                    <QRCodeSVG value={url} size={150} bgColor="#ffffff" fgColor="#000000" aria-label="QR code for the share link" />
+                  </Suspense>
                 </div>
                 <button type="button" className="btn" onClick={() => void copyLink()}>
                   {copied ? 'Copied ✓' : 'Copy link'}

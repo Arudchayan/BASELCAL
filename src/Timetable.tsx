@@ -88,6 +88,7 @@ export function Timetable({
   const hasTightTransfer = (session: Parameters<typeof sameTransferSession>[0]) =>
     transfers.some(({ to }) => sameTransferSession(to, session));
 
+  const [showCampusRoute, setShowCampusRoute] = useState(false);
   const [swap, setSwap] = useState<Course[] | null>(null);
 
   useEffect(() => {
@@ -313,15 +314,24 @@ export function Timetable({
         </div>
       )}
 
-      <Suspense
-        fallback={
-          <div className="campus-route" aria-label="Loading campus map">
-            <p className="micro" style={{ margin: 0 }}>Loading campus map…</p>
-          </div>
-        }
-      >
-        <CampusRoutePlanner courses={plannedCourses} weekMonday={weekMonday} semester={activeSem} />
-      </Suspense>
+      <div style={{ marginBottom: 12 }}>
+        <button
+          type="button"
+          className="btn btn--ghost"
+          aria-expanded={showCampusRoute}
+          aria-controls="campus-route-panel"
+          onClick={() => setShowCampusRoute((open) => !open)}
+        >
+          {showCampusRoute ? 'Hide campus map and route' : 'Show campus map and route'}
+        </button>
+      </div>
+      <div id="campus-route-panel" hidden={!showCampusRoute}>
+        {showCampusRoute && (
+          <Suspense fallback={<p className="micro" role="status">Loading campus map…</p>}>
+            <CampusRoutePlanner courses={plannedCourses} weekMonday={weekMonday} semester={activeSem} />
+          </Suspense>
+        )}
+      </div>
 
       {showGridScrollHint && (
         <p className="micro-label" aria-hidden="true" style={{ margin: '0 0 6px', textAlign: 'right' }}>

@@ -102,6 +102,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
     plugins: [react(), localApiPlugin()],
+    build: { manifest: true },
     define: {
       __STUDENT_CONFIG__: JSON.stringify(loadLocalStudentConfig(env)),
     },

@@ -37,6 +37,7 @@
     "audit:catalog": "node scrape_catalog_details.cjs",
     "refresh:catalog": "node scrape_catalog_details.cjs --apply",
     "test": "playwright test",
+    "test:bundle": "playwright test --config=playwright.built.config.ts",
     "test:ui": "playwright test --ui",
     "test:unit": "vitest run",
     "test:scrapers": "node --test tests/vv-scrapers.cjs"

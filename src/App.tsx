@@ -95,7 +95,7 @@ const CourseExplorer = lazy(() =>
 );
 const CourseCompare = lazy(() => import('./CourseCompare').then((m) => ({ default: m.CourseCompare })));
 const Timetable = lazy(() => import('./Timetable').then((m) => ({ default: m.Timetable })));
-const ShareModal = lazy(() => import('./ShareModal').then((m) => ({ default: m.ShareModal })));
+const ShareModal = lazy(() => import('./ShareModal'));
 const ImportReportModal = lazy(() => import('./ImportReportModal').then((m) => ({ default: m.ImportReportModal })));
 const UnicalImportModal = lazy(() =>
   import('./UnicalImportModal').then((m) => ({ default: m.UnicalImportModal })),
