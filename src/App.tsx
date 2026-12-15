@@ -1288,6 +1288,7 @@ function App() {
       {activeCourseDetails && (
         <CourseDetailsModal
           course={activeCourseDetails}
+          plannedSemester={SEMESTER_IDS.find(sem => plan[sem].some(({ id }) => id === activeCourseDetails.id))}
           prerequisiteHints={visibleHints(activeCourseDetails.id)}
           onDismissPrerequisites={() => dismissHints(activeCourseDetails.id)}
           onClose={() => setActiveCourseDetails(null)}

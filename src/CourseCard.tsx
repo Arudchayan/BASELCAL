@@ -9,6 +9,7 @@ import { isStaleWatch } from './coveragePolicy';
 import { creditModule, eligibleModulesFor, SEMESTERS, type Course, type CourseModule, type SemesterId } from './types';
 import { getModuleColor } from './moduleColor';
 import { courseFullLabel } from './courseLabel';
+import { hasArchivedRegistrationLink, registrationNoteFor } from './registrationNotes';
 
 type CourseCardProps = {
   course: Course;
@@ -55,6 +56,9 @@ function CourseCardInner({
   const flushTimer = useRef<number | null>(null);
   const mismatchWarning =
     isPlanned && currentSemId ? primaryMismatchMessage(course, currentSemId) : null;
+  const registration = registrationNoteFor(course, isPlanned ? currentSemId : undefined);
+  const officialLabel = !registration && hasArchivedRegistrationLink(course)
+    ? 'opens archived Spring 2026 listing' : 'opens official course page';
   const offering = parseOffering(course.when);
   const disputed = isDisputedModule(course.id);
   const discrepancy = disputed ? getModuleDiscrepancy(course.id) : undefined;
@@ -271,7 +275,7 @@ function CourseCardInner({
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, paddingRight: 26 }}>
             <h4 style={{ margin: 0, fontSize: 13.5, lineHeight: 1.35, fontWeight: 600 }}>
               <a
-                href={course.url || 'https://vorlesungsverzeichnis.unibas.ch'}
+                href={registration?.url || course.url || 'https://vorlesungsverzeichnis.unibas.ch'}
                 target="_blank"
                 rel="noopener noreferrer"
                 onPointerDown={(e) => e.stopPropagation()}
@@ -283,8 +287,8 @@ function CourseCardInner({
                   alignItems: 'baseline',
                   gap: 5,
                 }}
-                title={`${courseFullLabel(course)} — opens official course page`}
-                aria-label={`${course.title} (opens official course page)`}
+                title={`${courseFullLabel(course)} — ${officialLabel}`}
+                aria-label={`${course.title} (${officialLabel})`}
               >
                 {course.title}
                 <Zap size={11} style={{ color: 'var(--text-muted)', flexShrink: 0, alignSelf: 'center' }} aria-hidden />
@@ -311,6 +315,12 @@ function CourseCardInner({
               <Maximize2 size={13} />
             </button>
           </div>
+
+          {registration && (
+            <p style={{ margin: '6px 0', fontSize: 11, color: 'var(--text-secondary)' }}>
+              <strong>Registration note:</strong> {registration.cap} places. Attend the first meeting to confirm registration.
+            </p>
+          )}
 
           {copyToast && (
             <div style={{ fontSize: 10.5, color: 'var(--ok)', marginTop: 4 }}>{copyToast}</div>

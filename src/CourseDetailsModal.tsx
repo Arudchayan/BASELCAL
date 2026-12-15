@@ -7,12 +7,14 @@ import { getModuleDiscrepancy } from './coveragePolicy';
 import { isStaleWatch } from './coveragePolicy';
 import { isMandatoryAttendance, WEEKEND_DAYS } from './conflicts';
 import { parseOffering } from './offering';
-import { creditModule, eligibleModulesFor, type Course } from './types';
+import { creditModule, eligibleModulesFor, type Course, type SemesterId } from './types';
+import { academicPrerequisitesFor, hasArchivedRegistrationLink, registrationNoteFor } from './registrationNotes';
 import { useFocusTrap } from './useFocusTrap';
 import { useMotionPrefs } from './useMotionPrefs';
 
-export function CourseDetailsModal({ course, onClose, timetableChanges, completed, onToggleCompleted, prerequisiteHints, onDismissPrerequisites }: {
+export function CourseDetailsModal({ course, plannedSemester, onClose, timetableChanges, completed, onToggleCompleted, prerequisiteHints, onDismissPrerequisites }: {
   course: Course;
+  plannedSemester?: SemesterId;
   onClose: () => void;
   timetableChanges?: ReactNode;
   completed?: boolean;
@@ -27,6 +29,11 @@ export function CourseDetailsModal({ course, onClose, timetableChanges, complete
 
   if (!course) return null;
 
+  const prerequisites = academicPrerequisitesFor(course);
+  const registration = registrationNoteFor(course, plannedSemester);
+  const officialHref = registration?.url ?? course.url;
+  const officialLabel = !registration && hasArchivedRegistrationLink(course)
+    ? 'Open archived Spring 2026 listing' : 'Open official course page';
   const discrepancy = getModuleDiscrepancy(course.id);
   const offering = parseOffering(course.when);
   const missingField = 'Not specified — verify VV';
@@ -477,15 +484,15 @@ export function CourseDetailsModal({ course, onClose, timetableChanges, complete
 
             <div
               style={{
-                background: course.prerequisites ? 'var(--bad-bg)' : 'transparent',
-                border: course.prerequisites ? '1px solid var(--bad)' : '1px solid var(--border-subtle)',
+                background: prerequisites ? 'var(--bad-bg)' : 'transparent',
+                border: prerequisites ? '1px solid var(--bad)' : '1px solid var(--border-subtle)',
                 padding: '16px',
                 borderRadius: '10px',
               }}
             >
               <strong
                 style={{
-                  color: course.prerequisites ? 'var(--bad)' : 'var(--text-muted)',
+                  color: prerequisites ? 'var(--bad)' : 'var(--text-muted)',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '6px',
@@ -496,24 +503,36 @@ export function CourseDetailsModal({ course, onClose, timetableChanges, complete
                   letterSpacing: '0.08em',
                 }}
               >
-                <AlertCircle size={13} color={course.prerequisites ? 'var(--bad)' : 'var(--text-muted)'} /> Prerequisites
+                <AlertCircle size={13} color={prerequisites ? 'var(--bad)' : 'var(--text-muted)'} /> Prerequisites
               </strong>
               <div
                 style={{
                   fontSize: '14px',
-                  color: course.prerequisites ? 'var(--text-secondary)' : 'var(--text-muted)',
+                  color: prerequisites ? 'var(--text-secondary)' : 'var(--text-muted)',
                   lineHeight: 1.6,
-                  fontStyle: course.prerequisites ? 'normal' : 'italic',
+                  fontStyle: prerequisites ? 'normal' : 'italic',
                 }}
               >
-                {course.prerequisites || missingField}
+                {prerequisites || missingField}
               </div>
               <PrerequisiteHints hints={prerequisiteHints} onDismiss={onDismissPrerequisites} />
             </div>
 
-            {course.url ? (
+            {registration && (
+              <section aria-label="Registration note" style={{ padding: '16px', border: '1px solid var(--border-subtle)', borderRadius: 10 }}>
+                <strong>Registration note</strong>
+                <p style={{ marginBottom: 0 }}>
+                  {registration.section} · {registration.term}: {registration.cap} places, first come with preference for master’s students.
+                  To confirm registration, attend the first meeting on <time dateTime={registration.firstMeeting}>{registration.firstMeetingLabel}</time>.
+                  The official listing explains what to do if you cannot attend for an urgent reason.
+                  Planning this course does not register you or show whether places are available.
+                </p>
+              </section>
+            )}
+
+            {officialHref ? (
               <a
-                href={course.url}
+                href={officialHref}
                 target="_blank"
                 rel="noreferrer"
                 style={{
@@ -526,7 +545,7 @@ export function CourseDetailsModal({ course, onClose, timetableChanges, complete
                   fontWeight: 'bold',
                 }}
               >
-                Open official course page <Maximize2 size={16} />
+                {officialLabel} <Maximize2 size={16} />
               </a>
             ) : (
               <div style={{ marginTop: 'auto', fontSize: '14px', color: 'var(--text-muted)', fontStyle: 'italic' }}>
