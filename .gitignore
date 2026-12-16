@@ -53,3 +53,7 @@ tmp/
 
 .slim/deepwork/
 
+
+# CI Playwright evidence
+/playwright-built-report/
+/test-results-built/
