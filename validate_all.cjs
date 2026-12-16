@@ -27,6 +27,13 @@ const warn = (msg) => { warnings.push(msg); console.log(`  ⚠ ${msg}`); };
 const coursesCode = fs.readFileSync('src/courses.ts', 'utf8');
 const courses = JSON.parse(coursesCode.replace('export const COURSES = ', '').replace(/ as const/g, '').replace(/;\s*$/, ''));
 const appTsx = fs.readFileSync('src/App.tsx', 'utf8');
+const plannerHeaderTsx = fs.readFileSync('src/PlannerHeader.tsx', 'utf8');
+const semesterBoardTsx = fs.readFileSync('src/SemesterBoard.tsx', 'utf8');
+const plannerViewSource = [
+  appTsx, plannerHeaderTsx, semesterBoardTsx,
+  fs.readFileSync('src/CataloguePanel.tsx', 'utf8'),
+  fs.readFileSync('src/usePlannerController.ts', 'utf8'),
+].join('\n');
 const typesTs = fs.readFileSync('src/types.ts', 'utf8');
 const degreeRules = fs.readFileSync('src/degreeRules.ts', 'utf8');
 const agentMd = fs.readFileSync('agent.md', 'utf8');
@@ -289,11 +296,13 @@ if (!missingFails.some((msg) => msg.includes('missing mirror key "__must_exist__
 } else {
   pass('parity check FAILs missing keys in degree_rules.json');
 }
-if (!appTsx.includes('ProgressPanel') && !appTsx.includes('evaluatePlan')) fail('App does not use evaluation layer');
-else pass('App wired to ProgressPanel / evaluation');
-if (appTsx.includes('AI Curriculum Advisor') || appTsx.includes('AI Summary')) fail('Fake AI branding still present in App.tsx');
-else pass('No fake AI branding in App.tsx');
-if (!appTsx.includes('PLAN_DISCLAIMER') && !appTsx.includes('not an official University')) {
+if (!appTsx.includes('<SemesterBoard ') || !semesterBoardTsx.includes('<ProgressPanel ')) {
+  fail('App does not use evaluation layer');
+} else pass('App wired to SemesterBoard / ProgressPanel / evaluation');
+if (plannerViewSource.includes('AI Curriculum Advisor') || plannerViewSource.includes('AI Summary')) fail('Fake AI branding still present in planner sources');
+else pass('No fake AI branding in planner sources');
+const mountsPlannerHeader = appTsx.includes('<PlannerHeader ');
+if (!mountsPlannerHeader || (!plannerHeaderTsx.includes('{PLAN_DISCLAIMER}') && !plannerHeaderTsx.includes('not an official University'))) {
   fail('App missing unofficial-planner disclaimer');
 } else {
   pass('App shows unofficial planner disclaimer');
@@ -309,7 +318,7 @@ if (!/ADMISSION_TARGET_MAX\s*=\s*30/.test(studentConfigSrc)) {
 } else {
   pass('Auflagen ceiling is ADMISSION_TARGET_MAX = 30');
 }
-if (!appTsx.includes('max={ADMISSION_TARGET_MAX}') && !appTsx.includes('max={30}')) {
+if (!mountsPlannerHeader || (!plannerHeaderTsx.includes('max={ADMISSION_TARGET_MAX}') && !plannerHeaderTsx.includes('max={30}'))) {
   fail('Auflagen header input must cap at Domain ceiling 30');
 } else {
   pass('Auflagen header input caps at Domain ceiling 30');
