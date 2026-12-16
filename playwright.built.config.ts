@@ -5,9 +5,15 @@ const baseURL = `http://localhost:${port}`;
 
 export default defineConfig({
   testDir: './tests-built',
+  // Keep the built-suite evidence from replacing the regular suite's output.
+  ...(process.env.CI ? {
+    outputDir: 'test-results-built',
+    reporter: [['html', { outputFolder: 'playwright-built-report', open: 'never' }]],
+  } : {}),
   use: {
     ...devices['Desktop Chrome'],
     baseURL,
+    trace: process.env.CI ? 'retain-on-failure' : 'off',
     launchOptions: process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {},
   },
   webServer: {
