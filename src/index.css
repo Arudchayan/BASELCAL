@@ -1601,3 +1601,28 @@ input::placeholder, textarea::placeholder { color: var(--text-muted); }
   font-weight: 650;
   color: var(--text-primary);
 }
+
+.offline-status {
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn);
+  border-radius: 10px;
+}
+.offline-status p { margin: 4px 0; }
+
+.optional-panel-notice {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  color: var(--text-primary);
+  padding: 8px 12px;
+}
+.optional-panel-notice p { margin: 4px 0; }
+.optional-panel-notice--overlay {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 80;
+  max-width: min(320px, calc(100vw - 32px));
+}

@@ -1,3 +1,5 @@
+import { ImportReportModal, type ImportReportData } from './ImportReportModal';
+import { OptionalPanel } from './OptionalPanel';
 import { DEFAULT_START_TERM, START_TERMS, isStartTerm, semesterPeriod, semestersFor, startTermLabel, SEMESTER_DATE_SOURCE, type StartTerm } from './semesterCalendar';
 import { StartTermContext } from './startTermContext';
 import { loadStartTerm, saveStartTerm } from './planStorage';
@@ -90,13 +92,13 @@ import './index.css';
 
 const CATALOGUE_SEARCH_TEXT = new Map(COURSES.map(course => [course.id, courseSearchText(course)]));
 
+const OfflineStatus = lazy(() => import('./OfflineStatus'));
 const CourseExplorer = lazy(() =>
   import('./CourseExplorer').then((m) => ({ default: m.CourseExplorer })),
 );
 const CourseCompare = lazy(() => import('./CourseCompare').then((m) => ({ default: m.CourseCompare })));
 const Timetable = lazy(() => import('./Timetable').then((m) => ({ default: m.Timetable })));
 const ShareModal = lazy(() => import('./ShareModal'));
-const ImportReportModal = lazy(() => import('./ImportReportModal').then((m) => ({ default: m.ImportReportModal })));
 const UnicalImportModal = lazy(() =>
   import('./UnicalImportModal').then((m) => ({ default: m.UnicalImportModal })),
 );
@@ -211,7 +213,7 @@ function App() {
   const [showShare, setShowShare] = useState(false);
   const [showUnicalImport, setShowUnicalImport] = useState(false);
   const [importReport, setImportReport] =
-    useState<import('./ImportReportModal').ImportReportData | null>(null);
+    useState<ImportReportData | null>(null);
   const [activeCourseDetails, setActiveCourseDetails] = useState<Course | null>(null);
   const [savedTimetableState, setSavedTimetableState] = useState<{ programmeId: ProgrammeId; saved: SavedTimetable | null }>();
   const savedTimetable = savedTimetableState?.programmeId === programmeId
@@ -919,6 +921,7 @@ function App() {
   return (
     <StartTermContext.Provider value={startTerm}>
     <div className="app-shell" style={{ padding: '20px 32px 48px', maxWidth: '1600px', margin: '0 auto', position: 'relative' }}>
+      <Suspense fallback={null}><OfflineStatus /></Suspense>
       {(startupDrops.length > 0 || startupDupes.length > 0 || !storageOk || sharedLoaded) && (
         <div
           role="status"
@@ -1324,10 +1327,10 @@ function App() {
         </section>
       )}
       {showCompare && compareCourses.length >= 2 && (
-        <Suspense fallback={null}>
+        <OptionalPanel name="Course comparison" onClose={() => setShowCompare(false)}>
           <CourseCompare courses={compareCourses} plan={plan} initialSemester={semesterFilter || activeSem}
             onClose={() => setShowCompare(false)} onAdd={addToPlanSemester} canAdd={course => !duplicateReason(course)} />
-        </Suspense>
+        </OptionalPanel>
       )}
       {activeCourseDetails && (
         <CourseDetailsModal
@@ -1376,7 +1379,7 @@ function App() {
 
       <AnimatePresence>
         {showShare && (
-          <Suspense fallback={null}>
+          <OptionalPanel name="Share plan" onClose={() => setShowShare(false)}>
             <ShareModal
               plan={plan}
               programmeId={programmeId}
@@ -1386,18 +1389,13 @@ function App() {
               onExportJson={handleShareJsonFallback}
               completed={completed}
             />
-          </Suspense>
+          </OptionalPanel>
         )}
       </AnimatePresence>
 
       <AnimatePresence>
         {importReport && (
-          <Suspense fallback={null}>
-            <ImportReportModal
-              report={importReport}
-              onClose={() => setImportReport(null)}
-            />
-          </Suspense>
+          <ImportReportModal report={importReport} onClose={() => setImportReport(null)} />
         )}
       </AnimatePresence>
 

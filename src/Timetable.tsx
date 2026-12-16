@@ -1,8 +1,9 @@
+import { OptionalPanel } from './OptionalPanel';
 import { useStartTerm } from './startTermContext';
 import { DEFAULT_START_TERM, semesterPeriod, semestersFor } from './semesterCalendar';
 import { SwapPreview } from './SwapPreview';
 import type { SwapChoice } from './planSwap';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, useEffect, useState } from 'react';
 import { BookOpen, Calendar, AlertTriangle, ChevronLeft, ChevronRight, Download } from 'lucide-react';
 import {
   WEEKDAYS,
@@ -327,9 +328,9 @@ export function Timetable({
       </div>
       <div id="campus-route-panel" hidden={!showCampusRoute}>
         {showCampusRoute && (
-          <Suspense fallback={<p className="micro" role="status">Loading campus map…</p>}>
+          <OptionalPanel name="Campus map">
             <CampusRoutePlanner courses={plannedCourses} weekMonday={weekMonday} semester={activeSem} />
-          </Suspense>
+          </OptionalPanel>
         )}
       </div>
 
