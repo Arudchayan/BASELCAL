@@ -33,7 +33,7 @@ test.describe('viewport critical UI smoke', () => {
       url: canonical,
       applicationCategory: 'EducationalApplication',
       offers: { '@type': 'Offer', price: 0, priceCurrency: 'CHF' },
-      disclaimer: expect.stringMatching(/Unofficial/),
+      description: expect.stringMatching(/Unofficial/),
     });
     const [robots, sitemap, image] = await Promise.all([
       request.get('/robots.txt'),
