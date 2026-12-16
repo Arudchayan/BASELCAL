@@ -103,7 +103,17 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
     plugins: [react(), localApiPlugin()],
-    build: { manifest: true },
+    build: {
+      manifest: true,
+      rolldownOptions: {
+        output: {
+          // Keep the typed plan state as an initial module, not a new lazy UI boundary.
+          codeSplitting: {
+            groups: [{ name: 'planner-state', test: /[\\/]src[\\/]usePlan\.ts$/, includeDependenciesRecursively: true }],
+          },
+        },
+      },
+    },
     define: {
       __STUDENT_CONFIG__: JSON.stringify(loadLocalStudentConfig(env)),
     },
