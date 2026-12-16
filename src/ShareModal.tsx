@@ -1,6 +1,7 @@
+import { OptionalPanel } from './OptionalPanel';
 import { useStartTerm } from './startTermContext';
 import { semestersFor } from './semesterCalendar';
-import { lazy, Suspense, useMemo, useRef, useState } from 'react';
+import { lazy, useMemo, useRef, useState } from 'react';
 import { buildShareUrl, isShareUrlTooLong, MAX_SHARE_URL_LENGTH } from './share';
 import { courseFullLabel } from './courseLabel';
 import type { ProgrammeId } from './degrees/types';
@@ -136,9 +137,9 @@ export default function ShareModal({
             ) : (
               <>
                 <div style={{ background: '#fff', padding: 10, borderRadius: 8 }}>
-                  <Suspense fallback={<span className="micro" role="status">Loading QR code…</span>}>
+                  <OptionalPanel name="QR code">
                     <QRCodeSVG value={url} size={150} bgColor="#ffffff" fgColor="#000000" aria-label="QR code for the share link" />
-                  </Suspense>
+                  </OptionalPanel>
                 </div>
                 <button type="button" className="btn" onClick={() => void copyLink()}>
                   {copied ? 'Copied ✓' : 'Copy link'}

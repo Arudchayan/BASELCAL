@@ -181,6 +181,74 @@ test('a failed online lazy import is contained without an app reset', async ({ b
   }
 });
 
+test('cold offline JSON replacement preserves its full receipt and saved IDs', async ({ browser }) => {
+  test.setTimeout(75_000);
+  const context = await browser.newContext({ serviceWorkers: 'allow' });
+  try {
+    const page = await context.newPage();
+    await page.goto(origin);
+    await loadExampleOutline(page);
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 15_000 }).toBe(true);
+    const before = await page.evaluate(() => localStorage.getItem('basel-plan-v7:data-science'));
+    expect(before).toBeTruthy();
+    await context.setOffline(true);
+    expect((await page.reload())?.fromServiceWorker()).toBe(true);
+    const plan = { s1: ['ML-45401'], s2: ['ML-45401', 'NOPE-99999'], s3: [], s4: [] };
+    await page.locator('input[type="file"]').setInputFiles({
+      name: 'replacement.json', mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ version: 3, plan, notes: {}, shortlist: [], admissionTarget: 0 })),
+    });
+    await page.getByRole('dialog', { name: 'Import this plan file?' })
+      .getByRole('button', { name: 'Import plan', exact: true }).click();
+    const report = page.getByRole('dialog', { name: 'Plan imported' });
+    await expect(report.getByText('Kept — 1 course')).toBeVisible();
+    await expect(report.getByText('Dropped unknown references — 1')).toBeVisible();
+    await expect(report.getByText('Skipped duplicate placements — 1')).toBeVisible();
+    await expect(report.getByText('NOPE-99999')).toBeVisible();
+    await expect(report.getByText(/Bioinformatics Algorithms \(45401\)/)).toHaveCount(2);
+    await report.getByRole('button', { name: 'Close' }).click();
+    await expect(report).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Clear all planner data & reload' })).toHaveCount(0);
+    const read = () => page.evaluate(() => localStorage.getItem('basel-plan-v7:data-science'));
+    const saved = await read();
+    expect(saved).not.toBe(before);
+    expect(JSON.parse(saved!)).toEqual({ s1: ['ML-45401'], s2: [], s3: [], s4: [] });
+    await page.reload();
+    await expect(page.getByText('Curriculum Progress')).toBeVisible();
+    expect(await read()).toBe(saved);
+  } finally {
+    await context.close();
+  }
+});
+
+test('a failed lazy QR chunk does not hide Copy link or Close', async ({ browser }) => {
+  test.setTimeout(60_000);
+  const context = await browser.newContext({ serviceWorkers: 'allow', permissions: ['clipboard-read', 'clipboard-write'] });
+  try {
+    const entry = Object.entries(manifest).find(([id]) => id.startsWith('node_modules/qrcode.react/'))?.[1] as { file: string };
+    expect(entry?.file).toBeTruthy();
+    const qr = '/' + entry.file;
+    failingPaths.add(qr);
+    const page = await context.newPage();
+    await page.goto(origin);
+    await loadExampleOutline(page);
+    expect(paths.has(qr)).toBe(false);
+    await page.getByRole('button', { name: 'Share plan' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Share plan' });
+    await expect(dialog.getByText(/QR code could not load/)).toBeVisible();
+    expect(paths.has(qr)).toBe(true);
+    await dialog.getByRole('button', { name: 'Copy link' }).click();
+    await expect(dialog.getByRole('button', { name: /Copied/ })).toBeVisible();
+    const link = await page.evaluate(() => navigator.clipboard.readText());
+    expect(new URL(link).hash).toMatch(/^#p=/);
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Clear all planner data & reload' })).toHaveCount(0);
+  } finally {
+    await context.close();
+  }
+});
+
 test('waits for an explicit update and leaves another tab’s open dialog intact', async ({ browser }) => {
   test.setTimeout(90_000);
   const context = await browser.newContext({ serviceWorkers: 'allow' });

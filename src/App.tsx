@@ -1,3 +1,4 @@
+import { ImportReportModal, type ImportReportData } from './ImportReportModal';
 import { OptionalPanel } from './OptionalPanel';
 import { DEFAULT_START_TERM, START_TERMS, isStartTerm, semesterPeriod, semestersFor, startTermLabel, SEMESTER_DATE_SOURCE, type StartTerm } from './semesterCalendar';
 import { StartTermContext } from './startTermContext';
@@ -98,7 +99,6 @@ const CourseExplorer = lazy(() =>
 const CourseCompare = lazy(() => import('./CourseCompare').then((m) => ({ default: m.CourseCompare })));
 const Timetable = lazy(() => import('./Timetable').then((m) => ({ default: m.Timetable })));
 const ShareModal = lazy(() => import('./ShareModal'));
-const ImportReportModal = lazy(() => import('./ImportReportModal').then((m) => ({ default: m.ImportReportModal })));
 const UnicalImportModal = lazy(() =>
   import('./UnicalImportModal').then((m) => ({ default: m.UnicalImportModal })),
 );
@@ -213,7 +213,7 @@ function App() {
   const [showShare, setShowShare] = useState(false);
   const [showUnicalImport, setShowUnicalImport] = useState(false);
   const [importReport, setImportReport] =
-    useState<import('./ImportReportModal').ImportReportData | null>(null);
+    useState<ImportReportData | null>(null);
   const [activeCourseDetails, setActiveCourseDetails] = useState<Course | null>(null);
   const [savedTimetableState, setSavedTimetableState] = useState<{ programmeId: ProgrammeId; saved: SavedTimetable | null }>();
   const savedTimetable = savedTimetableState?.programmeId === programmeId
@@ -1395,12 +1395,7 @@ function App() {
 
       <AnimatePresence>
         {importReport && (
-          <Suspense fallback={null}>
-            <ImportReportModal
-              report={importReport}
-              onClose={() => setImportReport(null)}
-            />
-          </Suspense>
+          <ImportReportModal report={importReport} onClose={() => setImportReport(null)} />
         )}
       </AnimatePresence>
 
