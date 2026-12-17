@@ -1,0 +1,35 @@
+name: Bug report
+description: Report a planner, timetable, or import problem.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Do not share personal information, credentials, or private configuration. Use a small, synthetic plan to reproduce the problem.
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened?
+      description: Describe what you saw and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the programme, start term, and view if relevant.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: "Example: Firefox 145 on Windows 11"
+    validations:
+      required: true
+  - type: textarea
+    id: sample-plan
+    attributes:
+      label: Optional synthetic plan JSON
+      description: If needed, export a minimal sample plan that reproduces the issue. Do not paste your personal plan or any private data.
+      render: json

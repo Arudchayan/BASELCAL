@@ -1,0 +1,25 @@
+name: Course data correction
+description: Flag a mismatch with the official University of Basel course catalogue.
+title: "[Course data]: "
+body:
+  - type: input
+    id: course-id
+    attributes:
+      label: Course ID and semester
+      description: Include the course number and section, or the BaselCal catalogue ID.
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: Field to correct
+      description: Name the field and give the current and correct values.
+    validations:
+      required: true
+  - type: input
+    id: official-source
+    attributes:
+      label: Official course catalogue (VV) URL
+      description: Link to the exact course offering for this semester.
+    validations:
+      required: true
