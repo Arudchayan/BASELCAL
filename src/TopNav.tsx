@@ -81,6 +81,8 @@ export function TopNav({
   const panelRef = useRef<HTMLDivElement | null>(null);
 
   const dismissThen = (fn: () => void) => () => {
+    // A dialog launched here must return to More, not a hidden sheet item.
+    if (moreOpen) moreButtonRef.current?.focus({ preventScroll: true });
     setMoreOpen(false);
     fn();
   };

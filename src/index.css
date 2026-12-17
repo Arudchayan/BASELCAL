@@ -49,9 +49,10 @@
   --module-electives: #be185d;
   --module-thesis: #57534e;
 
-  --ok: #1a7f4f;
+  /* Darker text on light status tints; leave the tints and dark theme alone. */
+  --ok: #146541;
   --ok-bg: rgba(26, 127, 79, 0.09);
-  --warn: #9a6208;
+  --warn: #784b08;
   --warn-bg: rgba(154, 98, 8, 0.09);
   --bad: #b3261e;
   --bad-bg: rgba(179, 38, 30, 0.08);
