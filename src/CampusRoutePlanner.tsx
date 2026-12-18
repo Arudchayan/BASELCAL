@@ -1,3 +1,4 @@
+import { useStartTerm } from './startTermContext';
 import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, ExternalLink, Home, Library, MapPin, MapPinned, Navigation, Route } from 'lucide-react';
 import { CircleMarker, MapContainer, Polyline, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet';
@@ -117,6 +118,7 @@ function suggestLibrary(current: LocatedSession, next: LocatedSession, gapMinute
 }
 
 export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses: Course[]; weekMonday: Date; semester: SemesterId }) {
+  const startTerm = useStartTerm();
   const [home, setHome] = useState<SavedHome | null>(loadHome);
   const [isSettingHome, setIsSettingHome] = useState(false);
   // Map stays expanded by default (current UX); the toggle only hides it.
@@ -140,10 +142,10 @@ export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses:
     };
   }, []);
   const dailySessions = useMemo(
-    () => Object.fromEntries(DAYS.map((day) => [day, collectDaySessions(courses, day, weekMonday, semester)
+    () => Object.fromEntries(DAYS.map((day) => [day, collectDaySessions(courses, day, weekMonday, semester, startTerm)
       .sort(compareSessions)
       .map((session) => ({ ...session, place: campusPlaceForRoom(session.room) }))])),
-    [courses, weekMonday, semester],
+    [courses, weekMonday, semester, startTerm],
   ) as Record<string, RouteSession[]>;
 
   const availableDays = DAYS.filter((day) => dailySessions[day].length > 0);
@@ -202,7 +204,9 @@ export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses:
     setIsSettingHome(false);
   };
 
-  if (!availableDays.length) return null;
+  if (!availableDays.length) {
+    return <p className="micro" role="status">No scheduled weekday classes for this week.</p>;
+  }
 
   return (
     <section className="campus-route" aria-labelledby="campus-route-title">

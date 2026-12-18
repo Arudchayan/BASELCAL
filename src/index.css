@@ -1,4 +1,20 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,450..700&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+@import '@fontsource/archivo/latin-400.css';
+@import '@fontsource/archivo/latin-500.css';
+@import '@fontsource/archivo/latin-600.css';
+@import '@fontsource/archivo/latin-700.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+@import '@fontsource/ibm-plex-mono/latin-600.css';
+
+/* Use the Latin optical-size and weight axes, without unused Fraunces axes or subsets. */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 450 700;
+  font-display: swap;
+  src: url('@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
 
 /* ============================================================
    BASELCAL — Swiss precision instrument
@@ -33,9 +49,10 @@
   --module-electives: #be185d;
   --module-thesis: #57534e;
 
-  --ok: #1a7f4f;
+  /* Darker text on light status tints; leave the tints and dark theme alone. */
+  --ok: #146541;
   --ok-bg: rgba(26, 127, 79, 0.09);
-  --warn: #9a6208;
+  --warn: #784b08;
   --warn-bg: rgba(154, 98, 8, 0.09);
   --bad: #b3261e;
   --bad-bg: rgba(179, 38, 30, 0.08);
@@ -43,9 +60,9 @@
   --dot: rgba(33, 27, 20, 0.075);
   --on-accent: #fdfaf4;
 
-  --font-body: 'Archivo', sans-serif;
-  --font-heading: 'Fraunces', serif;
-  --font-mono: 'IBM Plex Mono', monospace;
+  --font-body: 'Archivo', Arial, sans-serif;
+  --font-heading: 'Fraunces', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
 
   --r-sm: 7px;
   --r-md: 10px;
@@ -489,8 +506,8 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 600;
 }
 
-.admission-control input {
-  width: 4.2rem;
+.admission-control input,
+.admission-control select {
   padding: 4px 6px;
   border-radius: 8px;
   border: 1px solid var(--border-subtle);
@@ -498,6 +515,8 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--text-primary);
   font: inherit;
 }
+
+.admission-control input { width: 4.2rem; }
 
 /* ---------- Cards ---------- */
 
@@ -1582,4 +1601,29 @@ input::placeholder, textarea::placeholder { color: var(--text-muted); }
 .assessment-entry__status {
   font-weight: 650;
   color: var(--text-primary);
+}
+
+.offline-status {
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn);
+  border-radius: 10px;
+}
+.offline-status p { margin: 4px 0; }
+
+.optional-panel-notice {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  color: var(--text-primary);
+  padding: 8px 12px;
+}
+.optional-panel-notice p { margin: 4px 0; }
+.optional-panel-notice--overlay {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 80;
+  max-width: min(320px, calc(100vw - 32px));
 }

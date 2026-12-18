@@ -1,0 +1,139 @@
+import { Droppable } from '@hello-pangea/dnd';
+import { motion } from 'framer-motion';
+import { ChevronDown } from 'lucide-react';
+import { CourseCard } from './CourseCard';
+import { ProgressPanel } from './ProgressPanel';
+import { findConflicts, formatConflictWindow } from './conflicts';
+import { allPlannedCourses } from './planStorage';
+import { weeklyContactHours } from './contactHours';
+import { ContactHours } from './WeeklyContactSummary';
+import { SEM_LOAD_MAX, type SemesterId } from './types';
+import type { PlannerController } from './usePlannerController';
+import { CataloguePanel } from './CataloguePanel';
+
+interface Props {
+  planner: Pick<PlannerController,
+  'plan' | 'admissionTarget' | 'completed' | 'contactWeeks' | 'setContactWeeks' | 'motionPrefs' |
+  'semesters' | 'startTerm' | 'narrowViewport' | 'openSemesters' | 'setOpenSemesters' | 'visibleHints' |
+  'dismissHints' | 'removeCourse' | 'setCourseCompleted' | 'personalNotes' | 'updateNote' |
+  'setActiveCourseDetails' | 'allocateCourse' | 'moveCourseToSemester' | 'catalogOpen' | 'setCatalogOpen'
+  | 'catalogCourses' | 'search' | 'setSearch' | 'moduleFilter' | 'setModuleFilter' | 'priorityFilter' |
+  'setPriorityFilter' | 'semesterFilter' | 'setSemesterFilter' | 'showShortlistOnly' |
+  'setShowShortlistOnly' | 'wishlistCourses' | 'compareIds' | 'compareCourses' | 'setCompareNotice' |
+  'setCompareIds' | 'setShowCompare' | 'compareNotice' | 'quickAddCourse' | 'semShortLabel' |
+  'preferredSemesterFor' | 'hasActiveFilters' | 'clearCatalogFilters'>;
+}
+
+export function SemesterBoard({ planner }: Props) {
+  const {
+    plan, admissionTarget, completed, contactWeeks, setContactWeeks, motionPrefs, semesters, startTerm,
+    narrowViewport, openSemesters, setOpenSemesters, visibleHints, dismissHints, removeCourse,
+    setCourseCompleted, personalNotes, updateNote, setActiveCourseDetails, allocateCourse,
+    moveCourseToSemester,
+  } = planner;
+
+  return (
+    <div className="board-layout" style={{ display: 'grid', gridTemplateColumns: '360px 1fr', gap: 24, marginTop: 20 }}>
+      <div className="plan-column" style={{ display: 'flex', flexDirection: 'column', gap: 24, minWidth: 0 }}>
+        <ProgressPanel plan={plan} courses={allPlannedCourses(plan)} admissionTarget={admissionTarget} completed={completed} contactWeeks={contactWeeks}
+          onContactWeekChange={(sem, date) => setContactWeeks(weeks => ({ ...weeks, [sem]: date }))} />
+
+        <motion.div
+          initial={{ y: motionPrefs.y(16), opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={motionPrefs.reduceMotion ? motionPrefs.fade : { delay: 0.15, duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+          className="semester-grid"
+          style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16, flex: 1 }}
+        >
+          {semesters.map((sem) => {
+            const semId = sem.id as SemesterId;
+            const cp = plan[semId].reduce((sum, c) => sum + c.cp, 0);
+            const max = SEM_LOAD_MAX[semId];
+            const ratio = cp / max;
+            const loadColor = ratio > 1.05 ? 'var(--bad)' : ratio > 0.95 ? 'var(--warn)' : 'var(--module-math)';
+            const semConflicts = findConflicts(plan[semId], semId, undefined, false, startTerm);
+            return (
+              <details
+                key={sem.id}
+                className="glass-panel semester-card"
+                open={narrowViewport ? (openSemesters[semId] ?? true) : true}
+                onToggle={(e) => {
+                  const isOpen = e.currentTarget.open;
+                  setOpenSemesters((prev) => ({ ...prev, [semId]: isOpen }));
+                }}
+                style={{ display: 'flex', flexDirection: 'column' }}
+              >
+                <summary className="semester-summary" style={{ cursor: 'pointer' }}>
+                  <div style={{ padding: '12px 16px 14px', borderBottom: '1px solid var(--border-subtle)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                      <h3 style={{ fontSize: 13.5 }}>{sem.title}</h3>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                        {semConflicts.length > 0 && (
+                          <span className="pill pill--red semester-conflict" title={semConflicts.map((conflict) => formatConflictWindow(conflict.dateWindow)).filter(Boolean).map((window) => `Example matching window: ${window}`).join("; ") || undefined}>
+                            {semConflicts.length} {semConflicts.length === 1 ? 'conflict' : 'conflicts'}
+                          </span>
+                        )}
+                        <span className="num" style={{ fontSize: 12, fontWeight: 600, color: ratio > 1 ? 'var(--bad)' : 'var(--text-muted)' }}>
+                          {cp} CP
+                        </span>
+                        <ChevronDown size={14} className="semester-chevron" aria-hidden="true" />
+                      </span>
+                    </div>
+                    <div className="load-bar" title={`Recommended max ${max} CP`}>
+                      <div className="load-bar-fill" style={{ width: `${Math.min(100, ratio * 100)}%`, background: loadColor }} />
+                    </div>
+                    <ContactHours compact week={contactWeeks[semId]}
+                      load={weeklyContactHours(plan[semId], contactWeeks[semId], semId)} />
+                  </div>
+                </summary>
+                <Droppable droppableId={sem.id}>
+                  {(provided, snapshot) => (
+                    <div
+                      ref={provided.innerRef}
+                      {...provided.droppableProps}
+                      className="semester-drop"
+                      style={{
+                        padding: 14,
+                        flex: 1,
+                        background: snapshot.isDraggingOver ? 'var(--glass-hover-bg)' : 'transparent',
+                        transition: 'background 0.2s ease',
+                      }}
+                    >
+                      {plan[semId].length === 0 && (
+                        <p style={{ margin: '8px 4px 12px', fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.45 }}>
+                          Drop courses here, or load the example outline.
+                        </p>
+                      )}
+                      {plan[semId].map((course, index) => (
+                        <CourseCard
+                          key={course.id + '_planned'}
+                          course={course}
+                          index={index}
+                          isPlanned
+                          currentSemId={semId}
+                          prerequisiteHints={visibleHints(course.id)}
+                          onDismissPrerequisites={() => dismissHints(course.id)}
+                          onRemove={() => removeCourse(semId, index)}
+                          completed={completed[course.id] === true}
+                          onToggleCompleted={() => setCourseCompleted(course.id, completed[course.id] !== true)}
+                          noteText={personalNotes[course.id]}
+                          onNoteChange={(text) => updateNote(course.id, text)}
+                          onShowDetails={() => setActiveCourseDetails(course)}
+                          onAllocationChange={(module) => allocateCourse(semId, index, module)}
+                          onMoveToSemester={(destSem) => moveCourseToSemester(semId, index, destSem)}
+                        />
+                      ))}
+                      {provided.placeholder}
+                    </div>
+                  )}
+                </Droppable>
+              </details>
+            );
+          })}
+        </motion.div>
+      </div>
+      <CataloguePanel planner={planner} />
+    </div>
+
+  );
+}

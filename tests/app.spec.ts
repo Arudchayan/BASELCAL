@@ -108,8 +108,10 @@ test.describe('BASELCAL App Main Functionality', () => {
     await expect(timetableBtn).toBeVisible();
     await timetableBtn.click();
 
-    const mondayColumn = page.getByText('Monday');
+    await expect(page.getByRole('heading', { name: 'Weekly Timetable Preview' })).toBeVisible();
+    const mondayColumn = page.locator('.timetable-grid .tt-day-head').filter({ hasText: /^Monday$/ });
     await expect(mondayColumn).toBeVisible();
+    await page.getByRole('button', { name: 'Show campus map and route' }).click();
     await expect(page.getByRole('heading', { name: /Classes, walks & study breaks/i })).toBeVisible();
     await expect(page.getByText('36 CP').first()).toBeVisible();
     await expect(page.locator('.leaflet-container')).toBeVisible();
@@ -126,6 +128,7 @@ test.describe('BASELCAL App Main Functionality', () => {
   test('campus map slides under the sticky header, not over it', async ({ page }) => {
     await loadExampleOutline(page);
     await page.getByRole('button', { name: 'Timetable view' }).click();
+    await page.getByRole('button', { name: 'Show campus map and route' }).click();
     const map = page.locator('.campus-route__map');
     await expect(map).toBeVisible();
     // The map box must establish a stacking context containing Leaflet's
@@ -283,6 +286,42 @@ test.describe('BASELCAL App Main Functionality', () => {
     expect(calendar).not.toContain('79161');
   });
 
+  test('UniCal preview says how many matched courses UniCal actually updated', async ({ page }) => {
+    // Fixture: two matched courses, UniCal returns a dated schedule for only one;
+    // the other timed out and keeps catalog times.
+    await page.route('**/api/unical-resolve', (route) =>
+      route.fulfill({
+        json: {
+          ok: true,
+          events: [
+            { vvId: '302796', schedule: [{ day: 'Thursday', time: '08:15 - 10:00', room: '', from: '2026-09-17', until: '2026-12-17' }] },
+            { vvId: '302775', schedule: [] },
+          ],
+          errors: [{ vvId: '302775', error: 'UniCal 302775 not resolved within 9 s' }],
+        },
+      }),
+    );
+    await clearPlanStorage(page);
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Import UniCal calendar link' }).click();
+    await page.getByLabel('UniCal URL').fill('https://unical.unibas.ch/calendar?e=00302796%2C00302775');
+    await page.getByRole('button', { name: 'Preview match' }).click();
+    await expect(page.getByText(/2 courses matched/i)).toBeVisible();
+    await expect(page.getByText('1 course updated from UniCal; 1 uses catalog times')).toBeVisible();
+    await expect(page.getByText(/date ranges enriched from UniCal/i)).toHaveCount(0);
+
+    // Applying carries the same count into the planner toast.
+    await page.getByRole('button', { name: 'Replace Sem 1' }).click();
+    await page
+      .getByRole('dialog', { name: /Replace Sem 1 with .* UniCal course/ })
+      .getByRole('button', { name: 'Replace Sem 1' })
+      .click();
+    const toast = page.locator('.toast');
+    await expect(toast).toContainText('Sem 1 filled with 2 UniCal course(s)');
+    await expect(toast).toContainText('1 with catalog times');
+    await expect(toast).not.toContainText('date ranges from catalog');
+  });
+
   test('Import UniCal replaces Sem 1 and hides courses before first meeting', async ({ page }) => {
     await clearPlanStorage(page);
     await page.goto('/');
@@ -422,4 +461,60 @@ test.describe('BASELCAL App Main Functionality', () => {
       page.evaluate(() => localStorage.getItem('basel-notes-v7:data-science')),
     ).toBe('{}');
   });
+});
+
+test.describe('catalogue search details', () => {
+  for (const [field, query] of [
+    ['lecturer', 'gianluca crippa'],
+    ['description', 'topologische grundbegriffe'],
+    ['syllabus', 'use proof techniques'],
+    ['room without accents', 'alte universitat, horsaal'],
+  ]) {
+    test(`matches ${field}`, async ({ page }) => {
+      await page.goto('/');
+      const search = page.getByLabel('Search courses');
+      const results = page.locator('.catalog-panel');
+      const title = field === 'description' ? 'Analysis II' : 'Analysis I';
+      await search.fill(field === 'description' ? '10490' : '10489');
+      await expect(results.getByText(title, { exact: true }).first()).toBeVisible();
+      // Wait for the debounced catalogue to clear before the positive assertion.
+      await search.fill('no-course-matches-this-5632');
+      await expect(results.getByText('No courses match your filters')).toBeVisible();
+      await search.fill(query);
+      await expect(results.getByText(title, { exact: true }).first()).toBeVisible({ timeout: 3000 });
+    });
+  }
+});
+
+test('completed courses change earned CP, survive reload and return with Undo', async ({ page }) => {
+  await page.goto('/');
+  await loadExampleOutline(page);
+  const metric = page.locator('.metric').filter({ hasText: 'MSc Total' });
+  const card = page.locator('.semester-grid .course-card').filter({ hasText: '12246' }).first();
+  const mark = card.getByRole('button', { name: /^Completed:/ });
+  // loadExampleOutline returns once the dialog is confirmed, before the plan
+  // renders; read the planned total only after the metric shows the plan.
+  await expect(metric).toContainText('0 CP completed / 120 CP planned');
+  const planned = await metric.locator('.metric-value').textContent();
+  await mark.focus();
+  await page.keyboard.press('Space');
+  await expect(mark).toHaveAttribute('aria-pressed', 'true');
+  await expect(metric).toContainText('8 CP completed / 120 CP planned');
+  await expect(page.getByText('All degree buckets satisfied (120 CP).')).toBeVisible();
+  await expect(metric.locator('.metric-value')).toHaveText(planned ?? '');
+  await page.reload();
+  await expect(mark).toHaveAttribute('aria-pressed', 'true');
+  await card.getByRole('button', { name: /^Details for/ }).click();
+  const dialog = page.getByRole('dialog');
+  const detailMark = dialog.getByRole('button', { name: /^Completed:/ });
+  await expect(detailMark).toHaveAttribute('aria-pressed', 'true');
+  await detailMark.press('Space');
+  await expect(detailMark).toHaveAttribute('aria-pressed', 'false');
+  await detailMark.press('Space');
+  await page.keyboard.press('Escape');
+  await card.getByRole('button', { name: /^Remove / }).click();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('basel-completed-v1:data-science') ?? '{}'))).toEqual({});
+  await page.locator('.toast').getByRole('button', { name: 'Undo' }).click();
+  await expect(mark).toHaveAttribute('aria-pressed', 'true');
+  await expect(metric.locator('.metric-value')).toHaveText(planned ?? '');
 });

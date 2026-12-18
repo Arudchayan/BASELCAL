@@ -4,6 +4,7 @@ import path from 'node:path'
 import type { Connect, Plugin } from 'vite'
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import vercel from './vercel.json' with { type: 'json' }
 // Local Vercel-style helpers (plain JS)
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-expect-error — no types for api/*.js helpers
@@ -102,6 +103,17 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
     plugins: [react(), localApiPlugin()],
+    build: {
+      manifest: true,
+      rolldownOptions: {
+        output: {
+          // Keep the typed plan state as an initial module, not a new lazy UI boundary.
+          codeSplitting: {
+            groups: [{ name: 'planner-state', test: /[\\/]src[\\/]usePlan\.ts$/, includeDependenciesRecursively: true }],
+          },
+        },
+      },
+    },
     define: {
       __STUDENT_CONFIG__: JSON.stringify(loadLocalStudentConfig(env)),
     },
@@ -111,6 +123,8 @@ export default defineConfig(({ mode }) => {
     },
     preview: {
       port: 4179,
+      // Exercise the same enforced headers in the local production preview.
+      headers: Object.fromEntries(vercel.headers[0].headers.map(({ key, value }) => [key, value])),
       strictPort: true,
     },
   }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from 'react';
+import { useLayoutEffect, useRef, type RefObject } from 'react';
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -49,14 +49,28 @@ export function useFocusTrap(
   onEscapeRef.current = onEscape;
   const initialFocusRefStable = useRef(initialFocusRef);
   initialFocusRefStable.current = initialFocusRef;
+  /**
+   * Where focus returns when this trap closes. Kept across re-activations:
+   * when a nested dialog inside this container closes and this trap becomes
+   * active again, focus is still inside the container (or on the nested
+   * dialog's controls, which are about to be removed), and re-capturing that
+   * would lose the original opener.
+   */
+  const restoreTargetRef = useRef<HTMLElement | null>(null);
 
-  useEffect(() => {
+  // Layout effect, not a passive effect: the Escape/Tab listener and initial
+  // focus must be in place before the dialog is painted, or a key pressed in
+  // the first frame after it appears is lost.
+  useLayoutEffect(() => {
     if (!active) return;
     const container = containerRef.current;
     if (!container) return;
 
-    const previouslyFocused =
+    const focusedNow =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (focusedNow && focusedNow !== document.body && !container.contains(focusedNow)) {
+      restoreTargetRef.current = focusedNow;
+    }
 
     if (!container.hasAttribute('tabindex')) {
       container.setAttribute('tabindex', '-1');
@@ -125,7 +139,8 @@ export function useFocusTrap(
         const focusable = listFocusable(remaining.container);
         (focusable[0] ?? remaining.container).focus();
       } else {
-        previouslyFocused?.focus?.();
+        const target = restoreTargetRef.current;
+        if (target?.isConnected) target.focus();
       }
     };
   }, [active, containerRef]);
