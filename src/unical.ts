@@ -304,6 +304,38 @@ export async function resolveUnicalEvents(
   }
 }
 
+/**
+ * How many matched courses actually received a usable UniCal schedule, and how
+ * many keep catalog times (UniCal returned nothing usable for them: timeout,
+ * error, or a page without dated weekly slots). Unknown or ambiguous ids are
+ * not matched courses and are not counted.
+ */
+export function countUnicalEnrichment(
+  matched: Course[],
+  events: UnicalResolvedEvent[],
+): { updated: number; catalogOnly: number } {
+  const usable = new Set(
+    events.filter((e) => e.schedule?.length > 0).map((e) => normalizeEventId(e.vvId)),
+  );
+  let updated = 0;
+  for (const course of matched) {
+    const vvId = extractVvIdFromCourseUrl(course.url);
+    if (vvId && usable.has(vvId)) updated += 1;
+  }
+  return { updated, catalogOnly: matched.length - updated };
+}
+
+const courseCount = (n: number) => `${n} course${n === 1 ? '' : 's'}`;
+
+/** Preview line: say exactly how many matched courses UniCal updated. */
+export function enrichmentSummary(updated: number, total: number): string {
+  if (total === 0) return '';
+  if (updated === 0) return ' · using catalog times (live date enrich unavailable)';
+  if (updated === total) return ` · ${courseCount(updated)} updated from UniCal`;
+  const rest = total - updated;
+  return ` · ${courseCount(updated)} updated from UniCal; ${rest} ${rest === 1 ? 'uses' : 'use'} catalog times`;
+}
+
 export function applyResolvedSchedules(
   courses: Course[],
   events: UnicalResolvedEvent[],
