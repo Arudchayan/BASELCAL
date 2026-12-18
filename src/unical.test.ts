@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { countUnicalEnrichment, enrichmentSummary, mapEventIdsToCourses, type UnicalResolvedEvent } from './unical';
+import { mapEventIdsToCourses, type UnicalResolvedEvent } from './unical';
+import { countUnicalEnrichment, enrichmentSummary } from './unicalApply';
 
 const dated = (vvId: string): UnicalResolvedEvent => ({
   vvId,

@@ -1,13 +1,12 @@
 import { useRef, useState } from 'react';
 import { courseFullLabel } from './courseLabel';
+import { mapEventIdsToCourses, parseUnicalUrl } from './unical';
 import {
   applyResolvedSchedules,
   countUnicalEnrichment,
   enrichmentSummary,
-  mapEventIdsToCourses,
-  parseUnicalUrl,
   resolveUnicalEvents,
-} from './unical';
+} from './unicalApply';
 import type { Course } from './types';
 import { useFocusTrap } from './useFocusTrap';
 
