@@ -456,8 +456,10 @@ test('completed courses change earned CP, survive reload and return with Undo', 
   const metric = page.locator('.metric').filter({ hasText: 'MSc Total' });
   const card = page.locator('.semester-grid .course-card').filter({ hasText: '12246' }).first();
   const mark = card.getByRole('button', { name: /^Completed:/ });
-  const planned = await metric.locator('.metric-value').textContent();
+  // loadExampleOutline returns once the dialog is confirmed, before the plan
+  // renders; read the planned total only after the metric shows the plan.
   await expect(metric).toContainText('0 CP completed / 120 CP planned');
+  const planned = await metric.locator('.metric-value').textContent();
   await mark.focus();
   await page.keyboard.press('Space');
   await expect(mark).toHaveAttribute('aria-pressed', 'true');
