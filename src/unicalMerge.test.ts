@@ -3,7 +3,8 @@ import { collectDaySessions, findConflicts } from './conflicts';
 import { buildIcs } from './ics';
 import { addDays, parseIsoDate, toIsoDate } from './scheduleDates';
 import type { Course, PlanState, ScheduleSession } from './types';
-import { mergeResolvedSchedule, type UnicalResolvedSession } from './unical';
+import type { UnicalResolvedSession } from './unical';
+import { mergeResolvedSchedule } from './unicalApply';
 
 const ROOM = 'Kollegienhaus, Hörsaal 102';
 const catalogSlot: ScheduleSession = { day: 'Thursday', time: '08:15 - 10:00', room: ROOM };
