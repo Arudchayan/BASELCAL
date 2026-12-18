@@ -309,6 +309,17 @@ test.describe('BASELCAL App Main Functionality', () => {
     await expect(page.getByText(/2 courses matched/i)).toBeVisible();
     await expect(page.getByText('1 course updated from UniCal; 1 uses catalog times')).toBeVisible();
     await expect(page.getByText(/date ranges enriched from UniCal/i)).toHaveCount(0);
+
+    // Applying carries the same count into the planner toast.
+    await page.getByRole('button', { name: 'Replace Sem 1' }).click();
+    await page
+      .getByRole('dialog', { name: /Replace Sem 1 with .* UniCal course/ })
+      .getByRole('button', { name: 'Replace Sem 1' })
+      .click();
+    const toast = page.locator('.toast');
+    await expect(toast).toContainText('Sem 1 filled with 2 UniCal course(s)');
+    await expect(toast).toContainText('1 with catalog times');
+    await expect(toast).not.toContainText('date ranges from catalog');
   });
 
   test('Import UniCal replaces Sem 1 and hides courses before first meeting', async ({ page }) => {
