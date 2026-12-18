@@ -116,7 +116,7 @@ test.describe('Chaos Monkey Tests', () => {
     });
 
     const searchInput = page.getByRole('textbox', { name: /Search courses/i });
-    const shortlistToggle = page.locator('input[type="checkbox"]');
+    const shortlistToggle = page.getByRole('checkbox', { name: 'Wishlist only' });
     const loadPresetBtn = page.getByRole('button', { name: /Load example outline/i });
 
     for (let i = 0; i < 15; i++) {

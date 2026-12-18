@@ -27,6 +27,13 @@ const warn = (msg) => { warnings.push(msg); console.log(`  ⚠ ${msg}`); };
 const coursesCode = fs.readFileSync('src/courses.ts', 'utf8');
 const courses = JSON.parse(coursesCode.replace('export const COURSES = ', '').replace(/ as const/g, '').replace(/;\s*$/, ''));
 const appTsx = fs.readFileSync('src/App.tsx', 'utf8');
+const plannerHeaderTsx = fs.readFileSync('src/PlannerHeader.tsx', 'utf8');
+const semesterBoardTsx = fs.readFileSync('src/SemesterBoard.tsx', 'utf8');
+const plannerViewSource = [
+  appTsx, plannerHeaderTsx, semesterBoardTsx,
+  fs.readFileSync('src/CataloguePanel.tsx', 'utf8'),
+  fs.readFileSync('src/usePlannerController.ts', 'utf8'),
+].join('\n');
 const typesTs = fs.readFileSync('src/types.ts', 'utf8');
 const degreeRules = fs.readFileSync('src/degreeRules.ts', 'utf8');
 const agentMd = fs.readFileSync('agent.md', 'utf8');
@@ -59,6 +66,20 @@ const OFFICIAL = {
 };
 
 console.log('=== BASELCAL VALIDATION ===\n');
+
+const semesterCalendar = JSON.parse(fs.readFileSync('degrees/semesters.json', 'utf8'));
+const { parseIsoDate, toIsoDate } = require('./src/scheduleDates.ts');
+const officialSemesterSource = 'https://www.unibas.ch/en/Studies/In-My-Studies/Dates-Events/Semester-Dates.html';
+const periods = Object.entries(semesterCalendar.periods ?? {});
+const validDate = (value) => typeof value === 'string' && parseIsoDate(value) && toIsoDate(parseIsoDate(value)) === value;
+if (!periods.length || semesterCalendar.officialSource !== officialSemesterSource) fail('Published periods need the official University of Basel semester dates source');
+for (const [term, dates] of periods) {
+  if (!/^(fall|spring)-20\d{2}$/.test(term) || !Array.isArray(dates) || dates.length !== 2 ||
+    !dates.every(validDate) || !dates.every(date => date.startsWith(term.slice(-4) + '-')) || dates[0] > dates[1]) {
+    fail(`Invalid teaching period: ${term}`);
+  }
+}
+if (!issues.length) pass(`${periods.length} teaching periods have valid dates and an official source; unpublished periods have no date rows`);
 
 console.log('CHECK 1: Catalog structure');
 const ids = courses.map(c => c.id);
@@ -275,11 +296,13 @@ if (!missingFails.some((msg) => msg.includes('missing mirror key "__must_exist__
 } else {
   pass('parity check FAILs missing keys in degree_rules.json');
 }
-if (!appTsx.includes('ProgressPanel') && !appTsx.includes('evaluatePlan')) fail('App does not use evaluation layer');
-else pass('App wired to ProgressPanel / evaluation');
-if (appTsx.includes('AI Curriculum Advisor') || appTsx.includes('AI Summary')) fail('Fake AI branding still present in App.tsx');
-else pass('No fake AI branding in App.tsx');
-if (!appTsx.includes('PLAN_DISCLAIMER') && !appTsx.includes('not an official University')) {
+if (!appTsx.includes('<SemesterBoard ') || !semesterBoardTsx.includes('<ProgressPanel ')) {
+  fail('App does not use evaluation layer');
+} else pass('App wired to SemesterBoard / ProgressPanel / evaluation');
+if (plannerViewSource.includes('AI Curriculum Advisor') || plannerViewSource.includes('AI Summary')) fail('Fake AI branding still present in planner sources');
+else pass('No fake AI branding in planner sources');
+const mountsPlannerHeader = appTsx.includes('<PlannerHeader ');
+if (!mountsPlannerHeader || (!plannerHeaderTsx.includes('{PLAN_DISCLAIMER}') && !plannerHeaderTsx.includes('not an official University'))) {
   fail('App missing unofficial-planner disclaimer');
 } else {
   pass('App shows unofficial planner disclaimer');
@@ -295,7 +318,7 @@ if (!/ADMISSION_TARGET_MAX\s*=\s*30/.test(studentConfigSrc)) {
 } else {
   pass('Auflagen ceiling is ADMISSION_TARGET_MAX = 30');
 }
-if (!appTsx.includes('max={ADMISSION_TARGET_MAX}') && !appTsx.includes('max={30}')) {
+if (!mountsPlannerHeader || (!plannerHeaderTsx.includes('max={ADMISSION_TARGET_MAX}') && !plannerHeaderTsx.includes('max={30}'))) {
   fail('Auflagen header input must cap at Domain ceiling 30');
 } else {
   pass('Auflagen header input caps at Domain ceiling 30');

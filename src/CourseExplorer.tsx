@@ -1,3 +1,5 @@
+import { useStartTerm } from './startTermContext';
+import { semestersFor } from './semesterCalendar';
 import { useState, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AlertCircle, Calendar, Star, ShieldAlert, X, ChevronRight, Info, Target, GraduationCap } from 'lucide-react';
@@ -9,7 +11,7 @@ import { useProgramme } from './programmeContext';
 import { getModuleDiscrepancy, isDisputedModule } from './coveragePolicy';
 import { isStaleWatch } from './coveragePolicy';
 import { getPlacementWarnings } from './offering';
-import { eligibleModulesFor, SEMESTERS, type Course, type SemesterId } from './types';
+import { eligibleModulesFor, type Course, type SemesterId } from './types';
 import { bucketColor } from './moduleColor';
 import { useFocusTrap } from './useFocusTrap';
 import { useMotionPrefs } from './useMotionPrefs';
@@ -115,6 +117,7 @@ export const CourseExplorer = ({
   plannedCourseIds: string[];
   plannedProjectGroups: string[];
 }) => {
+  const startTerm = useStartTerm();
   const { programmeId } = useProgramme();
   const packRules = getPackRules(programmeId);
   const BUCKETS = bucketsFor(admissionTarget, packRules);
@@ -160,7 +163,7 @@ export const CourseExplorer = ({
   const stale = selectedCourse ? isStaleWatch(selectedCourse.id) : false;
   const placementWarnings = selectedCourse
     ? (['s1', 's2'] as const)
-        .flatMap((semesterId) => getPlacementWarnings(selectedCourse, semesterId))
+        .flatMap((semesterId) => getPlacementWarnings(selectedCourse, semesterId, startTerm))
         .filter(
           (warning, index, warnings) =>
             warnings.findIndex(
@@ -771,7 +774,7 @@ export const CourseExplorer = ({
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                   <span className="micro-label">Add to plan</span>
-                  {SEMESTERS.map((s) => {
+                  {semestersFor(startTerm).map((s) => {
                     const dup = plannedCourseIds.includes(selectedCourse.id);
                     const variantClash =
                       !dup &&

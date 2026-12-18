@@ -24,7 +24,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/build-offline.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "validate": "node validate_all.cjs && node validate_details.cjs",
@@ -37,10 +37,15 @@
     "audit:catalog": "node scrape_catalog_details.cjs",
     "refresh:catalog": "node scrape_catalog_details.cjs --apply",
     "test": "playwright test",
+    "test:bundle": "playwright test --config=playwright.built.config.ts",
     "test:ui": "playwright test --ui",
-    "test:unit": "vitest run"
+    "test:unit": "vitest run",
+    "test:scrapers": "node --test tests/vv-scrapers.cjs"
   },
   "dependencies": {
+    "@fontsource-variable/fraunces": "5.3.2",
+    "@fontsource/archivo": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.2",
     "@hello-pangea/dnd": "^18.0.1",
     "framer-motion": "^12.42.2",
     "leaflet": "^1.9.4",

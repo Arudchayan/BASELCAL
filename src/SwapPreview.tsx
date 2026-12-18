@@ -1,3 +1,5 @@
+import { useStartTerm } from './startTermContext';
+import { DEFAULT_START_TERM } from './semesterCalendar';
 import { useId, useRef, useState } from 'react';
 import type { Course, PlanState, SemesterId } from './types';
 import { courseFullLabel } from './courseLabel';
@@ -18,6 +20,7 @@ export function SwapPreview({ plan, sem, participants, shortlist, onClose, onApp
   plan: PlanState; sem: SemesterId; participants: Course[]; shortlist: Course[];
   onClose: () => void; onApply: (id: string, choice: SwapChoice) => void;
 }) {
+  const startTerm = useStartTerm();
   const [id, setId] = useState(participants[0].id);
   const [selection, setSelection] = useState('');
   const current = plan[sem].find(item => item.id === id);
@@ -28,14 +31,14 @@ export function SwapPreview({ plan, sem, participants, shortlist, onClose, onApp
   const choices: { key: string; label: string; choice: SwapChoice }[] = shortlist.map(course => ({
     key: course.id, label: courseFullLabel(course), choice: { course },
   }));
-  if (current?.id === 'ML-13548' && sem === 's2') {
+  if (current?.id === 'ML-13548' && sem === 's2' && startTerm === DEFAULT_START_TERM) {
     for (const [index, practical] of AI_PRACTICALS.entries()) {
       choices.push({ key: practical, label: `${index === 0 ? 'Wednesday' : 'Friday'} AI practical (${practical})`, choice: { practical } });
     }
   }
-  const available = choices.filter(item => swapCandidate(plan, sem, id, item.choice));
+  const available = choices.filter(item => swapCandidate(plan, sem, id, item.choice, startTerm));
   const chosen = available.find(item => item.key === selection);
-  const preview = chosen && previewSwap(plan, sem, id, chosen.choice);
+  const preview = chosen && previewSwap(plan, sem, id, chosen.choice, startTerm);
   return <div className="modal-backdrop" onClick={onClose}>
     <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby={titleId}
       className="glass-panel share-card" onClick={event => event.stopPropagation()}

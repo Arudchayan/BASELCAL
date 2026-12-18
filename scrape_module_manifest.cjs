@@ -1,3 +1,4 @@
+const { parseManifestDetail, parseModuleTree } = require('./vv_parsers.cjs');
 const { chromium } = require('playwright');
 const fs = require('fs');
 
@@ -29,21 +30,6 @@ async function expandTreeItem(page, label) {
     await waitForTree();
   }
   return item;
-}
-
-function parseCourse(text, href) {
-  const normalized = text.replace(/\s+/g, ' ').trim();
-  const match = normalized.match(/^(\d+)-(\d+) - ([^:]+): (.*?) \((\d+) CP\)(.*)$/);
-  if (!match) return { text: normalized, vvId: href?.match(/[?&]id=(\d+)/)?.[1] || null };
-  return {
-    code: match[1],
-    section: match[2],
-    format: match[3],
-    title: match[4],
-    cp: Number(match[5]),
-    scheduleSummary: match[6].trim() || null,
-    vvId: href?.match(/[?&]id=(\d+)/)?.[1] || null,
-  };
 }
 
 function firstLecturer(value) {
@@ -153,36 +139,7 @@ async function fetchCourseDetail(page, vvId) {
     waitUntil: 'networkidle',
     timeout: 60000,
   });
-  return page.evaluate(() => {
-    const tableValues = (root) => {
-      const values = {};
-      for (const row of root?.querySelectorAll('tr') || []) {
-        const cells = [...row.querySelectorAll('th,td')];
-        if (cells.length >= 2) values[cells[0].innerText.trim()] = cells[1].innerText.trim();
-      }
-      return values;
-    };
-    const event = tableValues(document.querySelector('#event'));
-    const conditions = tableValues(document.querySelector('#cond'));
-    const performance = tableValues(document.querySelector('#perf'));
-    const schedule = [...document.querySelectorAll('#room .table-interval tbody tr')]
-      .map((row) => {
-        const cells = [...row.querySelectorAll('td')].map((cell) => cell.innerText.trim());
-        if (cells.length < 4 || !cells[1] || !cells[2]) return null;
-        const [start, end] = cells[2].split('-').map((value) => value.trim().replace('.', ':'));
-        return { day: cells[1], time: `${start} - ${end}`, room: cells[3] || 'see VV' };
-      })
-      .filter(Boolean);
-    return {
-      frequency: event['Course frequency'] || null,
-      lecturers: event.Lecturers || null,
-      description: document.querySelector('#desc')?.innerText?.trim() || event.Content || null,
-      prerequisites: conditions['Admission requirements'] || event['Admission requirements'] || null,
-      language: conditions['Language of instruction'] || null,
-      exam: [performance['Assessment format'], performance['Assessment details']].filter(Boolean).join(' — ') || null,
-      schedule,
-    };
-  });
+  return page.evaluate(parseManifestDetail);
 }
 
 (async () => {
@@ -204,15 +161,7 @@ async function fetchCourseDetail(page, vvId) {
   for (const moduleName of moduleNames) {
     const label = `Module: ${moduleName}`;
     const item = await expandTreeItem(page, label);
-    const children = item.locator(':scope > [role="group"] > [role="treeitem"]');
-    const entries = [];
-    for (let i = 0; i < (await children.count()); i++) {
-      const child = children.nth(i);
-      const text = (await child.innerText()).trim();
-      const href = await child.locator('a[href*="id="]').first().getAttribute('href').catch(() => null);
-      entries.push(parseCourse(text, href));
-    }
-    modules[moduleName] = entries;
+    modules[moduleName] = await item.evaluate(parseModuleTree);
   }
 
   const byCode = {};

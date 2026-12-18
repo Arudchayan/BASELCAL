@@ -1,3 +1,4 @@
+import { semestersFor } from './semesterCalendar';
 import type { PracticalChoice } from './sectionChoices';
 import type { COURSES } from './courses';
 import examplePlan from './examplePlan.json';
@@ -71,12 +72,8 @@ export type SemesterId = keyof PlanState;
 
 export const SEMESTER_IDS: SemesterId[] = ['s1', 's2', 's3', 's4'];
 
-export const SEMESTERS = [
-  { id: 's1' as const, title: 'Sem 1 · Fall 2026' },
-  { id: 's2' as const, title: 'Sem 2 · Spring 2027 · provisional' },
-  { id: 's3' as const, title: 'Sem 3 · Fall 2027 · provisional' },
-  { id: 's4' as const, title: 'Sem 4 · provisional (Inc. Thesis)' },
-];
+export const SEMESTERS = semestersFor();
+
 
 /**
  * Single source for honest per-semester load caps (plan step 47).

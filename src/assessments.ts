@@ -1,3 +1,4 @@
+import { semesterPeriod, type StartTerm } from './semesterCalendar';
 import { parseIsoDate } from './scheduleDates';
 import { parseClockRange } from './time';
 import type { SemesterId } from './types';
@@ -59,10 +60,10 @@ const spring2027: Record<string, AssessmentListing> = {
   },
 };
 
-export function assessmentsFor(courseId: string, semester: SemesterId): AssessmentListing {
+export function assessmentsFor(courseId: string, semester: SemesterId, startTerm?: StartTerm): AssessmentListing {
   // S2 is Spring 2027 in this cohort. June assessments can be valid after
   // lectures end. The academic semester itself runs through July 31.
-  const listing = semester === 's2' && Object.hasOwn(spring2027, courseId) ? spring2027[courseId] : undefined;
+  const listing = semesterPeriod(semester, startTerm).term === 'spring-2027' && Object.hasOwn(spring2027, courseId) ? spring2027[courseId] : undefined;
   if (!listing) return { entries: [unconfirmed] };
 
   return {

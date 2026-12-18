@@ -169,8 +169,20 @@ test.describe('Degree accuracy & storage', () => {
     await expect(sem3.getByText(/Machine Learning Project \(6 CP\)/i)).toHaveCount(0);
     const sem4 = page.locator('.semester-grid .glass-panel').filter({ hasText: /Sem 4/ }).first();
     await expect(sem4.getByText(/Master’s thesis/i)).toBeVisible();
-    await expect(page.getByText(/80 taught-module CP are complete before Semester 4/i)).toBeVisible();
+    await expect(page.getByText(/80 taught-module CP are planned before Semester 4/i)).toBeVisible();
     await expect(page.getByText(/remaining 4 taught-module CP/i)).toBeVisible();
+    await expect(page.getByText(/marked 0 taught-module CP completed/i)).toBeVisible();
+    await expect(page.getByText('All degree buckets satisfied (120 CP).')).toBeVisible();
+    await page.evaluate(() => {
+      const plan = JSON.parse(localStorage.getItem('basel-plan-v7:data-science')!);
+      const taught = [...plan.s1, ...plan.s2, ...plan.s3]
+        .map((item: string | { id: string }) => typeof item === 'string' ? item : item.id)
+        .filter((id: string) => id !== 'T-PREP' && id !== 'E-20901');
+      localStorage.setItem('basel-completed-v1:data-science', JSON.stringify(Object.fromEntries(taught.map((id: string) => [id, true]))));
+    });
+    await page.reload();
+    await expect(page.getByText(/marked 76 taught-module CP completed/i)).toBeVisible();
+    await expect(page.getByText('All degree buckets satisfied (120 CP).')).toBeVisible();
   });
 
   test('spring-only course in Fall shows offering mismatch', async ({ page }) => {
@@ -243,6 +255,11 @@ test.describe('Degree accuracy & storage', () => {
     const allocation = page.getByRole('combobox', { name: /Credit allocation for Bioinformatics Algorithms/i });
     await expect(allocation).toHaveValue('Electives in Data Science');
     await allocation.selectOption('Machine Learning Foundations');
+    // Reload only after the changed allocation has reached programme storage.
+    await expect.poll(() => page.evaluate(() => {
+      const saved = JSON.parse(localStorage.getItem('basel-plan-v7:data-science') ?? '{}');
+      return saved.s1?.find((entry: { id: string }) => entry.id === 'ML-45401')?.allocatedModule;
+    })).toBe('Machine Learning Foundations');
     await page.reload();
     await expect(page.getByRole('combobox', { name: /Credit allocation for Bioinformatics Algorithms/i }))
       .toHaveValue('Machine Learning Foundations');
@@ -557,6 +574,77 @@ test.describe('Degree accuracy & storage', () => {
     expect(ics).toContain('Bioinformatics Algorithms');
     expect(ics).not.toContain('64323');
   });
+
+  test('ICS TRUST: Zurich wall clock, VTIMEZONE, stable UIDs, VALARM does not move DTSTART', async ({ page }) => {
+    await page.goto('/');
+    const result = await page.evaluate(async () => {
+      const { buildIcs } = await import('/src/ics.ts');
+      const { COURSES } = await import('/src/courses.ts');
+      const lti = COURSES.find((c) => c.id === 'E-69469')!;
+      const thesis = COURSES.find((c) => c.id === 'T-THESIS')!;
+      const hpc = COURSES.find((c) => c.id === 'S-17164')!;
+      const plan = { s1: [lti, thesis], s2: [hpc], s3: [], s4: [] };
+      const thesisOnly = { s1: [thesis], s2: [], s3: [], s4: [] };
+      const fullA = buildIcs(plan as never, 'disclaimer');
+      const fullB = buildIcs(plan as never, 'disclaimer');
+      const s1 = buildIcs(plan as never, 'disclaimer', ['s1']);
+      const skipped = buildIcs(thesisOnly as never, 'disclaimer');
+      const uids = (ics: string) => [...ics.matchAll(/^UID:(.+)$/gm)].map((m) => m[1]);
+      const vevents = (ics: string) =>
+        ics
+          .split('BEGIN:VEVENT')
+          .slice(1)
+          .map((block) => block.split('END:VEVENT')[0]);
+      return {
+        fullA,
+        fullB,
+        s1,
+        skipped,
+        uidsA: uids(fullA),
+        uidsB: uids(fullB),
+        events: vevents(fullA),
+      };
+    });
+
+    expect(result.fullA).toContain('BEGIN:VTIMEZONE');
+    expect(result.fullA).toContain('TZID:Europe/Zurich');
+    expect(result.fullA).toContain('TZNAME:CET');
+    expect(result.fullA).toContain('TZNAME:CEST');
+    expect(result.fullA).toContain('TZOFFSETTO:+0100');
+    expect(result.fullA).toContain('TZOFFSETTO:+0200');
+    expect(result.fullA).not.toMatch(/TZOFFSETTO:[+-](?!0100|0200)\d{4}/);
+
+    // VV 08:15 Tuesday stays 08:15 Basel wall clock — TZID, no trailing Z.
+    expect(result.fullA).toContain('DTSTART;TZID=Europe/Zurich:20260915T081500');
+    expect(result.fullA).toContain('DTEND;TZID=Europe/Zurich:20260915T100000');
+    expect(result.fullA).not.toMatch(/DTSTART;TZID=Europe\/Zurich:\d{8}T\d{6}Z/);
+    expect(result.fullA).not.toMatch(/DTEND;TZID=Europe\/Zurich:\d{8}T\d{6}Z/);
+    const afterTimezone = result.fullA.split('END:VTIMEZONE').pop() ?? '';
+    expect(afterTimezone).not.toMatch(/^DTSTART:/m);
+    expect(afterTimezone).not.toMatch(/^DTEND:/m);
+
+    expect(result.fullA).toMatch(/DTSTAMP:\d{8}T\d{6}Z/);
+    expect(result.uidsA.length).toBeGreaterThan(0);
+    expect(result.uidsA).toEqual(result.uidsB);
+    expect(result.uidsA.join('\n')).not.toMatch(/UTC|GMT|TZID|Europe\/Zurich/i);
+
+    for (const event of result.events) {
+      expect(event).toMatch(/DTSTART;TZID=Europe\/Zurich:\d{8}T\d{6}\r?\n/);
+      expect(event).toContain('BEGIN:VALARM');
+      expect(event).toContain('TRIGGER:-PT10M');
+      const alarm = event.slice(event.indexOf('BEGIN:VALARM'), event.indexOf('END:VALARM'));
+      expect(alarm).not.toContain('DTSTART');
+      expect(alarm).not.toContain('DTEND');
+    }
+
+    expect(result.s1).toContain('DTSTART;TZID=Europe/Zurich:20260915T081500');
+    expect(result.s1).toContain('DTEND;TZID=Europe/Zurich:20260915T100000');
+    expect(result.s1).not.toContain('DTSTART;TZID=Europe/Zurich:20270225T101500');
+    expect(result.fullA).toContain('DTSTART;TZID=Europe/Zurich:20270225T101500');
+
+    expect(result.skipped).toContain('BEGIN:VCALENDAR');
+    expect(result.skipped).not.toContain('BEGIN:VEVENT');
+  });
 });
 
 
@@ -583,12 +671,15 @@ test('finds only clashes sharing an actual meeting date', async ({ page }) => {
       touchGrid: collectDaySessions(touch, 'Wednesday', week, 's2').length,
       nextWeek: findConflicts(touch, 's2', new Date(2027, 2, 8)).length,
       undated: findConflicts(meet(a(), b()), 's2', week).map((x) => x.dateWindow),
+      undatedBeforeTerm: findConflicts(meet(a(), b()), 's2', new Date(2027, 1, 15)).length,
+      undatedAfterTerm: collectDaySessions(meet(a(), b()), 'Wednesday', new Date(2027, 6, 5), 's2').length,
+      undatedWithoutSemester: findConflicts(meet(a(), b()), undefined, new Date(2027, 6, 5)).length,
       message: formatConflictWindow(findConflicts(touch, 's2')[0].dateWindow),
     };
   });
   expect(result).toEqual({
     outsideSemester: 0, disjoint: 0, later: 0, laterGrid: 0,
     touch: [{ from: '2027-03-03', until: '2027-03-03' }], touchGrid: 2,
-    nextWeek: 0, undated: [null], message: '3 Mar',
+    nextWeek: 0, undated: [null], undatedBeforeTerm: 0, undatedAfterTerm: 0, undatedWithoutSemester: 1, message: '3 Mar',
   });
 });

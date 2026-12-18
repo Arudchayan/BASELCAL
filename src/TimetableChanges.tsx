@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { COVERAGE_POLICY, isStaleWatch } from './coveragePolicy';
 import { compareTimetable, officialTimetableLink, timetableSnapshot, timetableStorageKey, type SavedTimetable } from './timetableChange';
 import type { Course, ScheduleSession } from './types';
+import { hasArchivedRegistrationLink } from './registrationNotes';
 
 function SlotList({ slots }: { slots: ScheduleSession[] }) {
   return slots.length ? (
@@ -13,21 +14,27 @@ function SlotList({ slots }: { slots: ScheduleSession[] }) {
   ) : <p>No corresponding slot listed.</p>;
 }
 
-export function TimetableChanges({ programmeId, section, current, saved, onSaved }: {
+export function TimetableChanges({ programmeId, section, current, currentOfferingUrl, saved, onSaved }: {
   programmeId: string;
   section: Pick<Course, 'id' | 'title' | 'url' | 'practicalChoice'>;
   current?: Course;
+  currentOfferingUrl?: string;
   saved: SavedTimetable | null;
   onSaved: (snapshot: SavedTimetable) => void;
 }) {
   const baseline = saved?.section === section.id ? saved : null;
   const [storageError, setStorageError] = useState(false);
-  const sectionLink = officialTimetableLink(section.url);
+  const offeringLink = officialTimetableLink(currentOfferingUrl);
+  const sectionLink = offeringLink ?? officialTimetableLink(section.url);
   const alternate = Boolean(section.practicalChoice);
   const snapshot = alternate || isStaleWatch(section.id) || sectionLink !== officialTimetableLink(current?.url)
     ? null : timetableSnapshot(current);
   const comparison = compareTimetable(baseline, snapshot);
-  const link = alternate ? null : (baseline?.listing ?? sectionLink);
+  // A saved historical listing is not a substitute for a verified current offering.
+  // Snapshot comparison still fails closed when the catalogue does not match it.
+  const link = alternate ? null : (offeringLink ?? baseline?.listing ?? sectionLink);
+  const linkLabel = hasArchivedRegistrationLink({ id: section.id, url: link ?? undefined })
+    ? 'Open archived Spring 2026 timetable listing' : 'Open official timetable listing';
   const verified = snapshot ? current?.timetableVerifiedAt : undefined;
   const catalogueReviewed = COVERAGE_POLICY.lastVerified.date;
 
@@ -74,7 +81,7 @@ export function TimetableChanges({ programmeId, section, current, saved, onSaved
           <SlotList slots={comparison.after} />
         </>
       )}
-      {link && <p><a href={link} target="_blank" rel="noreferrer">Open official timetable listing</a></p>}
+      {link && <p><a href={link} target="_blank" rel="noreferrer">{linkLabel}</a></p>}
     </details>
   );
 }

@@ -1,3 +1,4 @@
+import { DEFAULT_START_TERM, type StartTerm } from './semesterCalendar.ts';
 import type { Course, ScheduleSession, SemesterId } from './types';
 import { addDays, parseIsoDate, sessionExportRange, toIsoDate } from './scheduleDates.ts';
 import { parseClockRange } from './time.ts';
@@ -82,20 +83,20 @@ const MEETING_DAYS: readonly string[] = [...WEEKDAYS, ...WEEKEND_DAYS];
 
 type SessionWindow = { start: Date | null; until: Date | null };
 
-function meetingWindow(session: ScheduleSession, semester?: SemesterId): SessionWindow | null {
-  if (semester) return sessionExportRange(session, semester);
+function meetingWindow(session: ScheduleSession, semester?: SemesterId, startTerm?: StartTerm): SessionWindow | null {
+  if (semester) return sessionExportRange(session, semester, startTerm);
   const start = parseIsoDate(session.from);
   const until = parseIsoDate(session.until);
   return start && until && start > until ? null : { start, until };
 }
 
 /** The actual scheduled weekday, not any overlap with the Monday–Sunday window. */
-export function sessionMeetsInWeek(session: ScheduleSession, weekMonday: Date, semester?: SemesterId): boolean {
+export function sessionMeetsInWeek(session: ScheduleSession, weekMonday: Date, semester?: SemesterId, startTerm: StartTerm = DEFAULT_START_TERM): boolean {
   const day = MEETING_DAYS.indexOf(session.day);
   if (day < 0) return false;
-  if (!parseIsoDate(session.from) && !parseIsoDate(session.until)) return true;
+  if (!semester && !parseIsoDate(session.from) && !parseIsoDate(session.until)) return true;
   const date = addDays(weekMonday, day);
-  const window = meetingWindow(session, semester);
+  const window = meetingWindow(session, semester, startTerm);
   return window !== null && (!window.start || date >= window.start) && (!window.until || date <= window.until);
 }
 
@@ -120,13 +121,14 @@ export function collectDaySessions(
   day: string,
   weekMonday?: Date | null,
   semester?: SemesterId,
+  startTerm?: StartTerm,
 ): TimedSession[] {
   const out: TimedSession[] = [];
   for (const course of courses) {
     // Synthetic contracts/thesis have empty schedule → naturally excluded, no clash
     for (const sess of course.schedule || []) {
       if (sess.day !== day) continue;
-      if (weekMonday && !sessionMeetsInWeek(sess, weekMonday, semester)) continue;
+      if (weekMonday && !sessionMeetsInWeek(sess, weekMonday, semester, startTerm)) continue;
       const range = parseTimeRange(sess.time);
       if (!range) continue;
       // Include sessions even outside 08–19 so they appear in conflict reports
@@ -159,6 +161,7 @@ export function findConflicts(
   semester?: SemesterId,
   weekMonday?: Date,
   allSessionPairs = false,
+  startTerm?: StartTerm,
 ): ConflictPair[] {
   const pairs: ConflictPair[] = [];
   const seen = new Set<string>();
@@ -166,9 +169,9 @@ export function findConflicts(
   const plannedDays = new Set(courses.flatMap((course) => (course.schedule ?? []).map((session) => session.day)));
   for (const [index, day] of MEETING_DAYS.entries()) {
     if (!plannedDays.has(day)) continue;
-    const sessions = collectDaySessions(courses, day, weekMonday, semester);
+    const sessions = collectDaySessions(courses, day, weekMonday, semester, startTerm);
     const weekday = (index + 1) % 7; // Date: Sunday is 0.
-    const windows = sessions.map((session) => meetingWindow(session, semester));
+    const windows = sessions.map((session) => meetingWindow(session, semester, startTerm));
     for (let i = 0; i < sessions.length; i++) {
       for (let j = i + 1; j < sessions.length; j++) {
         const a = sessions[i];

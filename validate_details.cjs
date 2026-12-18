@@ -6,10 +6,14 @@
  *   npm run validate:details:live
  *   node validate_details.cjs --plan   # example outline + student overlay only
  */
+const { parseValidationDetail } = require('./vv_parsers.cjs');
 const fs = require('fs');
 const path = require('path');
 // Same parser the timetable, clash detection and ICS export use.
 const { parseClockRange } = require('./src/time.ts');
+const { campusPlaceForRoom } = require('./src/campusLocations.ts');
+
+const { createPrerequisiteMatcher } = require('./src/prerequisites.ts');
 
 const LIVE = process.argv.includes('--live');
 const PLAN_ONLY = process.argv.includes('--plan');
@@ -138,33 +142,7 @@ async function fetchLiveDetails(vvIds) {
       waitUntil: 'networkidle',
       timeout: 60000,
     });
-    details[vvId] = await page.evaluate(() => {
-      const tableValues = (root) => {
-        const values = {};
-        for (const row of root?.querySelectorAll('tr') || []) {
-          const cells = [...row.querySelectorAll('th,td')];
-          if (cells.length >= 2) values[cells[0].innerText.trim()] = cells[1].innerText.trim();
-        }
-        return values;
-      };
-      const event = tableValues(document.querySelector('#event'));
-      const conditions = tableValues(document.querySelector('#cond'));
-      const schedule = [...document.querySelectorAll('#room .table-interval tbody tr')]
-        .map((row) => {
-          const cells = [...row.querySelectorAll('td')].map((cell) => cell.innerText.trim());
-          if (cells.length < 4 || !cells[1] || !cells[2]) return null;
-          const [start, end] = cells[2].split('-').map((value) => value.trim().replace('.', ':'));
-          return { day: cells[1], time: `${start} - ${end}`, room: cells[3] || 'see VV' };
-        })
-        .filter(Boolean);
-      return {
-        frequency: event['Course frequency'] || null,
-        lecturers: event.Lecturers || null,
-        language: conditions['Language of instruction'] || null,
-        title: document.querySelector('h1, .page-header h1, title')?.innerText?.trim() || null,
-        schedule,
-      };
-    });
+    details[vvId] = await page.evaluate(parseValidationDetail);
     console.log(`  · live ${vvId}`);
   }
   await browser.close();
@@ -185,6 +163,10 @@ async function fetchLiveDetails(vvIds) {
     pass(`Catalog detail snapshot ${String(catalogSnap.fetchedAt || '').slice(0, 10)} (${catalogSnap.ok || 0} pages)`);
   }
   const courses = loadCourses();
+  const matchPrerequisites = createPrerequisiteMatcher(courses);
+  const withText = courses.filter(course => course.prerequisites?.trim());
+  const unmatched = withText.filter(course => matchPrerequisites(course).length === 0);
+  console.log(`  Prerequisite coverage (informational): ${unmatched.length}/${withText.length} texts contain no unambiguous catalogue reference.`);
 
   // Every catalogue session time must parse with the shared clock-range
   // parser, or the app would silently drop it from the timetable, clash
@@ -272,6 +254,10 @@ async function fetchLiveDetails(vvIds) {
 
   pass(`Compared ${compared} courses with official VV snapshots`);
   pass(`${scheduled} of those have catalog timetable slots`);
+  const unmapped = targets.flatMap(course => course.schedule || [])
+    .filter(session => !campusPlaceForRoom(session.room ?? '')).length;
+  console.log(`  ${unmapped} catalog schedule slots have no mapped campus coordinates (no transfer estimate).`);
+
   if (noOfficial && PLAN_ONLY) {
     warn(`${noOfficial} planned courses have no Fall 2026 module-tree snapshot`);
   } else if (noOfficial) {

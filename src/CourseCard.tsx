@@ -1,19 +1,28 @@
+import { useStartTerm } from './startTermContext';
+import { semestersFor } from './semesterCalendar';
+import { PrerequisiteHints } from './PrerequisiteHints';
+import type { PrerequisiteHint } from './prerequisites';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { Draggable } from '@hello-pangea/dnd';
 import { AlertCircle, Maximize2, Plus, StickyNote, X, Zap } from 'lucide-react';
 import { getModuleDiscrepancy, isDisputedModule } from './coveragePolicy';
 import { parseOffering, primaryMismatchMessage } from './offering';
 import { isStaleWatch } from './coveragePolicy';
-import { creditModule, eligibleModulesFor, SEMESTERS, type Course, type CourseModule, type SemesterId } from './types';
+import { creditModule, eligibleModulesFor, type Course, type CourseModule, type SemesterId } from './types';
 import { getModuleColor } from './moduleColor';
 import { courseFullLabel } from './courseLabel';
+import { hasArchivedRegistrationLink, registrationNoteFor } from './registrationNotes';
 
 type CourseCardProps = {
   course: Course;
   index: number;
   isPlanned: boolean;
   currentSemId?: SemesterId;
+  prerequisiteHints?: PrerequisiteHint[];
+  onDismissPrerequisites?: () => void;
   onRemove?: () => void;
+  completed?: boolean;
+  onToggleCompleted?: () => void;
   noteText?: string;
   onNoteChange?: (text: string) => void;
   onShowDetails: () => void;
@@ -28,7 +37,11 @@ function CourseCardInner({
   index,
   isPlanned,
   currentSemId,
+  prerequisiteHints,
+  onDismissPrerequisites,
   onRemove,
+  completed,
+  onToggleCompleted,
   noteText,
   onNoteChange,
   onShowDetails,
@@ -37,6 +50,7 @@ function CourseCardInner({
   onAllocationChange,
   onMoveToSemester,
 }: CourseCardProps) {
+  const startTerm = useStartTerm();
   const [copyToast, setCopyToast] = useState<string | null>(null);
   const [noteOpen, setNoteOpen] = useState(false);
   // Keep note draft local so typing does not re-render the full DnD board every keystroke
@@ -44,7 +58,10 @@ function CourseCardInner({
   const draftRef = useRef(draftNote);
   const flushTimer = useRef<number | null>(null);
   const mismatchWarning =
-    isPlanned && currentSemId ? primaryMismatchMessage(course, currentSemId) : null;
+    isPlanned && currentSemId ? primaryMismatchMessage(course, currentSemId, startTerm) : null;
+  const registration = registrationNoteFor(course, isPlanned ? currentSemId : undefined, startTerm);
+  const officialLabel = !registration && hasArchivedRegistrationLink(course)
+    ? 'opens archived Spring 2026 listing' : 'opens official course page';
   const offering = parseOffering(course.when);
   const disputed = isDisputedModule(course.id);
   const discrepancy = disputed ? getModuleDiscrepancy(course.id) : undefined;
@@ -159,6 +176,12 @@ function CourseCardInner({
             boxShadow: snapshot.isDragging ? '0 12px 32px -8px var(--glass-shadow)' : undefined,
           }}
         >
+          {onToggleCompleted && (
+            <button type="button" className="btn btn--ghost" aria-pressed={completed}
+              aria-label={`Completed: ${courseFullLabel(course)}`} onClick={onToggleCompleted} onPointerDown={(event) => event.stopPropagation()}>
+              {completed ? '✓ Completed' : 'Mark completed'}
+            </button>
+          )}
           {isPlanned && onRemove && (
             <button
               onClick={onRemove}
@@ -255,7 +278,7 @@ function CourseCardInner({
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, paddingRight: 26 }}>
             <h4 style={{ margin: 0, fontSize: 13.5, lineHeight: 1.35, fontWeight: 600 }}>
               <a
-                href={course.url || 'https://vorlesungsverzeichnis.unibas.ch'}
+                href={registration?.url || course.url || 'https://vorlesungsverzeichnis.unibas.ch'}
                 target="_blank"
                 rel="noopener noreferrer"
                 onPointerDown={(e) => e.stopPropagation()}
@@ -267,8 +290,8 @@ function CourseCardInner({
                   alignItems: 'baseline',
                   gap: 5,
                 }}
-                title={`${courseFullLabel(course)} — opens official course page`}
-                aria-label={`${course.title} (opens official course page)`}
+                title={`${courseFullLabel(course)} — ${officialLabel}`}
+                aria-label={`${course.title} (${officialLabel})`}
               >
                 {course.title}
                 <Zap size={11} style={{ color: 'var(--text-muted)', flexShrink: 0, alignSelf: 'center' }} aria-hidden />
@@ -295,6 +318,12 @@ function CourseCardInner({
               <Maximize2 size={13} />
             </button>
           </div>
+
+          {registration && (
+            <p style={{ margin: '6px 0', fontSize: 11, color: 'var(--text-secondary)' }}>
+              <strong>Registration note:</strong> {registration.cap} places. Attend the first meeting to confirm registration.
+            </p>
+          )}
 
           {copyToast && (
             <div style={{ fontSize: 10.5, color: 'var(--ok)', marginTop: 4 }}>{copyToast}</div>
@@ -391,7 +420,7 @@ function CourseCardInner({
                 onClick={(e) => e.stopPropagation()}
                 style={{ flex: 1, minWidth: 0, fontSize: 11, padding: '4px 6px', minHeight: 32 }}
               >
-                {SEMESTERS.map((sem) => (
+                {semestersFor(startTerm).map((sem) => (
                   <option key={sem.id} value={sem.id}>
                     {sem.id.toUpperCase()}
                     {sem.id === currentSemId ? ' · here' : ''}
@@ -400,6 +429,8 @@ function CourseCardInner({
               </select>
             </label>
           )}
+
+          <PrerequisiteHints hints={prerequisiteHints} onDismiss={onDismissPrerequisites} />
 
           {mismatchWarning && (
             <div
