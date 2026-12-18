@@ -1,8 +1,9 @@
+import { DEFAULT_START_TERM, semesterPeriod, type StartTerm } from './semesterCalendar';
 import type { PlanState, SemesterId } from './types';
 import { SEMESTER_IDS } from './types';
 import { addDays, mondayOfWeek, semesterRange, sessionExportRange, toIsoDate } from './scheduleDates';
 import { parseClockRange } from './time';
-export { SEMESTER_RANGES, semesterRange, sessionExportRange } from './scheduleDates';
+export { semesterRange, sessionExportRange } from './scheduleDates';
 
 const DAY_TO_VEVENT: Record<string, string> = {
   Monday: 'MO',
@@ -97,6 +98,7 @@ function icsEscape(text: string): string {
 
 export type BuildIcsOptions = {
   sems?: SemesterId[];
+  startTerm?: StartTerm;
   /** When set, only emit events for these planned course ids. */
   courseIds?: readonly string[];
 };
@@ -110,6 +112,8 @@ export function buildIcs(
     ? { sems: semsOrOptions }
     : semsOrOptions;
   const sems = options.sems ?? SEMESTER_IDS;
+  const startTerm = options.startTerm ?? DEFAULT_START_TERM;
+  const provisional = sems.filter(sem => semesterPeriod(sem, startTerm).provisional);
   const courseIdFilter = options.courseIds?.length ? new Set(options.courseIds) : null;
   const now = new Date();
   const lines: string[] = [
@@ -119,6 +123,11 @@ export function buildIcs(
     'CALSCALE:GREGORIAN',
     `X-WR-CALNAME:UniBasel DS Planner`,
     `X-WR-TIMEZONE:${TZID}`,
+    ...(startTerm === DEFAULT_START_TERM ? [] : [
+      `X-BASELCAL-START-TERM:${startTerm}`,
+      'X-BASELCAL-SCHEDULE:Planning estimate; verify course meetings with the official listing',
+    ]),
+    ...(provisional.length ? [`X-BASELCAL-PROVISIONAL:${provisional.map(sem => semesterPeriod(sem, startTerm).term).join(',')}; unpublished periods omitted`] : []),
     ...VTIMEZONE,
   ];
   const uidSeen = new Map<string, number>();
@@ -134,11 +143,11 @@ export function buildIcs(
         const times = parseClockRange(session.time);
         const byDay = DAY_TO_VEVENT[session.day];
         if (!times || !byDay) continue;
-        const range = sessionExportRange(session, sem);
+        const range = sessionExportRange(session, sem, startTerm);
         if (!range) continue;
         const first = firstDateOnDay(range.start, session.day);
         if (!first || first > range.until) continue;
-        const uidKey = `${course.id}-${byDay}-${times.from.replace(':', '')}-${times.to.replace(':', '')}`;
+        const uidKey = `${startTerm === DEFAULT_START_TERM ? '' : startTerm + '-'}${course.id}-${byDay}-${times.from.replace(':', '')}-${times.to.replace(':', '')}`;
         const occurrence = (uidSeen.get(uidKey) ?? 0) + 1;
         uidSeen.set(uidKey, occurrence);
         const summary = course.code === 'Learning contract' ? course.title : `${course.code} — ${course.title}`;
@@ -152,7 +161,7 @@ export function buildIcs(
           'SEQUENCE:0',
           `SUMMARY:${icsEscape(summary)}`,
           `LOCATION:${icsEscape(session.room || '')}`,
-          `DESCRIPTION:${icsEscape(`${course.code} · ${course.cp} CP · ${sem.toUpperCase()} · ${course.module}\n${disclaimer}`)}`,
+          `DESCRIPTION:${icsEscape(`${course.code} · ${course.cp} CP · ${sem.toUpperCase()} · ${course.module}\n${disclaimer}${startTerm === DEFAULT_START_TERM ? '' : '\nPlanning estimate; confirm this course meeting in the official listing.'}`)}`,
           'BEGIN:VALARM',
           'TRIGGER:-PT10M',
           'ACTION:DISPLAY',
@@ -197,8 +206,10 @@ export function downloadIcs(
 }
 
 /** Default timetable week: today if inside the semester, otherwise semester start Monday. */
-export function defaultTimetableWeek(sem: SemesterId, today = new Date()): Date {
-  const { start, until } = semesterRange(sem);
+export function defaultTimetableWeek(sem: SemesterId, today = new Date(), startTerm?: StartTerm): Date {
+  const period = semesterRange(sem, startTerm);
+  if (!period) return mondayOfWeek(today);
+  const { start, until } = period;
   const day = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   if (day >= start && day <= until) return mondayOfWeek(day);
   return mondayOfWeek(start);

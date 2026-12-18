@@ -169,8 +169,20 @@ test.describe('Degree accuracy & storage', () => {
     await expect(sem3.getByText(/Machine Learning Project \(6 CP\)/i)).toHaveCount(0);
     const sem4 = page.locator('.semester-grid .glass-panel').filter({ hasText: /Sem 4/ }).first();
     await expect(sem4.getByText(/Master’s thesis/i)).toBeVisible();
-    await expect(page.getByText(/80 taught-module CP are complete before Semester 4/i)).toBeVisible();
+    await expect(page.getByText(/80 taught-module CP are planned before Semester 4/i)).toBeVisible();
     await expect(page.getByText(/remaining 4 taught-module CP/i)).toBeVisible();
+    await expect(page.getByText(/marked 0 taught-module CP completed/i)).toBeVisible();
+    await expect(page.getByText('All degree buckets satisfied (120 CP).')).toBeVisible();
+    await page.evaluate(() => {
+      const plan = JSON.parse(localStorage.getItem('basel-plan-v7:data-science')!);
+      const taught = [...plan.s1, ...plan.s2, ...plan.s3]
+        .map((item: string | { id: string }) => typeof item === 'string' ? item : item.id)
+        .filter((id: string) => id !== 'T-PREP' && id !== 'E-20901');
+      localStorage.setItem('basel-completed-v1:data-science', JSON.stringify(Object.fromEntries(taught.map((id: string) => [id, true]))));
+    });
+    await page.reload();
+    await expect(page.getByText(/marked 76 taught-module CP completed/i)).toBeVisible();
+    await expect(page.getByText('All degree buckets satisfied (120 CP).')).toBeVisible();
   });
 
   test('spring-only course in Fall shows offering mismatch', async ({ page }) => {
@@ -243,6 +255,11 @@ test.describe('Degree accuracy & storage', () => {
     const allocation = page.getByRole('combobox', { name: /Credit allocation for Bioinformatics Algorithms/i });
     await expect(allocation).toHaveValue('Electives in Data Science');
     await allocation.selectOption('Machine Learning Foundations');
+    // Reload only after the changed allocation has reached programme storage.
+    await expect.poll(() => page.evaluate(() => {
+      const saved = JSON.parse(localStorage.getItem('basel-plan-v7:data-science') ?? '{}');
+      return saved.s1?.find((entry: { id: string }) => entry.id === 'ML-45401')?.allocatedModule;
+    })).toBe('Machine Learning Foundations');
     await page.reload();
     await expect(page.getByRole('combobox', { name: /Credit allocation for Bioinformatics Algorithms/i }))
       .toHaveValue('Machine Learning Foundations');
@@ -583,12 +600,15 @@ test('finds only clashes sharing an actual meeting date', async ({ page }) => {
       touchGrid: collectDaySessions(touch, 'Wednesday', week, 's2').length,
       nextWeek: findConflicts(touch, 's2', new Date(2027, 2, 8)).length,
       undated: findConflicts(meet(a(), b()), 's2', week).map((x) => x.dateWindow),
+      undatedBeforeTerm: findConflicts(meet(a(), b()), 's2', new Date(2027, 1, 15)).length,
+      undatedAfterTerm: collectDaySessions(meet(a(), b()), 'Wednesday', new Date(2027, 6, 5), 's2').length,
+      undatedWithoutSemester: findConflicts(meet(a(), b()), undefined, new Date(2027, 6, 5)).length,
       message: formatConflictWindow(findConflicts(touch, 's2')[0].dateWindow),
     };
   });
   expect(result).toEqual({
     outsideSemester: 0, disjoint: 0, later: 0, laterGrid: 0,
     touch: [{ from: '2027-03-03', until: '2027-03-03' }], touchGrid: 2,
-    nextWeek: 0, undated: [null], message: '3 Mar',
+    nextWeek: 0, undated: [null], undatedBeforeTerm: 0, undatedAfterTerm: 0, undatedWithoutSemester: 1, message: '3 Mar',
   });
 });

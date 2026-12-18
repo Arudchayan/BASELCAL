@@ -1,3 +1,4 @@
+import type { StartTerm } from './semesterCalendar';
 import type { ProgrammeId } from './degrees/types';
 import type { PlanState } from './types';
 import {
@@ -5,6 +6,7 @@ import {
   importPlanPayload,
   rehydratePlanDetailed,
   type PlanImportResult,
+  type CompletedCourses,
   type RehydrateResult,
 } from './planStorage';
 
@@ -52,8 +54,10 @@ export function buildShareUrl(
   plan: PlanState,
   programmeId: ProgrammeId,
   admissionTarget: number,
+  completed?: CompletedCourses,
+  startTerm?: StartTerm,
 ): string {
-  const payload = toBase64Url(JSON.stringify(exportPlanPayload(plan, programmeId, admissionTarget)));
+  const payload = toBase64Url(JSON.stringify(exportPlanPayload(plan, programmeId, admissionTarget, completed, startTerm)));
   const { origin, pathname, search } = window.location;
   return `${origin}${pathname}${search}${HASH_PREFIX}${payload}`;
 }

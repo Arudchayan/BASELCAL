@@ -1,10 +1,15 @@
-import { useMemo, useRef, useState } from 'react';
-import { QRCodeSVG } from 'qrcode.react';
+import { OptionalPanel } from './OptionalPanel';
+import { useStartTerm } from './startTermContext';
+import { semestersFor } from './semesterCalendar';
+import { lazy, useMemo, useRef, useState } from 'react';
 import { buildShareUrl, isShareUrlTooLong, MAX_SHARE_URL_LENGTH } from './share';
 import { courseFullLabel } from './courseLabel';
 import type { ProgrammeId } from './degrees/types';
-import { SEMESTERS, type PlanState } from './types';
+import type { PlanState } from './types';
+import type { CompletedCourses } from './planStorage';
 import { useFocusTrap } from './useFocusTrap';
+
+const QRCodeSVG = lazy(() => import('qrcode.react').then(({ QRCodeSVG }) => ({ default: QRCodeSVG })));
 
 interface ShareModalProps {
   plan: PlanState;
@@ -13,24 +18,28 @@ interface ShareModalProps {
   onClose: () => void;
   onNotify: (message: string) => void;
   /** Fallback when the link would exceed MAX_SHARE_URL_LENGTH — downloads the full JSON instead. */
-  onExportJson: () => void;
+  onExportJson: (includeCompletion: boolean) => void;
+  completed: CompletedCourses;
 }
 
 /**
  * Share dialog: previews the unsigned v1 blob (placements, allocations, Zulassungsbescheid).
  * Notes and wishlist stay in this browser — they are not in the link or JSON export.
  */
-export function ShareModal({
+export default function ShareModal({
   plan,
   programmeId,
   admissionTarget,
   onClose,
   onNotify,
   onExportJson,
+  completed,
 }: ShareModalProps) {
+  const startTerm = useStartTerm();
+  const [includeCompletion, setIncludeCompletion] = useState(false);
   const url = useMemo(
-    () => buildShareUrl(plan, programmeId, admissionTarget),
-    [admissionTarget, plan, programmeId],
+    () => buildShareUrl(plan, programmeId, admissionTarget, includeCompletion ? completed : undefined, startTerm),
+    [admissionTarget, plan, programmeId, completed, includeCompletion, startTerm],
   );
   const tooLong = isShareUrlTooLong(url);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -51,7 +60,7 @@ export function ShareModal({
     }
   };
 
-  const sections = SEMESTERS.map((sem) => {
+  const sections = semestersFor(startTerm).map((sem) => {
     const courses = plan[sem.id] ?? [];
     const cp = courses.reduce((n, c) => n + (c.cp ?? 0), 0);
     return { sem, courses, cp };
@@ -84,6 +93,14 @@ export function ShareModal({
           this browser — they are not written into the link or the JSON file.
         </p>
 
+        <label className="micro">
+          <input type="checkbox" checked={includeCompletion} onChange={(event) => {
+            setIncludeCompletion(event.target.checked);
+            setCopied(false);
+          }} />
+          {tooLong ? 'Include completion in JSON instead' : 'Include completion in share link'}
+        </label>
+
         <div className="share-cols">
           <div className="share-preview">
             {sections.map(({ sem, courses, cp }) => (
@@ -113,14 +130,16 @@ export function ShareModal({
                   and chat apps, and the QR code would be unscannable). Send the JSON file instead
                   — same v1 blob as the link (plan, programme, admission target, unofficial disclaimer).
                 </p>
-                <button type="button" className="btn" onClick={onExportJson}>
+                <button type="button" className="btn" onClick={() => onExportJson(includeCompletion)}>
                   Download plan JSON
                 </button>
               </>
             ) : (
               <>
                 <div style={{ background: '#fff', padding: 10, borderRadius: 8 }}>
-                  <QRCodeSVG value={url} size={150} bgColor="#ffffff" fgColor="#000000" aria-label="QR code for the share link" />
+                  <OptionalPanel name="QR code">
+                    <QRCodeSVG value={url} size={150} bgColor="#ffffff" fgColor="#000000" aria-label="QR code for the share link" />
+                  </OptionalPanel>
                 </div>
                 <button type="button" className="btn" onClick={() => void copyLink()}>
                   {copied ? 'Copied ✓' : 'Copy link'}

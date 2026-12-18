@@ -15,6 +15,7 @@ async function openTimetableWithPlan(page: Page, plan: SeedPlan) {
   await page.goto('/');
   await page.getByRole('button', { name: 'Timetable view' }).click();
   await expect(page.getByRole('heading', { name: 'Weekly Timetable Preview' })).toBeVisible();
+  await page.getByRole('button', { name: 'Show campus map and route' }).click();
 }
 
 test.describe('timetable and campus route consistency', () => {
@@ -118,4 +119,40 @@ test('shows imported weekend clashes in the grid and mobile agenda only when act
   const sundaySection = agenda.locator('section').filter({ has: page.getByRole('heading', { name: 'Sunday' }) });
   await sundaySection.getByRole('button', { name: /^Details for Analysis I/ }).click();
   await expect(page.getByRole('dialog').getByText('This course has a weekend session.')).toBeVisible();
+});
+
+test('undated imported meetings and clashes stay inside teaching weeks on desktop and mobile', async ({ page }) => {
+  const thursday = { day: 'Thursday', time: '10:00 - 12:00', room: 'Synthetic room' };
+  await page.route('**/api/unical-resolve', (route) => route.fulfill({
+    json: { events: [
+      { vvId: '302796', schedule: [thursday] },
+      { vvId: '302775', schedule: [{ ...thursday, time: '11:00 - 13:00' }] },
+    ] },
+  }));
+  await page.route(/^https:\/\//, (route) => route.abort());
+  await openTimetableWithPlan(page, { s1: ['AD-10489-1'] });
+  await page.getByRole('button', { name: 'Import UniCal calendar link' }).click();
+  await page.getByLabel('UniCal URL').fill('https://unical.unibas.ch/calendar?e=00302796,00302775');
+  await page.getByRole('button', { name: 'Preview match' }).click();
+  await expect(page.getByText(/2 courses matched/i)).toBeVisible();
+  await page.getByRole('button', { name: 'Replace Sem 1' }).click();
+  await page.getByRole('dialog', { name: /Replace Sem 1 with .* UniCal course/ })
+    .getByRole('button', { name: 'Replace Sem 1' }).click();
+
+  const week = page.getByLabel('Timetable week date');
+  const clashes = page.getByText(/Thursday:.*overlaps/);
+  const grid = page.locator('.tt-session--conflict');
+  await week.fill('2026-09-07');
+  await expect(clashes).toHaveCount(0);
+  await expect(grid).toHaveCount(0);
+  await week.fill('2026-09-14');
+  await expect(clashes).toBeVisible();
+  await expect(grid).toHaveCount(2);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const agenda = page.locator('.timetable-agenda');
+  await expect(agenda.getByText('Synthetic room', { exact: true })).toHaveCount(2);
+  await week.fill('2027-01-04');
+  await expect(clashes).toHaveCount(0);
+  await expect(agenda.getByText('Synthetic room', { exact: true })).toHaveCount(0);
 });
