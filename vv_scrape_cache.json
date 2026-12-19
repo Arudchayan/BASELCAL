@@ -1400,11 +1400,11 @@
     "code": "58920",
     "id": "E-58920",
     "status": "ok",
-    "vvId": "298058",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=298058",
+    "vvId": "306209",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306209",
     "title": "Causal Inference for Policy Evaluation",
     "cp": 6,
-    "semester": "2025005ss 2026",
+    "semester": "spring semester 2027",
     "format": "Colloquium",
     "lecturers": "Mario Bernasconi, Conny Wunsch",
     "description": "Does welfare spending reduce poverty? Does a minimum wage destroy jobs? Does trade liberalisation increase inequality? Does development aid really help poor countries? Do longer sentences reduce crime? Do workers and consumers respond to tax incentives? Do open-plan offices harm worker productivity? Policy makers, firms and economists around the globe are confronted with such questions on a daily basis and effective measures can only be designed with good answers. Measuring and understanding the causal effect of policies and other measures economic agents use is now more important than ever in any field, from development to labour, from finance to education and beyond. This course offers students a comprehensive understanding of the state-of-the-art techniques for causal analysis and how they should be applied in practice.\n\nQuantifying causal effects in a credible way is very challenging and the econometric methods for causal analysis provide the necessary toolkit. This course covers the main methods for causal analysis with a focus on understanding how causality can be established. The objective of this course is to enable students to understand and apply these methods. Methodologically, the course covers the following:\n\n1. Introduction to causal analysis\n2. The potential outcome model\n3. Identification versus estimation\n4. Method 1: Exploiting rich data to handle endogeneity issues\n5. Method 2: Exploiting policy changes with a difference-in-differences approach\n5. Method 3: Exploiting exogenous variation with an instrumental variable\n6. Method 4: Exploiting policy discontinuities with a regression discontinuity design\n\nFor each method, the course also covers an overview of important extensions.\n\nWe start with the theoretical econometric foundations of each method and discuss the assumptions that allow the researcher to estimate a causal effect. Next, we discuss a research paper that applies the method and is easy to understand by students from different backgrounds to obtain a deeper understanding of what the assumptions mean and how an actual application looks like. In the last step, we implement the method with real data in the PC lab. Making the step from theoretical knowledge of an econometric method to actually applying it to a specific question with real data often proves very challenging. Also, presenting results in a meaningful way is important for making sure that the empirical evidence provided is a useful input, e.g. for policy makers. Therefore, students in this course also learn how to validate data, how to select the estimation sample, how to prepare the data for later analysis, how to produce and interpret relevant descriptive statistics, how to conduct the empirical analysis, how to present and interpret the results and how to provide supporting evidence for the validity of the chosen methodology.",
@@ -1412,7 +1412,85 @@
     "exam": "record of achievement — The final grade will be based on several small bi-weekly assignments between lab sessions on the one hand, and a bigger final assignment after the last session on the other hand. The bi-weekly assignments will consist of smaller coding exercises and some open questions. For the larger final assignment, students will receive data with which they have to apply one or more of the methods covered in class. Depending on class size, assignments will be conducted in groups of 1-3 students.",
     "lang": "English",
     "frequency": "Every spring sem.",
-    "schedule": []
+    "schedule": [
+      {
+        "day": "Monday",
+        "time": "08:45 - 13:00",
+        "room": "Juristische Fakultät, Pro Iure Auditorium EG.44",
+        "from": "2027-02-01",
+        "until": "2027-02-01"
+      },
+      {
+        "day": "Tuesday",
+        "time": "08:45 - 13:00",
+        "room": "Juristische Fakultät, Pro Iure Auditorium EG.44",
+        "from": "2027-02-02",
+        "until": "2027-02-02"
+      },
+      {
+        "day": "Wednesday",
+        "time": "08:45 - 13:00",
+        "room": "Juristische Fakultät, Pro Iure Auditorium EG.44",
+        "from": "2027-02-03",
+        "until": "2027-02-03"
+      },
+      {
+        "day": "Thursday",
+        "time": "08:45 - 13:00",
+        "room": "Juristische Fakultät, Pro Iure Auditorium EG.44",
+        "from": "2027-02-04",
+        "until": "2027-02-04"
+      },
+      {
+        "day": "Tuesday",
+        "time": "16:15 - 17:45",
+        "room": "Wirtschaftswissenschaftliche Fakultät, Grosses PC-Labor S18 HG.37",
+        "from": "2027-03-02",
+        "until": "2027-03-02"
+      },
+      {
+        "day": "Tuesday",
+        "time": "16:15 - 19:45",
+        "room": "Wirtschaftswissenschaftliche Fakultät, Grosses PC-Labor S18 HG.37",
+        "from": "2027-03-09",
+        "until": "2027-03-09"
+      },
+      {
+        "day": "Tuesday",
+        "time": "16:15 - 19:45",
+        "room": "Wirtschaftswissenschaftliche Fakultät, Grosses PC-Labor S18 HG.37",
+        "from": "2027-03-23",
+        "until": "2027-03-23"
+      },
+      {
+        "day": "Tuesday",
+        "time": "16:15 - 19:45",
+        "room": "Wirtschaftswissenschaftliche Fakultät, Grosses PC-Labor S18 HG.37",
+        "from": "2027-04-06",
+        "until": "2027-04-06"
+      },
+      {
+        "day": "Tuesday",
+        "time": "16:15 - 19:45",
+        "room": "Wirtschaftswissenschaftliche Fakultät, Grosses PC-Labor S18 HG.37",
+        "from": "2027-04-20",
+        "until": "2027-04-20"
+      },
+      {
+        "day": "Tuesday",
+        "time": "16:15 - 19:45",
+        "room": "Wirtschaftswissenschaftliche Fakultät, Grosses PC-Labor S18 HG.37",
+        "from": "2027-05-04",
+        "until": "2027-05-04"
+      },
+      {
+        "day": "Tuesday",
+        "time": "16:15 - 17:45",
+        "room": "Wirtschaftswissenschaftliche Fakultät, Grosses PC-Labor S18 HG.37",
+        "from": "2027-05-18",
+        "until": "2027-05-18"
+      }
+    ]
   },
   "E-62229": {
     "code": "62229",
