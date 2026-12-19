@@ -1,7 +1,7 @@
 import { DEFAULT_START_TERM, semesterPeriod, type StartTerm } from './semesterCalendar';
 import type { PlanState, SemesterId } from './types';
 import { SEMESTER_IDS } from './types';
-import { addDays, mondayOfWeek, semesterRange, sessionExportRange, toIsoDate, parseIsoDate } from './scheduleDates';
+import { addDays, mondayOfWeek, semesterRange, sessionExportRange, toIsoDate, parseIsoDate, teachingBreakOn } from './scheduleDates';
 import { parseClockRange } from './time';
 export { semesterRange, sessionExportRange } from './scheduleDates';
 
@@ -92,16 +92,6 @@ function firstDateOnDay(from: Date, day: string): Date | null {
   return d;
 }
 
-/** Explicit VV dates use the academic semester, not its shorter lecture window. */
-function academicTermContains(iso: string, period: ReturnType<typeof semesterPeriod>): boolean {
-  if (period.provisional) return false;
-  // The published Basel academic semesters run Feb–Jul and Aug–Jan.
-  const year = Number(period.term.split('-')[1]);
-  return period.season === 'spring'
-    ? iso >= `${year}-02-01` && iso <= `${year}-07-31`
-    : iso >= `${year}-08-01` && iso <= `${year + 1}-01-31`;
-}
-
 function icsEscape(text: string): string {
   return text.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
 }
@@ -124,31 +114,6 @@ export type CalendarPreview = {
   first?: string;
   last?: string;
 };
-
-// Published lecture-free periods and one-day closures:
-// https://www.unibas.ch/en/Studies/In-My-Studies/Dates-Events/Semester-Dates.html
-// https://www.unibas.ch/en/Studies/Before-My-Studies/Dates-Events/No-Lectures.html
-const BREAKS = [
-  ['2026-11-27', '2026-11-27', 'Dies Academicus'],
-  ['2026-12-21', '2027-01-01', 'Christmas break'],
-  ['2027-03-25', '2027-04-02', 'Easter break'],
-  ['2027-05-06', '2027-05-06', 'Ascension Day'],
-  ['2027-05-07', '2027-05-07', 'Friday after Ascension Day'],
-  ['2027-05-17', '2027-05-17', 'Whit Monday'],
-  ['2027-12-27', '2027-12-31', 'Christmas break'],
-  ['2028-03-06', '2028-03-10', 'Basel Carnival'],
-  ['2028-04-13', '2028-04-17', 'Easter break'],
-  ['2028-12-25', '2029-01-01', 'Christmas break'],
-  ['2029-03-29', '2029-04-02', 'Easter break'],
-  ['2029-12-24', '2030-01-01', 'Christmas break'],
-  ['2030-03-11', '2030-03-15', 'Basel Carnival'],
-  ['2030-04-18', '2030-04-22', 'Easter break'],
-  ['2030-12-23', '2031-01-01', 'Christmas break'],
-  ['2031-03-03', '2031-03-07', 'Basel Carnival'],
-  ['2031-04-10', '2031-04-14', 'Easter break'],
-  ['2031-12-22', '2032-01-01', 'Christmas break'],
-  ['2032-03-25', '2032-03-29', 'Easter break'],
-].map(([from, until, label]) => ({ from, until, label }));
 
 function renderCalendar(
   plan: PlanState,
@@ -204,9 +169,7 @@ function renderCalendar(
         const until = parseIsoDate(session.until);
         if (reviewed && (!from || !until)) { omit('Meeting date range is not confirmed'); continue; }
         const oneOff = from && session.from === session.until ? from : null;
-        const range = oneOff
-          ? (academicTermContains(toIsoDate(oneOff), period) ? { start: oneOff, until: oneOff } : null)
-          : sessionExportRange(session, sem, startTerm);
+        const range = sessionExportRange(session, sem, startTerm);
         if (!range) {
           omit(period.provisional ? 'Semester dates are unpublished' : 'Outside the selected semester');
           continue;
@@ -218,10 +181,10 @@ function renderCalendar(
         if (reviewed || oneOff) {
           for (let day = first; day <= range.until; day = addDays(day, 7)) {
             const iso = toIsoDate(day);
-            const closure = BREAKS.find(breakPeriod => iso >= breakPeriod.from && iso <= breakPeriod.until);
+            const closure = teachingBreakOn(iso);
             if (closure) {
               excluded.push(day);
-              breaks.add(`${iso} · ${closure.label}`);
+              breaks.add(`${iso} · ${closure}`);
             } else included.push(iso);
           }
           if (!included.length) { omit('All meetings fall in a teaching break'); continue; }
