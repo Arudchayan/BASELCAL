@@ -66,16 +66,61 @@ function minDate(a: Date, b: Date): Date {
   return a.getTime() <= b.getTime() ? a : b;
 }
 
-/** Effective recurrence window for one session within a plan semester. */
+// Published lecture-free periods and one-day closures:
+// https://www.unibas.ch/en/Studies/In-My-Studies/Dates-Events/Semester-Dates.html
+// https://www.unibas.ch/en/Studies/Before-My-Studies/Dates-Events/No-Lectures.html
+const BREAKS = [
+  ['2026-11-27', '2026-11-27', 'Dies Academicus'],
+  ['2026-12-21', '2027-01-01', 'Christmas break'],
+  ['2027-03-25', '2027-04-02', 'Easter break'],
+  ['2027-05-06', '2027-05-06', 'Ascension Day'],
+  ['2027-05-07', '2027-05-07', 'Friday after Ascension Day'],
+  ['2027-05-17', '2027-05-17', 'Whit Monday'],
+  ['2027-12-27', '2027-12-31', 'Christmas break'],
+  ['2028-03-06', '2028-03-10', 'Basel Carnival'],
+  ['2028-04-13', '2028-04-17', 'Easter break'],
+  ['2028-12-25', '2029-01-01', 'Christmas break'],
+  ['2029-03-29', '2029-04-02', 'Easter break'],
+  ['2029-12-24', '2030-01-01', 'Christmas break'],
+  ['2030-03-11', '2030-03-15', 'Basel Carnival'],
+  ['2030-04-18', '2030-04-22', 'Easter break'],
+  ['2030-12-23', '2031-01-01', 'Christmas break'],
+  ['2031-03-03', '2031-03-07', 'Basel Carnival'],
+  ['2031-04-10', '2031-04-14', 'Easter break'],
+  ['2031-12-22', '2032-01-01', 'Christmas break'],
+  ['2032-03-25', '2032-03-29', 'Easter break'],
+].map(([from, until, label]) => ({ from, until, label }));
+
+export function teachingBreakOn(iso: string): string | undefined {
+  return BREAKS.find(period => iso >= period.from && iso <= period.until)?.label;
+}
+
+/** Explicit VV dates use the academic semester, not its shorter lecture window. */
+function academicTermContains(iso: string, period: ReturnType<typeof semesterPeriod>): boolean {
+  if (period.provisional) return false;
+  // The published Basel academic semesters run Feb–Jul and Aug–Jan.
+  const year = Number(period.term.split('-')[1]);
+  return period.season === 'spring'
+    ? iso >= `${year}-02-01` && iso <= `${year}-07-31`
+    : iso >= `${year}-08-01` && iso <= `${year + 1}-01-31`;
+}
+
+/** Explicit one-offs use the academic term; recurring windows use lecture dates. */
 export function sessionExportRange(
   session: ScheduleSession,
   sem: SemesterId,
   startTerm?: StartTerm,
 ): { start: Date; until: Date } | null {
+  const fromDate = parseIsoDate(session.from);
+  if (fromDate && session.from === session.until) {
+    return academicTermContains(toIsoDate(fromDate), semesterPeriod(sem, startTerm))
+      ? { start: fromDate, until: fromDate }
+      : null;
+  }
   const period = semesterRange(sem, startTerm);
   if (!period) return null;
   const { start: semStart, until: semUntil } = period;
-  const from = parseIsoDate(session.from) ?? semStart;
+  const from = fromDate ?? semStart;
   const until = parseIsoDate(session.until) ?? semUntil;
   const start = maxDate(semStart, from);
   const end = minDate(semUntil, until);

@@ -156,3 +156,31 @@ test('undated imported meetings and clashes stay inside teaching weeks on deskto
   await expect(clashes).toHaveCount(0);
   await expect(agenda.getByText('Synthetic room', { exact: true })).toHaveCount(0);
 });
+
+test('shows all four Spring intensive meetings before the lecture weeks', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.addInitScript(() => {
+    localStorage.setItem('basel-active-programme-v1', 'data-science');
+    localStorage.setItem('basel-plan-v7:data-science', JSON.stringify({ s2: ['E-58920', 'ML-17165'] }));
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Timetable view' }).click();
+  await page.locator('.segmented').getByRole('button', { name: 'Sem 2', exact: true }).click();
+  const week = page.getByLabel('Timetable week date');
+  await week.fill('2027-02-01');
+  const gridCards = page.locator('.tt-session');
+  await expect(gridCards).toHaveCount(4);
+  await expect(gridCards.filter({ hasText: 'Causal Inference' })).toHaveCount(4);
+  for (const card of await gridCards.all()) await expect(card).toHaveAttribute('title', /08:45.*13:00/s);
+  const notMeeting = page.getByText('Not meeting in week of 2027-02-01').locator('..');
+  await expect(notMeeting).toContainText('Machine Learning');
+  await expect(notMeeting).not.toContainText('Causal Inference');
+  await week.fill('2027-02-08');
+  await expect(gridCards).toHaveCount(0);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await week.fill('2027-02-01');
+  const agenda = page.getByLabel('Day-by-day agenda view');
+  await expect(agenda.locator('.timetable-agenda__heading')).toHaveText(['Monday', 'Tuesday', 'Wednesday', 'Thursday']);
+  await expect(agenda.locator('.timetable-agenda__item').filter({ hasText: 'Causal Inference' })).toHaveCount(4);
+});
