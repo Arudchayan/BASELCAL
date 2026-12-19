@@ -31,3 +31,31 @@ it('uses the same dated window for clashes and excludes invalid weekdays and bre
   const easterWeek = parseIsoDate('2027-03-29')!;
   expect(sessionMeetsInWeek(easter, easterWeek, 's2')).toBe(false);
 });
+
+
+it('omits cancelled recurring meetings without changing the adjacent weeks', () => {
+  const courses = ['analysis', 'computing'].map(id => ({ id, schedule: [
+    makeSlot('Friday', '2026-11-20', '2026-12-04'),
+  ] }) as Course);
+  for (const [date, count] of [['2026-11-16', 2], ['2026-11-23', 0], ['2026-11-30', 2]] as const) {
+    const monday = parseIsoDate(date)!;
+    expect(collectDaySessions(courses, 'Friday', monday, 's1')).toHaveLength(count);
+    expect(findConflicts(courses, 's1', monday)).toHaveLength(count / 2);
+  }
+});
+
+it('ignores Easter-only clashes and reports April 7 as the sole real overlap', () => {
+  const courses = (until: string) => ['one', 'two'].map(id => ({ id, schedule: [
+    makeSlot('Wednesday', '2027-03-29', until),
+  ] }) as Course);
+  const easter = parseIsoDate('2027-03-29')!;
+  const april = parseIsoDate('2027-04-05')!;
+  expect(findConflicts(courses('2027-04-02'), 's2', easter)).toEqual([]);
+  expect(findConflicts(courses('2027-04-02'), 's2')).toEqual([]);
+  const mixed = courses('2027-04-09');
+  expect(findConflicts(mixed, 's2', easter)).toEqual([]);
+  expect(findConflicts(mixed, 's2', april)).toHaveLength(1);
+  expect(findConflicts(mixed, 's2')).toMatchObject([
+    { dateWindow: { from: '2027-04-07', until: '2027-04-07' } },
+  ]);
+});
