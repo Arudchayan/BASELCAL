@@ -12,6 +12,7 @@ const idOf = url => {
     return u.origin === ORIGIN && u.pathname.endsWith('/course-directory') && /^\d+$/.test(id) ? id : null;
   } catch { return null; }
 };
+const headingIdentity = heading => String(heading ?? '').trim().match(/^(\d+)-(\d+)\s*-/);
 const clean = value => String(value ?? '').replace(/\s+/g, ' ').trim();
 function slots(rows) {
   return new Set(rows.map(row => {
@@ -24,6 +25,13 @@ function slots(rows) {
 async function check(courses, synthetic, snapshots, modules, read) {
   const targets = new Map();
   const briefs = modules.flat();
+  const sections = new Map();
+  for (const { vvId, section } of briefs) {
+    if (!/^\d+$/.test(section)) continue;
+    const key = String(vvId);
+    if (!sections.has(key)) sections.set(key, new Set());
+    sections.get(key).add(String(section).padStart(2, '0'));
+  }
   const planned = [];
   for (const course of courses) {
     const id = idOf(course.url);
@@ -42,7 +50,12 @@ async function check(courses, synthetic, snapshots, modules, read) {
       const [id, code] = next;
       try {
         const live = await read(id);
-        if (!live || live.heading?.match(/^(\d+)-\d+\s*-/)?.[1] !== code ||
+        const actual = headingIdentity(live?.heading);
+        const expected = new Set(sections.get(id));
+        const recorded = headingIdentity(snapshots[id]?.heading);
+        if (recorded?.[1] === code) expected.add(recorded[2].padStart(2, '0'));
+        if (actual?.[1] !== code || expected.size > 1 ||
+            (expected.size && !expected.has(actual[2].padStart(2, '0'))) ||
             ![live.frequency, live.lecturers, live.description, live.language, live.exam].some(Boolean)) {
           throw new Error('Unexpected course page');
         }
@@ -95,6 +108,10 @@ async function main() {
   const catalog = require('../vv_catalog_details.json');
   const manifest = require('../vv_module_manifest.json');
   const policy = require('../coverage_policy.json');
+  const snapshots = { ...catalog.details };
+  for (const [id, detail] of Object.entries(manifest.details)) {
+    snapshots[id] = { ...snapshots[id], ...detail };
+  }
   const courses = JSON.parse(fs.readFileSync('src/courses.ts', 'utf8')
     .replace('export const COURSES = ', '').replace(/ as const/g, '').replace(/;\s*$/, ''));
   const { chromium } = require('playwright');
@@ -108,7 +125,7 @@ async function main() {
       return new URL(request.url()).origin === ORIGIN && ['document', 'stylesheet'].includes(request.resourceType())
         ? route.continue() : route.abort();
     });
-    result = await check(courses, new Set(policy.syntheticIds), { ...catalog.details, ...manifest.details },
+    result = await check(courses, new Set(policy.syntheticIds), snapshots,
       Object.values(manifest.modules), id => readListing(context, id));
   } finally {
     await browser.close();

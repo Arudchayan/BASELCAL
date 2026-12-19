@@ -80,7 +80,11 @@ catalogue or verifies dated exceptions, enrolment, or calendar exports.
 Exit 0 means clean or inconclusive (see the report status); 1 means confirmed
 drift; 2 means a setup or internal error. An unavailable or unrecognized VV
 page makes the run inconclusive, even if other pages returned differences.
+When the stored snapshot or module listing identifies the section, the live
+heading must match it; otherwise the check verifies the listing URL and course
+number only.
 
-The **Weekly VV drift** workflow can be run manually. Only a confirmed drift
+The **Weekly VV drift** workflow can be run manually after it exists on the
+default branch. Only a confirmed drift
 run on the default branch can open or update the single `vv-drift` issue.
 Manual runs on other branches leave a report artifact without writing issues.
