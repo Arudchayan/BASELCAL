@@ -92,6 +92,16 @@ function firstDateOnDay(from: Date, day: string): Date | null {
   return d;
 }
 
+/** Explicit VV dates use the academic semester, not its shorter lecture window. */
+function academicTermContains(iso: string, period: ReturnType<typeof semesterPeriod>): boolean {
+  if (period.provisional) return false;
+  // The published Basel academic semesters run Feb–Jul and Aug–Jan.
+  const year = Number(period.term.split('-')[1]);
+  return period.season === 'spring'
+    ? iso >= `${year}-02-01` && iso <= `${year}-07-31`
+    : iso >= `${year}-08-01` && iso <= `${year + 1}-01-31`;
+}
+
 function icsEscape(text: string): string {
   return text.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
 }
@@ -177,6 +187,7 @@ function renderCalendar(
     const scheduledCourses = plan[sem];
     if (scheduledCourses.length === 0) continue;
 
+    const period = semesterPeriod(sem, startTerm);
     for (const course of scheduledCourses) {
       if (courseIdFilter && !courseIdFilter.has(course.id)) continue;
       const label = course.code === 'Learning contract' ? course.title : `${course.code} — ${course.title}`;
@@ -189,19 +200,22 @@ function renderCalendar(
         const times = parseClockRange(session.time);
         const byDay = DAY_TO_VEVENT[session.day];
         if (!times || !byDay) { omit('Invalid weekday or time'); continue; }
-        const validBounds = session.from && session.until &&
-          parseIsoDate(session.from) && parseIsoDate(session.until);
-        if (reviewed && !validBounds) { omit('Meeting date range is not confirmed'); continue; }
-        const range = sessionExportRange(session, sem, startTerm);
+        const from = parseIsoDate(session.from);
+        const until = parseIsoDate(session.until);
+        if (reviewed && (!from || !until)) { omit('Meeting date range is not confirmed'); continue; }
+        const oneOff = from && session.from === session.until ? from : null;
+        const range = oneOff
+          ? (academicTermContains(toIsoDate(oneOff), period) ? { start: oneOff, until: oneOff } : null)
+          : sessionExportRange(session, sem, startTerm);
         if (!range) {
-          omit(semesterPeriod(sem, startTerm).provisional ? 'Semester dates are unpublished' : 'Outside the selected semester');
+          omit(period.provisional ? 'Semester dates are unpublished' : 'Outside the selected semester');
           continue;
         }
         const first = firstDateOnDay(range.start, session.day);
         if (!first || first > range.until) { omit('No meeting in the selected semester'); continue; }
         const included: string[] = [];
         const excluded: Date[] = [];
-        if (reviewed) {
+        if (reviewed || oneOff) {
           for (let day = first; day <= range.until; day = addDays(day, 7)) {
             const iso = toIsoDate(day);
             const closure = BREAKS.find(breakPeriod => iso >= breakPeriod.from && iso <= breakPeriod.until);
@@ -211,8 +225,10 @@ function renderCalendar(
             } else included.push(iso);
           }
           if (!included.length) { omit('All meetings fall in a teaching break'); continue; }
-          entry.dates.push(...included);
-          entry.estimated ||= session.from !== session.until;
+          if (reviewed) {
+            entry.dates.push(...included);
+            entry.estimated ||= !oneOff;
+          }
         }
         const uidKey = `${startTerm === DEFAULT_START_TERM ? '' : startTerm + '-'}${course.id}-${byDay}-${times.from.replace(':', '')}-${times.to.replace(':', '')}`;
         const occurrence = (uidSeen.get(uidKey) ?? 0) + 1;
@@ -224,7 +240,7 @@ function renderCalendar(
           `DTSTAMP:${icsStampUTC(now)}`,
           `DTSTART;TZID=${TZID}:${icsDate(first, times.from)}`,
           `DTEND;TZID=${TZID}:${icsDate(first, times.to)}`,
-          `RRULE:FREQ=WEEKLY;BYDAY=${byDay};UNTIL=${icsUntilUTC(range.until, '23:59')}`,
+          ...(oneOff ? [] : [`RRULE:FREQ=WEEKLY;BYDAY=${byDay};UNTIL=${icsUntilUTC(range.until, '23:59')}`]),
           ...(excluded.length ? [`EXDATE;TZID=${TZID}:${excluded.map(day => icsDate(day, times.from)).join(',')}`] : []),
           'SEQUENCE:0',
           `SUMMARY:${icsEscape(summary)}`,
