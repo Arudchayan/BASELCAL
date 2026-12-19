@@ -234,33 +234,31 @@ test.describe('BASELCAL App Main Functionality', () => {
     await expect(page.locator('.semester-grid').getByText(/Bioinformatics Algorithms/)).toHaveCount(0);
   });
 
-  test('exports the four-semester timetable with official teaching-period end dates', async ({ page }) => {
+  test('shows omitted dates for the undated example timetable', async ({ page }) => {
     await loadExampleOutline(page);
-    const downloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Export timetable to calendar (.ics)' }).click();
-    const download = await downloadPromise;
-    const path = await download.path();
-    expect(path).toBeTruthy();
-    const calendar = await readFile(path!, 'utf8');
-    expect(calendar).toContain('UNTIL=20261218T225900Z');
-    expect(calendar).toContain('UNTIL=20270604T215900Z');
-    expect(calendar).toContain('UNTIL=20271223T225900Z');
-    expect(calendar).toContain('UNTIL=20280602T215900Z');
-    expect(calendar).toContain('BEGIN:VTIMEZONE');
-    expect(calendar).toContain('TZID:Europe/Zurich');
-    expect(calendar).toContain('DTSTART;TZID=Europe/Zurich:');
-    expect(calendar).toContain('BEGIN:VALARM');
-    expect(calendar).toContain('TRIGGER:-PT10M');
-    expect(calendar).toContain('SEQUENCE:0');
-    expect(calendar).toMatch(/DTSTAMP:\d{8}T\d{6}Z/);
-    expect(calendar).toMatch(/UID:baselcal-[A-Za-z0-9-]+-[A-Z]{2}-\d{4}-\d{4}@baselcal\.local/);
+    const preview = page.getByRole('dialog', { name: 'Calendar export preview' });
+    await expect(preview).toContainText('Not included');
+    await expect(preview).toContainText('Meeting date range is not confirmed');
+    await expect(preview.getByRole('button', { name: 'Download .ics' })).toBeDisabled();
   });
 
   test('timetable view exports only the active semester', async ({ page }) => {
-    await loadExampleOutline(page);
-    await page.getByRole('button', { name: 'Timetable view' }).click();
+    await page.route('**/api/unical-resolve', route => route.fulfill({ json: {
+      ok: true, events: [{ vvId: '302796', schedule: [{
+        day: 'Thursday', time: '08:15 - 10:00', room: 'Fixture room',
+        from: '2026-09-17', until: '2026-12-17',
+      }] }], errors: [],
+    } }));
+    await page.getByRole('button', { name: 'Import UniCal calendar link' }).click();
+    await page.getByLabel('UniCal URL').fill('https://unical.unibas.ch/calendar?e=00302796');
+    await page.getByRole('button', { name: 'Preview match' }).click();
+    await page.getByRole('button', { name: 'Replace Sem 1' }).click();
+    await page.getByRole('dialog', { name: /Replace Sem 1/ })
+      .getByRole('button', { name: 'Replace Sem 1' }).click();
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Export Sem 1 (.ics)' }).click();
+    await page.getByRole('dialog', { name: 'Calendar export preview' }).getByRole('button', { name: 'Download .ics' }).click();
     const download = await downloadPromise;
     expect(download.suggestedFilename()).toContain('timetable-s1');
     const path = await download.path();
@@ -271,19 +269,15 @@ test.describe('BASELCAL App Main Functionality', () => {
     expect(calendar).not.toContain('· S4 ·');
   });
 
-  test('timetable session blob exports only that course', async ({ page }) => {
+  test('timetable session preview omits only the selected undated course', async ({ page }) => {
     await loadExampleOutline(page);
     await page.getByRole('button', { name: 'Timetable view' }).click();
-    const downloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: /Download calendar for Computational Physics/i }).first().click();
-    const download = await downloadPromise;
-    expect(download.suggestedFilename()).toMatch(/timetable-s1-E-11680/);
-    const path = await download.path();
-    const calendar = await readFile(path!, 'utf8');
-    expect(calendar).toContain('Computational Physics');
-    expect(calendar).toContain('11680');
-    expect(calendar).not.toContain('Concentration');
-    expect(calendar).not.toContain('79161');
+    const dialog = page.getByRole('dialog', { name: 'Calendar export preview' });
+    await expect(dialog).toContainText('Computational Physics');
+    await expect(dialog).toContainText('Meeting date range is not confirmed');
+    await expect(dialog).not.toContainText('Concentration');
+    await expect(dialog.getByRole('button', { name: 'Download .ics' })).toBeDisabled();
   });
 
   test('UniCal preview says how many matched courses UniCal actually updated', async ({ page }) => {

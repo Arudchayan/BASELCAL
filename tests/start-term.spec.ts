@@ -1,5 +1,4 @@
 import { expect, test, type Page } from '@playwright/test';
-import { readFile } from 'node:fs/promises';
 
 const planKey = 'basel-plan-v7:data-science';
 const startKey = 'basel-start-term-v1:data-science';
@@ -42,11 +41,11 @@ test('an alternate start travels in the actual share and the calendar marks prov
   const select = page.getByRole('combobox', { name: 'Start term' });
   await select.selectOption('spring-2032');
   await expect(page.getByText(/Provisional terms have no published dates/)).toBeVisible();
-  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export timetable to calendar (.ics)' }).click()]);
-  const ics = await readFile((await file.path())!, 'utf8');
-  expect(ics).toContain('X-BASELCAL-START-TERM:spring-2032');
-  expect(ics).toContain('X-BASELCAL-PROVISIONAL:fall-2032,spring-2033,fall-2033');
-  expect(ics).not.toMatch(/DTSTART;TZID=Europe\/Zurich:203[34]/);
+  await page.getByRole('button', { name: 'Export timetable to calendar (.ics)' }).click();
+  const calendar = page.getByRole('dialog', { name: 'Calendar export preview' });
+  await expect(calendar).toContainText('No events to download');
+  await expect(calendar.getByRole('button', { name: 'Download .ics' })).toBeDisabled();
+  await calendar.getByRole('button', { name: 'Close', exact: true }).click();
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.getByRole('button', { name: /Share plan/i }).click();
   await page.getByRole('button', { name: 'Copy link', exact: true }).click();
