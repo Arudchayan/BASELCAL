@@ -251,3 +251,23 @@ test('actual catalog CLI replays a saved audit and fails closed on an empty resp
     fs.rmSync(cwd, { recursive: true, force: true });
   }
 });
+
+test('drift reader accepts a real VV detail fixture and rejects a non-OK listing', async () => {
+  const { readListing } = require('../scripts/vv-drift.cjs');
+  const context = await browser.newContext();
+  try {
+    const url = 'https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=301984';
+    await context.route(url, route => route.fulfill({
+      contentType: 'text/html',
+      body: fixture('detail-301984.html'),
+    }), { times: 1 });
+    const detail = await readListing(context, '301984');
+    assert.match(detail.heading, /^20980-01/);
+    assert(detail.schedule.some(row => row.room.includes('U1.141')));
+    await context.route(url, route => route.fulfill({ status: 503, body: 'Unavailable' }));
+    await assert.rejects(readListing(context, '301984'), /VV unavailable/);
+    assert.equal(context.pages().length, 0);
+  } finally {
+    await context.close();
+  }
+});
