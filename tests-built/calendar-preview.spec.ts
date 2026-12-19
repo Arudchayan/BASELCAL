@@ -28,15 +28,19 @@ test('mobile keyboard preview and file agree on the dated MIA fixture and Easter
   const dialog = page.getByRole('dialog', { name: 'Calendar export preview' });
   await expect(dialog).toContainText('14 events · 2027-02-24 to 2027-06-02');
   await expect(dialog).toContainText('2027-03-31 · Easter break');
-  await dialog.getByText(new RegExp(name)).click();
+  await expect(dialog.getByRole('button', { name: 'Close', exact: true })).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(dialog.locator('summary').filter({ hasText: name })).toBeFocused();
+  await page.keyboard.press('Enter');
   await expect(dialog.getByText('2027-03-24', { exact: true })).toBeVisible();
   await expect(dialog.getByText('2027-04-07', { exact: true })).toBeVisible();
   expect(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
   const button = dialog.getByRole('button', { name: 'Download .ics' });
-  await dialog.getByRole('button', { name: 'Close', exact: true }).focus();
+  await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await expect(button).toBeFocused();
   const [file] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('Enter')]);
+  await expect(opener).toBeFocused();
   const ics = await readFile((await file.path())!, 'utf8');
   expect(ics).toContain('DTSTART;TZID=Europe/Zurich:20270224T151500');
   expect(ics).toContain('UNTIL=20270602T215900Z');
@@ -54,4 +58,40 @@ test('an undated catalogue slot is explained and cannot be downloaded', async ({
   await expect(dialog).toContainText('Not included');
   await expect(dialog).toContainText('Meeting date range is not confirmed');
   await expect(dialog.getByRole('button', { name: 'Download .ics' })).toBeDisabled();
+});
+
+test('stock Fall timetable excludes Dies Academicus but keeps both adjacent Fridays', async ({ page }) => {
+  await page.addInitScript(key => localStorage.setItem(key, JSON.stringify({
+    s1: ['AD-10489-1', 'AD-62060'], s2: [], s3: [], s4: [],
+  })), key);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Export timetable to calendar (.ics)' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Calendar export preview' });
+  await expect(dialog).toContainText('40 events');
+  await expect(dialog.locator('summary').filter({ hasText: 'Analysis I' })).toContainText('27 events');
+  await expect(dialog.locator('summary').filter({ hasText: 'Scientific Computing' })).toContainText('13 events');
+  await expect(dialog).toContainText('2026-11-27 · Dies Academicus');
+  const [download] = await Promise.all([
+    page.waitForEvent('download'), dialog.getByRole('button', { name: 'Download .ics' }).click(),
+  ]);
+  const ics = await readFile((await download.path())!, 'utf8');
+  const series = Array.from(ics.matchAll(/BEGIN:VEVENT\r\n([\s\S]*?)\r\nEND:VEVENT/g), match => {
+    const start = /DTSTART;TZID=Europe\/Zurich:(\d{8})T(\d{6})/.exec(match[1])!;
+    const end = /UNTIL=(\d{8})/.exec(match[1])![1];
+    const excluded = new Set(/EXDATE;TZID=Europe\/Zurich:([^\r\n]+)/.exec(match[1])?.[1].split(',') ?? []);
+    const dates: string[] = [];
+    const day = new Date(start[1].replace(/^(....)(..)(..)$/, '$1-$2-$3'));
+    for (; day.toISOString().slice(0, 10).replaceAll('-', '') <= end; day.setUTCDate(day.getUTCDate() + 7)) {
+      const date = day.toISOString().slice(0, 10).replaceAll('-', '') + 'T' + start[2];
+      if (!excluded.has(date)) dates.push(date);
+    }
+    return dates;
+  });
+  const dates = series.flat();
+  expect(dates).toHaveLength(40);
+  for (const time of ['081500', '101500']) {
+    expect(dates).toContain('20261120T' + time);
+    expect(dates).not.toContain('20261127T' + time);
+    expect(dates).toContain('20261204T' + time);
+  }
 });

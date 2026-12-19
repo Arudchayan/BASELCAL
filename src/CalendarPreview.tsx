@@ -12,8 +12,9 @@ export default function CalendarPreview({ plan, programmeId, scope, semester, on
   const options: BuildIcsOptions = scope === true ? { startTerm } :
     { startTerm, sems: [semester], courseIds: scope ? [scope] : undefined };
   const dialog = useRef<HTMLDivElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
   const [preview] = useState(() => previewCalendar(plan, PLAN_DISCLAIMER, options));
-  useFocusTrap(dialog, { onEscape: onClose });
+  useFocusTrap(dialog, { onEscape: onClose, initialFocusRef: close });
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="calendar-preview-title"
@@ -25,7 +26,7 @@ export default function CalendarPreview({ plan, programmeId, scope, semester, on
         </p>
         {preview.courses.map(course => (
           <details key={course.id}>
-            <summary>{course.label}: {course.dates.length} {course.dates.length === 1 ? 'event' : 'events'}
+            <summary tabIndex={0}>{course.label}: {course.dates.length} {course.dates.length === 1 ? 'event' : 'events'}
               {course.estimated ? ' (weekly-pattern estimate)' : ''}</summary>
             <ul>{course.dates.map((date, index) => <li key={index}>{date}</li>)}</ul>
           </details>
@@ -39,7 +40,7 @@ export default function CalendarPreview({ plan, programmeId, scope, semester, on
           <ul>{preview.omitted.map((slot, index) => <li key={index}>{slot.label}: {slot.reason}</li>)}</ul>
         </>}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
-          <button type="button" className="btn btn--ghost" onClick={onClose}>Close</button>
+          <button ref={close} type="button" className="btn btn--ghost" onClick={onClose}>Close</button>
           <button type="button" className="btn" disabled={!preview.count} onClick={() =>
             { downloadIcs(preview.ics, programmeId, options); onClose(); }}>Download .ics</button>
         </div>

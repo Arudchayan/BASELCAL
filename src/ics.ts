@@ -115,10 +115,16 @@ export type CalendarPreview = {
   last?: string;
 };
 
-// Published teaching break, https://www.unibas.ch/en/Studies/In-My-Studies/Dates-Events/Semester-Dates.html
+// Published lecture-free periods and one-day closures:
+// https://www.unibas.ch/en/Studies/In-My-Studies/Dates-Events/Semester-Dates.html
+// https://www.unibas.ch/en/Studies/Before-My-Studies/Dates-Events/No-Lectures.html
 const BREAKS = [
+  ['2026-11-27', '2026-11-27', 'Dies Academicus'],
   ['2026-12-21', '2027-01-01', 'Christmas break'],
   ['2027-03-25', '2027-04-02', 'Easter break'],
+  ['2027-05-06', '2027-05-06', 'Ascension Day'],
+  ['2027-05-07', '2027-05-07', 'Friday after Ascension Day'],
+  ['2027-05-17', '2027-05-17', 'Whit Monday'],
   ['2027-12-27', '2027-12-31', 'Christmas break'],
   ['2028-03-06', '2028-03-10', 'Basel Carnival'],
   ['2028-04-13', '2028-04-17', 'Easter break'],
