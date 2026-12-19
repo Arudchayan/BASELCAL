@@ -1712,7 +1712,7 @@ export const COURSES = [
     "priority": "Very high",
     "type": "Elective",
     "note": "Strong applied deep learning course.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=299034",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=307169",
     "description": "This course provides an introduction to deep learning and how this cutting-edge technology can be applied to medical image analysis with exercises using PyTorch. The course covers the following topics\n* gradient based optimization\n* backpropagation\n* multilayer perceptrons (MLPs)\n* convolutions and convolutional Neural Networks (CNNs)\n* network building blocks (activations, pooling, normalization, etc.)\n* losses and metrics for regression and classification problems\n* parameter initialization heuristics\n* data preprocessing and encoding\n* data augmentation\n* resource consumption\n* common architectures (transformers, generative adversarial models, diffusion models, etc.)",
     "prerequisites": "(C15) Medical Imaging and Medical Image Processing; Python Knowledge similar to course 69472Limited student numbers, priority given to student in Biomedical Engineering",
     "exam": "record of achievement — written exam",
@@ -1726,7 +1726,16 @@ export const COURSES = [
       {
         "day": "Wednesday",
         "time": "15:15 - 17:00",
-        "room": "Hegenheimermattweg 167B, Lecture Hall 02. 097"
+        "room": "Hegenheimermattweg 167B, Lecture Hall 02. 097",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "15:15 - 17:00",
+        "room": "Hegenheimermattweg 167B, Lecture Hall 02. 097",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
       }
     ]
   },

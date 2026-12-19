@@ -4,22 +4,19 @@ import { readFile } from 'node:fs/promises';
 const name = 'Deep Learning for Medical Image Analysis';
 const key = 'basel-plan-v7:data-science';
 
-test('mobile keyboard preview and file agree on the dated MIA fixture and Easter break', async ({ page }) => {
-  // The stock catalogue still links an old VV ID. Simulate a dated UniCal
-  // response through the current catalogue key, not a live term correction.
-  await page.route('**/api/unical-resolve', route => route.fulfill({ json: {
-    ok: true, events: [{ vvId: '299034', schedule: [{
-      day: 'Wednesday', time: '15:15 - 17:00', room: 'Fixture room',
-      from: '2027-02-24', until: '2027-06-02',
-    }] }], errors: [],
-  } }));
+test('mobile preview, weekly timetable and file agree on the published MIA dates', async ({ page }) => {
+  await page.addInitScript(key => localStorage.setItem(key,
+    JSON.stringify({ s1: ['E-53822'], s2: [], s3: [], s4: [] })), key);
   await page.goto('/');
-  await page.getByRole('button', { name: 'Import UniCal calendar link' }).click();
-  await page.getByLabel('UniCal URL').fill('https://unical.unibas.ch/calendar?e=00299034');
-  await page.getByRole('button', { name: 'Preview match' }).click();
-  await page.getByRole('button', { name: 'Replace Sem 1' }).click();
-  await page.getByRole('dialog', { name: /Replace Sem 1/ }).getByRole('button', { name: 'Replace Sem 1' }).click();
   await page.getByRole('combobox', { name: 'Start term' }).selectOption('spring-2027');
+  await expect(page.getByRole('link', { name: /Deep Learning for Medical Image Analysis/ }).first())
+    .toHaveAttribute('href', 'https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=307169');
+  await page.getByRole('button', { name: 'Timetable view' }).click();
+  const week = page.getByLabel('Timetable week date');
+  await week.fill('2027-03-31');
+  await expect(page.getByText(/Not meeting in week of 2027-03-29/)).toBeVisible();
+  await week.fill('2027-04-07');
+  await expect(page.getByText(/Hegenheimermattweg 167B/).first()).toBeVisible();
   const oldPlan = await page.evaluate(k => localStorage.getItem(k), key);
   await page.setViewportSize({ width: 320, height: 720 });
   const opener = page.getByRole('button', { name: 'Export Sem 1 (.ics)' });
@@ -27,7 +24,6 @@ test('mobile keyboard preview and file agree on the dated MIA fixture and Easter
   await opener.press('Enter');
   const dialog = page.getByRole('dialog', { name: 'Calendar export preview' });
   await expect(dialog).toContainText('14 events · 2027-02-24 to 2027-06-02');
-  await expect(dialog).toContainText('2027-03-31 · Easter break');
   await expect(dialog.getByRole('button', { name: 'Close', exact: true })).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(dialog.locator('summary').filter({ hasText: name })).toBeFocused();
@@ -35,6 +31,7 @@ test('mobile keyboard preview and file agree on the dated MIA fixture and Easter
   await expect(dialog.getByText('2027-03-24', { exact: true })).toBeVisible();
   await expect(dialog.getByText('2027-04-07', { exact: true })).toBeVisible();
   expect(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+  const dates = await dialog.locator('details li').allTextContents();
   const button = dialog.getByRole('button', { name: 'Download .ics' });
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
@@ -42,16 +39,36 @@ test('mobile keyboard preview and file agree on the dated MIA fixture and Easter
   const [file] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('Enter')]);
   await expect(opener).toBeFocused();
   const ics = await readFile((await file.path())!, 'utf8');
-  expect(ics).toContain('DTSTART;TZID=Europe/Zurich:20270224T151500');
-  expect(ics).toContain('UNTIL=20270602T215900Z');
-  expect(ics).toContain('EXDATE;TZID=Europe/Zurich:20270331T151500');
-  expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(1); // one weekly series; 15 starts minus one EXDATE
+  const expectedDates = [
+    '2027-02-24', '2027-03-03', '2027-03-10', '2027-03-17', '2027-03-24',
+    '2027-04-07', '2027-04-14', '2027-04-21', '2027-04-28', '2027-05-05',
+    '2027-05-12', '2027-05-19', '2027-05-26', '2027-06-02',
+  ];
+  const events = Array.from(ics.matchAll(/BEGIN:VEVENT\r\n([\s\S]*?)\r\nEND:VEVENT/g), ([, event]) => event);
+  expect(events).toHaveLength(2);
+  // The first block ends before Swiss daylight saving time begins.
+  expect(events[0]).toContain('UNTIL=20270324T225900Z');
+  expect(events[1]).toContain('UNTIL=20270602T215900Z');
+  const days = events.flatMap(event => {
+    expect(event).toContain('LOCATION:Hegenheimermattweg 167B\\, Lecture Hall 02. 097');
+    expect(event).toMatch(/DTEND;TZID=Europe\/Zurich:\d{8}T170000/);
+    const start = /DTSTART;TZID=Europe\/Zurich:(\d{4})(\d{2})(\d{2})T151500/.exec(event)!;
+    const until = /UNTIL=(\d{4})(\d{2})(\d{2})T/.exec(event)!;
+    const actual: string[] = [];
+    for (let day = Date.UTC(+start[1], +start[2] - 1, +start[3]);
+      day <= Date.UTC(+until[1], +until[2] - 1, +until[3]); day += 7 * 86_400_000) {
+      actual.push(new Date(day).toISOString().slice(0, 10));
+    }
+    return actual;
+  });
+  expect(days).toEqual(expectedDates);
+  expect(dates).toEqual(expectedDates);
   expect(await page.evaluate(k => localStorage.getItem(k), key)).toBe(oldPlan);
 });
 
 test('an undated catalogue slot is explained and cannot be downloaded', async ({ page }) => {
   await page.addInitScript(key => localStorage.setItem(key,
-    JSON.stringify({ s1: [], s2: ['E-53822'], s3: [], s4: [] })), key);
+    JSON.stringify({ s1: [], s2: ['E-64324'], s3: [], s4: [] })), key);
   await page.goto('/');
   await page.getByRole('button', { name: 'Export timetable to calendar (.ics)' }).click();
   const dialog = page.getByRole('dialog', { name: 'Calendar export preview' });
