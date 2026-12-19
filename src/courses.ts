@@ -1712,9 +1712,9 @@ export const COURSES = [
     "priority": "Very high",
     "type": "Elective",
     "note": "Strong applied deep learning course.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=299034",
-    "description": "This course provides an introduction to deep learning and how this cutting-edge technology can be applied to medical image analysis with exercises using PyTorch. The course covers the following topics\n* gradient based optimization\n* backpropagation\n* multilayer perceptrons (MLPs)\n* convolutions and convolutional Neural Networks (CNNs)\n* network building blocks (activations, pooling, normalization, etc.)\n* losses and metrics for regression and classification problems\n* parameter initialization heuristics\n* data preprocessing and encoding\n* data augmentation\n* resource consumption\n* common architectures (transformers, generative adversarial models, diffusion models, etc.)",
-    "prerequisites": "(C15) Medical Imaging and Medical Image Processing; Python Knowledge similar to course 69472Limited student numbers, priority given to student in Biomedical Engineering",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=307169",
+    "description": "Medical image analysis with deep learning and PyTorch exercises: gradient optimization, backpropagation, MLPs and CNNs, activations, pooling and normalization, regression and classification losses and metrics, initialization, preprocessing and encoding, augmentation, resource use, transformers, adversarial generators and diffusion models.",
+    "prerequisites": "C15 Medical Imaging and Medical Image Processing; Python at course 69472 level. Limited places, with priority for Biomedical Engineering students.",
     "exam": "record of achievement — written exam",
     "lecturer": "Florentin Bieder",
     "syllabus": [
@@ -1726,7 +1726,16 @@ export const COURSES = [
       {
         "day": "Wednesday",
         "time": "15:15 - 17:00",
-        "room": "Hegenheimermattweg 167B, Lecture Hall 02. 097"
+        "room": "Hegenheimermattweg 167B, Lecture Hall 02. 097",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "15:15 - 17:00",
+        "room": "Hegenheimermattweg 167B, Lecture Hall 02. 097",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
       }
     ]
   },
@@ -1924,7 +1933,7 @@ export const COURSES = [
     "priority": "Very high",
     "type": "Elective",
     "note": "Strong PhD-oriented statistical ML background.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=286079",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306869",
     "description": "The lecture covers modern aspects of Bayesian Statistics. These are on the one hand the fundation and application of MCMC, e.g. Gibbs Sampling, HMC. On the other hand modern computational techniques for the posterior distribution, e.g., SMC, ABC, Variational Bayes. On the other hand the lecture shows modern modelling approaches, e.g. hierarchical models, sparsity enforcing priors, but also an insight into the Bayesian Workflow.",
     "prerequisites": "Students should have a general knowledge on mathematics and (Bayesian) statistics. A short introduction to Bayesian statistics is given at the beginning of the lectures. It is also expected that some programming capabilities are available.",
     "exam": "continuous assessment — The grading is based on exercise sets during the lectures and the completion of a project at the end of the lecture (a list of topics is given, but own projects are possible as well).",
@@ -1936,9 +1945,26 @@ export const COURSES = [
       {
         "day": "Monday",
         "time": "16:00 - 18:00",
-        "room": "Physik, Seminarzimmer 4.1"
+        "room": "Physik, Seminarzimmer 4.1",
+        "from": "2027-02-22",
+        "until": "2027-03-22"
+      },
+      {
+        "day": "Monday",
+        "time": "16:00 - 18:00",
+        "room": "Physik, Seminarzimmer 4.1",
+        "from": "2027-04-05",
+        "until": "2027-05-10"
+      },
+      {
+        "day": "Monday",
+        "time": "16:00 - 18:00",
+        "room": "Physik, Seminarzimmer 4.1",
+        "from": "2027-05-24",
+        "until": "2027-05-31"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-19"
   },
   {
     "id": "E-64323",

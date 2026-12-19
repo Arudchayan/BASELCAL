@@ -55,3 +55,27 @@ test('same course with the wrong section is inconclusive at the expected URL', a
     }
   }
 });
+
+test('the recurring audit ignores individual catalogue dates, not bounded weekly blocks', async () => {
+  // VV 306209: the recurring header is a different room from the dated
+  // February intensive and the actual Tuesday labs.
+  const recurring = { day: 'Tuesday', time: '16:15 - 19:45', room: 'Seminarraum S15 HG.31' };
+  const intensive = {
+    day: 'Monday', time: '08:45 - 13:00', room: 'Pro Iure Auditorium EG.44',
+    from: '2027-02-01', until: '2027-02-01',
+  };
+  const lab = { ...recurring, room: 'Grosses PC-Labor S18 HG.37', from: '2027-03-09', until: '2027-03-09' };
+  const causal = {
+    id: 'E-58920', code: '58920',
+    url: 'https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306209',
+    schedule: [intensive, lab],
+  };
+  const read = async () => listing([recurring], '58920');
+  const run = schedule => check([{ ...causal, schedule }], new Set(), {}, [], read);
+
+  assert.deepEqual(await run(causal.schedule), { status: 'clean', checked: 1, unavailable: [], changes: [] });
+  const bounded = { ...recurring, from: '2027-03-02', until: '2027-05-18' };
+  assert.equal((await run([...causal.schedule, bounded])).status, 'clean');
+  assert.deepEqual((await run([...causal.schedule, { ...bounded, room: 'Old room' }])).changes,
+    ['E-58920: catalogue slot not listed: Tuesday 16:15 - 19:45 @ Old room']);
+});
