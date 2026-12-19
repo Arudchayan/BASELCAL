@@ -1,6 +1,6 @@
 import { Component, Suspense, useSyncExternalStore, type ReactNode } from 'react';
 
-type Props = { name: string; onClose?: () => void; children: ReactNode };
+type Props = { name: string; onClose?: () => void; allowOffline?: boolean; children: ReactNode };
 
 function subscribe(listener: () => void) {
   window.addEventListener('online', listener);
@@ -29,11 +29,11 @@ class OptionalPanelBoundary extends Component<Omit<Props, 'name' | 'onClose'> & 
 }
 
 /** Optional chunks must never send the rest of the planner to its reset screen. */
-export function OptionalPanel({ name, onClose, children }: Props) {
+export function OptionalPanel({ name, onClose, children, allowOffline }: Props) {
   const online = useSyncExternalStore(subscribe, () => navigator.onLine);
-  if (!online) return <PanelNotice name={name} onClose={onClose} offline />;
+  if (!online && !allowOffline) return <PanelNotice name={name} onClose={onClose} offline />;
   return (
-    <OptionalPanelBoundary fallback={<PanelNotice name={name} onClose={onClose} offline={false} />}>
+    <OptionalPanelBoundary fallback={<PanelNotice name={name} onClose={onClose} offline={!online} />}>
       <Suspense fallback={<p className="micro" role="status">Loading {name.toLowerCase()}…</p>}>
         {children}
       </Suspense>

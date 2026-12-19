@@ -1,4 +1,3 @@
-import { ImportReportModal } from './ImportReportModal';
 import { OptionalPanel } from './OptionalPanel';
 import { DEFAULT_START_TERM } from './semesterCalendar';
 import { StartTermContext } from './startTermContext';
@@ -29,6 +28,8 @@ const CourseExplorer = lazy(() =>
 );
 const CourseCompare = lazy(() => import('./CourseCompare').then((m) => ({ default: m.CourseCompare })));
 const Timetable = lazy(() => import('./Timetable').then((m) => ({ default: m.Timetable })));
+const ImportReportModal = lazy(() => import('./ImportReportModal').then(m => ({ default: m.ImportReportModal })));
+const CalendarPreview = lazy(() => import('./CalendarPreview'));
 const ShareModal = lazy(() => import('./ShareModal'));
 const UnicalImportModal = lazy(() =>
   import('./UnicalImportModal').then((m) => ({ default: m.UnicalImportModal })),
@@ -45,9 +46,10 @@ function App() {
     visibleHints, dismissHints, completed, plannedCourseIds, setCourseCompleted, showLogin, setShowLogin,
     applyOwnerConfig, showExplorer, toggleShortlist, setShowExplorer, plannedProjectGroups, showShare,
     setShowShare, handleShareJsonFallback, importReport, setImportReport, showUnicalImport,
-    handleUnicalImport, confirmRequest, setConfirmRequest, toast, setToast,
+    handleUnicalImport, confirmRequest, setConfirmRequest, toast, setToast, calendarPreview, setCalendarPreview,
   } = planner;
 
+  const closeCalendar = () => setCalendarPreview(false);
   return (
     <StartTermContext.Provider value={startTerm}>
     <div className="app-shell" style={{ padding: '20px 32px 48px', maxWidth: '1600px', margin: '0 auto', position: 'relative' }}>
@@ -208,7 +210,9 @@ function App() {
 
       <AnimatePresence>
         {importReport && (
-          <ImportReportModal report={importReport} onClose={() => setImportReport(null)} />
+          <OptionalPanel allowOffline name="Import report" onClose={() => setImportReport(null)}>
+            <ImportReportModal report={importReport} onClose={() => setImportReport(null)} />
+          </OptionalPanel>
         )}
       </AnimatePresence>
 
@@ -222,6 +226,13 @@ function App() {
           </Suspense>
         )}
       </AnimatePresence>
+
+      {calendarPreview !== false && (
+        <OptionalPanel allowOffline name="Calendar preview" onClose={closeCalendar}>
+          <CalendarPreview plan={plan} programmeId={programmeId} scope={calendarPreview} semester={activeSem}
+            onClose={closeCalendar} />
+        </OptionalPanel>
+      )}
 
       {confirmRequest && (
         <ConfirmDialog request={confirmRequest} onClose={() => setConfirmRequest(null)} />

@@ -1,5 +1,5 @@
 import type { ImportReportData } from './ImportReportModal';
-import { DEFAULT_START_TERM, semesterPeriod, semestersFor, type StartTerm } from './semesterCalendar';
+import { DEFAULT_START_TERM, semestersFor, type StartTerm } from './semesterCalendar';
 import { loadStartTerm } from './planStorage';
 import { findPrerequisiteHints } from './prerequisites';
 import { movePlannedCourse } from './planSwap';
@@ -39,13 +39,11 @@ import {
   buildPlanFromStudentConfig,
   allPlannedCourses,
   courseById,
-  PLAN_DISCLAIMER,
   clearOwnerBrowserData,
 } from './planStorage';
 import { COVERAGE_POLICY, isDisputedModule } from './coveragePolicy';
 import { readSharedPlanDetailedFromHash, clearShareHash } from './share';
 import { useMotionPrefs } from './useMotionPrefs';
-import { downloadIcs } from './ics';
 import { courseFullLabel } from './courseLabel';
 import {
   EXAMPLE_PLAN_ADMISSION_TARGET,
@@ -481,39 +479,10 @@ export function usePlannerController() {
     setShowShare(false);
   };
 
-  const handleIcs = () => {
-    const hasSlots = SEMESTER_IDS.some((sem) =>
-      plan[sem].some((course) => (course.schedule?.length ?? 0) > 0),
-    );
-    if (!hasSlots) {
-      showToast('No weekly slots to export — add scheduled courses or load the example outline');
-      return;
-    }
-    downloadIcs(plan, PLAN_DISCLAIMER, programmeId, { startTerm });
-    showToast(semesters.some(s => s.provisional) ? 'Calendar downloaded — unpublished terms omitted' : 'Calendar file downloaded — weekly slots included');
-  };
-
-  const handleExportSemester = () => {
-    if (semesterPeriod(activeSem, startTerm).provisional) return;
-    const hasSlots = plan[activeSem].some((course) => (course.schedule?.length ?? 0) > 0);
-    if (!hasSlots) {
-      showToast('No weekly slots to export — add scheduled courses or load the example outline');
-      return;
-    }
-    downloadIcs(plan, PLAN_DISCLAIMER, programmeId, { sems: [activeSem], startTerm });
-    showToast(`Semester calendar downloaded — ${semShortLabel(activeSem)} weekly slots included`);
-  };
-
-  const handleExportCourse = (courseId: string) => {
-    if (semesterPeriod(activeSem, startTerm).provisional) return;
-    const course = plan[activeSem].find((c) => c.id === courseId);
-    if (!course || !(course.schedule?.length ?? 0)) {
-      showToast('No weekly slots to export for this course');
-      return;
-    }
-    downloadIcs(plan, PLAN_DISCLAIMER, programmeId, { sems: [activeSem], courseIds: [courseId], startTerm });
-    showToast(`Calendar downloaded — ${courseFullLabel(course)}`);
-  };
+  const [calendarPreview, setCalendarPreview] = useState<string | boolean>(false);
+  const handleIcs = () => setCalendarPreview(true);
+  const handleExportSemester = () => setCalendarPreview('');
+  const handleExportCourse = setCalendarPreview;
 
   const handleImportFile = async (file: File) => {
     try {
@@ -628,7 +597,7 @@ export function usePlannerController() {
     setShowShare, handleShareJsonFallback, importReport, setImportReport, showUnicalImport,
     handleUnicalImport, confirmRequest, setConfirmRequest, toast, setToast, manifest, enabledProgrammeIds,
     changeProgramme, setViewMode, loadPreset, ownerSession, logoutOwner, undoStack, handleExport,
-    fileInputRef, handleImportFile, openShare, handleIcs, theme, setTheme, applyStartTerm,
+    calendarPreview, setCalendarPreview, fileInputRef, handleImportFile, openShare, handleIcs, theme, setTheme, applyStartTerm,
     setAdmissionTarget, reportStorage, verifiedDays, semesters, contactWeeks, setContactWeeks,
     narrowViewport, openSemesters, setOpenSemesters, removeCourse, personalNotes, updateNote,
     allocateCourse, moveCourseToSemester, catalogOpen, setCatalogOpen, catalogCourses, search, setSearch,
