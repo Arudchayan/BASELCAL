@@ -69,3 +69,22 @@ from the weekly schedule. Leave unsupported dates unconfirmed, keep dates VV
 calls expected tentative, and group project-presentation windows as options
 rather than individual appointments. This list is not used for recurring
 teaching events, clashes, credits, or calendar export.
+
+
+### Weekly VV drift audit
+
+`npm run validate:details:live -- --report vv-drift.json` checks recurring
+weekly slots and rooms. It compares tracked official sections separately and
+also flags catalogue slots that are no longer listed. It never rewrites the
+catalogue or verifies dated exceptions, enrolment, or calendar exports.
+Exit 0 means clean or inconclusive (see the report status); 1 means confirmed
+drift; 2 means a setup or internal error. An unavailable or unrecognized VV
+page makes the run inconclusive, even if other pages returned differences.
+When the stored snapshot or module listing identifies the section, the live
+heading must match it; otherwise the check verifies the listing URL and course
+number only.
+
+The **Weekly VV drift** workflow can be run manually after it exists on the
+default branch. Only a confirmed drift
+run on the default branch can open or update the single `vv-drift` issue.
+Manual runs on other branches leave a report artifact without writing issues.

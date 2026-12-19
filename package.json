@@ -29,7 +29,7 @@
     "preview": "vite preview",
     "validate": "node validate_all.cjs && node validate_details.cjs",
     "validate:details": "node validate_details.cjs",
-    "validate:details:live": "node validate_details.cjs --live",
+    "validate:details:live": "node scripts/vv-drift.cjs",
     "validate:details:plan": "node validate_details.cjs --plan",
     "audit:vv": "node vv_msc_ds_official_scrape.cjs",
     "audit:modules": "node scrape_module_manifest.cjs",
@@ -40,7 +40,7 @@
     "test:bundle": "playwright test --config=playwright.built.config.ts",
     "test:ui": "playwright test --ui",
     "test:unit": "vitest run",
-    "test:scrapers": "node --test tests/vv-scrapers.cjs"
+    "test:scrapers": "node --test tests/vv-scrapers.cjs tests/vv-drift.cjs"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "5.3.2",
