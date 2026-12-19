@@ -1924,7 +1924,7 @@ export const COURSES = [
     "priority": "Very high",
     "type": "Elective",
     "note": "Strong PhD-oriented statistical ML background.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=286079",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306869",
     "description": "The lecture covers modern aspects of Bayesian Statistics. These are on the one hand the fundation and application of MCMC, e.g. Gibbs Sampling, HMC. On the other hand modern computational techniques for the posterior distribution, e.g., SMC, ABC, Variational Bayes. On the other hand the lecture shows modern modelling approaches, e.g. hierarchical models, sparsity enforcing priors, but also an insight into the Bayesian Workflow.",
     "prerequisites": "Students should have a general knowledge on mathematics and (Bayesian) statistics. A short introduction to Bayesian statistics is given at the beginning of the lectures. It is also expected that some programming capabilities are available.",
     "exam": "continuous assessment — The grading is based on exercise sets during the lectures and the completion of a project at the end of the lecture (a list of topics is given, but own projects are possible as well).",
@@ -1936,9 +1936,26 @@ export const COURSES = [
       {
         "day": "Monday",
         "time": "16:00 - 18:00",
-        "room": "Physik, Seminarzimmer 4.1"
+        "room": "Physik, Seminarzimmer 4.1",
+        "from": "2027-02-22",
+        "until": "2027-03-22"
+      },
+      {
+        "day": "Monday",
+        "time": "16:00 - 18:00",
+        "room": "Physik, Seminarzimmer 4.1",
+        "from": "2027-04-05",
+        "until": "2027-05-10"
+      },
+      {
+        "day": "Monday",
+        "time": "16:00 - 18:00",
+        "room": "Physik, Seminarzimmer 4.1",
+        "from": "2027-05-24",
+        "until": "2027-05-31"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-19"
   },
   {
     "id": "E-64323",
