@@ -1,6 +1,6 @@
 import { DEFAULT_START_TERM, type StartTerm } from './semesterCalendar.ts';
 import type { Course, ScheduleSession, SemesterId } from './types';
-import { addDays, parseIsoDate, sessionExportRange, toIsoDate } from './scheduleDates.ts';
+import { addDays, parseIsoDate, sessionExportRange, teachingBreakOn, toIsoDate } from './scheduleDates.ts';
 import { parseClockRange } from './time.ts';
 
 export type TimedSession = ScheduleSession & {
@@ -84,7 +84,11 @@ const MEETING_DAYS: readonly string[] = [...WEEKDAYS, ...WEEKEND_DAYS];
 type SessionWindow = { start: Date | null; until: Date | null };
 
 function meetingWindow(session: ScheduleSession, semester?: SemesterId, startTerm?: StartTerm): SessionWindow | null {
-  if (semester) return sessionExportRange(session, semester, startTerm);
+  if (semester) {
+    // Like calendar export, an explicitly dated slot is not a meeting on a published break.
+    if (session.from && session.from === session.until && teachingBreakOn(session.from)) return null;
+    return sessionExportRange(session, semester, startTerm);
+  }
   const start = parseIsoDate(session.from);
   const until = parseIsoDate(session.until);
   return start && until && start > until ? null : { start, until };

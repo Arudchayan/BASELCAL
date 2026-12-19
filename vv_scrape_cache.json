@@ -1505,11 +1505,11 @@
     "code": "62229",
     "id": "E-62229",
     "status": "ok",
-    "vvId": "286079",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=286079",
+    "vvId": "306869",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306869",
     "title": "Modern Aspects of Bayesian Statistics",
     "cp": 2,
-    "semester": "2024004fs 2024",
+    "semester": "spring semester 2027",
     "format": "Lecture",
     "lecturers": "Kai Hencken",
     "description": "The lecture covers modern aspects of Bayesian Statistics. These are on the one hand the fundation and application of MCMC, e.g. Gibbs Sampling, HMC. On the other hand modern computational techniques for the posterior distribution, e.g., SMC, ABC, Variational Bayes. On the other hand the lecture shows modern modelling approaches, e.g. hierarchical models, sparsity enforcing priors, but also an insight into the Bayesian Workflow.",
@@ -1521,7 +1521,23 @@
       {
         "day": "Monday",
         "time": "16:00 - 18:00",
-        "room": "Physik, Seminarzimmer 4.1"
+        "room": "Physik, Seminarzimmer 4.1",
+        "from": "2027-02-22",
+        "until": "2027-03-22"
+      },
+      {
+        "day": "Monday",
+        "time": "16:00 - 18:00",
+        "room": "Physik, Seminarzimmer 4.1",
+        "from": "2027-04-05",
+        "until": "2027-05-10"
+      },
+      {
+        "day": "Monday",
+        "time": "16:00 - 18:00",
+        "room": "Physik, Seminarzimmer 4.1",
+        "from": "2027-05-24",
+        "until": "2027-05-31"
       }
     ]
   },
