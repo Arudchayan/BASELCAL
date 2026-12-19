@@ -45,12 +45,12 @@ export const COURSES = [
     "lang": "German",
     "priority": "Medium",
     "type": "Admission",
-    "note": "Spring continuation of the annual Analysis course; its 8 CP are already counted with Analysis I.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=299326",
+    "note": "Spring continuation; the 8 CP count with Analysis I.",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306169",
     "description": "Topologische Grundbegriffe. Mehrdimensionale Differentialrechnung. Approximation von Funktionen. Gewöhnliche Differentialgleichungen.",
-    "prerequisites": "Vertrautheit mit dem Lehrstoff der Analysis I. Elementare Kenntnisse aus der Linearen Algebra.",
+    "prerequisites": "Stoff aus Analysis I und Grundlagen der linearen Algebra.",
     "exam": "exam — Mündliches Examen, 30 Min., gemeinsam mit Analysis I.",
-    "lecturer": "Enno Lenzmann",
+    "lecturer": "Gianluca Crippa",
     "syllabus": [
       "Understand fundamental concepts and use proof techniques."
     ],
@@ -58,12 +58,44 @@ export const COURSES = [
       {
         "day": "Thursday",
         "time": "08:15 - 10:00",
-        "room": "Alte Universität, Hörsaal  -101"
+        "room": "Alte Universität, Hörsaal -101",
+        "from": "2027-02-25",
+        "until": "2027-03-18"
+      },
+      {
+        "day": "Thursday",
+        "time": "08:15 - 10:00",
+        "room": "Alte Universität, Hörsaal -101",
+        "from": "2027-04-08",
+        "until": "2027-04-29"
+      },
+      {
+        "day": "Thursday",
+        "time": "08:15 - 10:00",
+        "room": "Alte Universität, Hörsaal -101",
+        "from": "2027-05-13",
+        "until": "2027-06-03"
       },
       {
         "day": "Friday",
         "time": "08:15 - 10:00",
-        "room": "Alte Universität, Hörsaal  -101"
+        "room": "Alte Universität, Hörsaal -101",
+        "from": "2027-02-26",
+        "until": "2027-03-19"
+      },
+      {
+        "day": "Friday",
+        "time": "08:15 - 10:00",
+        "room": "Alte Universität, Hörsaal -101",
+        "from": "2027-04-09",
+        "until": "2027-04-30"
+      },
+      {
+        "day": "Friday",
+        "time": "08:15 - 10:00",
+        "room": "Alte Universität, Hörsaal -101",
+        "from": "2027-05-14",
+        "until": "2027-06-04"
       }
     ]
   },
