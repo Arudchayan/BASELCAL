@@ -84,11 +84,7 @@ const MEETING_DAYS: readonly string[] = [...WEEKDAYS, ...WEEKEND_DAYS];
 type SessionWindow = { start: Date | null; until: Date | null };
 
 function meetingWindow(session: ScheduleSession, semester?: SemesterId, startTerm?: StartTerm): SessionWindow | null {
-  if (semester) {
-    // Like calendar export, an explicitly dated slot is not a meeting on a published break.
-    if (session.from && session.from === session.until && teachingBreakOn(session.from)) return null;
-    return sessionExportRange(session, semester, startTerm);
-  }
+  if (semester) return sessionExportRange(session, semester, startTerm);
   const start = parseIsoDate(session.from);
   const until = parseIsoDate(session.until);
   return start && until && start > until ? null : { start, until };
@@ -98,8 +94,8 @@ function meetingWindow(session: ScheduleSession, semester?: SemesterId, startTer
 export function sessionMeetsInWeek(session: ScheduleSession, weekMonday: Date, semester?: SemesterId, startTerm: StartTerm = DEFAULT_START_TERM): boolean {
   const day = MEETING_DAYS.indexOf(session.day);
   if (day < 0) return false;
-  if (!semester && !parseIsoDate(session.from) && !parseIsoDate(session.until)) return true;
   const date = addDays(weekMonday, day);
+  if (isBreak(date)) return false;
   const window = meetingWindow(session, semester, startTerm);
   return window !== null && (!window.start || date >= window.start) && (!window.until || date <= window.until);
 }
@@ -111,6 +107,8 @@ function maxStart(a: Date | null, b: Date | null): Date | null {
 function minEnd(a: Date | null, b: Date | null): Date | null {
   return a && b ? (a <= b ? a : b) : a ?? b;
 }
+
+const isBreak = (date: Date) => teachingBreakOn(toIsoDate(date));
 
 function firstMeeting(start: Date, weekday: number): Date {
   return addDays(start, (weekday - start.getDay() + 7) % 7);
@@ -188,8 +186,10 @@ export function findConflicts(
 
         const start = maxStart(aWindow.start, bWindow.start);
         const until = minEnd(aWindow.until, bWindow.until);
-        const first = start && firstMeeting(start, weekday);
-        const last = until && lastMeeting(until, weekday);
+        let first = start && firstMeeting(start, weekday);
+        let last = until && lastMeeting(until, weekday);
+        while (first && isBreak(first)) first = addDays(first, 7);
+        while (last && isBreak(last)) last = addDays(last, -7);
         if (first && last && first > last) continue;
 
         const key = [a.course.id, b.course.id, day].sort().join('|');

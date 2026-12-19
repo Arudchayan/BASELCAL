@@ -95,3 +95,26 @@ test('stock Fall timetable excludes Dies Academicus but keeps both adjacent Frid
     expect(dates).toContain('20261204T' + time);
   }
 });
+
+for (const width of [1280, 390]) {
+  test(`the Fall Friday cancellation appears in the weekly view at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 840 });
+    await page.addInitScript(key => localStorage.setItem(key, JSON.stringify({
+      s1: ['AD-10489-1', 'AD-62060'], s2: [], s3: [], s4: [],
+    })), key);
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Timetable view' }).click();
+    const date = page.getByLabel('Timetable week date');
+    const friday = width === 1280
+      ? page.locator('.timetable-grid > :last-child')
+      : page.locator('.timetable-agenda__day').filter({ has: page.getByRole('heading', { name: 'Friday', exact: true }) });
+    for (const week of ['2026-11-16', '2026-11-23', '2026-11-30']) {
+      await date.fill(week);
+      for (const title of ['Analysis I', 'Scientific Computing']) {
+        const slots = friday.locator(width === 1280 ? '.tt-session' : '.timetable-agenda__item').filter({ hasText: title });
+        if (week === '2026-11-23') await expect(slots).toHaveCount(0);
+        else await expect(slots).toBeVisible();
+      }
+    }
+  });
+}
