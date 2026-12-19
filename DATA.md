@@ -75,8 +75,10 @@ teaching events, clashes, credits, or calendar export.
 
 `npm run validate:details:live -- --report vv-drift.json` checks recurring
 weekly slots and rooms. It compares tracked official sections separately and
-also flags catalogue slots that are no longer listed. It never rewrites the
-catalogue or verifies dated exceptions, enrolment, or calendar exports.
+also flags recurring catalogue slots that are no longer listed. Explicit
+single-date meetings are not compared with the recurring header; weekly
+blocks with a start and end date still are. It never rewrites the catalogue
+or verifies individual meeting dates, enrolment, or calendar exports.
 Exit 0 means clean or inconclusive (see the report status); 1 means confirmed
 drift; 2 means a setup or internal error. An unavailable or unrecognized VV
 page makes the run inconclusive, even if other pages returned differences.
