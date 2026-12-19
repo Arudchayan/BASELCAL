@@ -79,9 +79,11 @@ async function check(courses, synthetic, snapshots, modules, read) {
   }
   for (const { course, ids } of planned) {
     const current = new Set(ids.flatMap(id => [...official.get(id)]));
-    // A plan may intentionally use only one group, omit holidays, or have
-    // date-bounded sessions. A recurring check does not validate those dates.
-    for (const slot of slots(course.schedule ?? [])) {
+    // VV's recurring header is not the dated table. A one-off may
+    // legitimately have a different time or room. Still check weekly blocks,
+    // including bounded ones, against the recurring header.
+    const recurring = (course.schedule ?? []).filter(row => !row.from || row.from !== row.until);
+    for (const slot of slots(recurring)) {
       if (!slot.endsWith(' @ see VV') && !current.has(slot)) changes.push(`${course.id}: catalogue slot not listed: ${slot}`);
     }
   }
