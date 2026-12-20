@@ -873,10 +873,10 @@ export const COURSES = [
     "priority": "Very high",
     "type": "Foundation",
     "note": "Strong PhD-facing AI/ML choice.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297695",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306356",
     "description": "In this seminar we will discuss together the main concepts of reasoning under uncertainty. We will discuss questions such as:\nHow is uncertainty represented and quantified?\nHow can we use probability theory to reason under uncertainty?\nHow can we make good decisions if we have uncertain information?\nWe will also discuss different methods for learning from examples and look at strategies to learn when no examples, but only an assessment of the outcome of a situation is available (reinforcement learning). Finally, we will see these methods in application in the context of natural language processing.\n\nParticipants will be assigned a topic, which they will summarize and present during the seminar.",
-    "prerequisites": "Open to Master and PhD students with basic knowledge in probability theory and statistics, linear algebra and some first introduction to Machine Learning, as for example taught in the course pattern recognition.The number of participants is limited to 24 students (first-come-first-served policy, but with a preference for Master students).To confirm the registration, each student has to participate in the first lecture. If a participation is not possible due to urgent cases, please send an email to volker.roth@unibas.ch.",
-    "exam": "continuous assessment — The final grade of the course is composed of the grade from 2 individual parts: - A presentation about one of the topics discussed in the course book - Preparation and presentation of a poster about a (broader) topic",
+    "prerequisites": "Open to master’s and doctoral students with basic probability, statistics, linear algebra, and introductory machine learning.",
+    "exam": "Continuous assessment: a course-topic presentation and a poster presentation. No dates published.",
     "lecturer": "Volker Roth",
     "syllabus": [
       "Understand the fundamental concepts of the field.",
@@ -887,9 +887,26 @@ export const COURSES = [
       {
         "day": "Monday",
         "time": "10:15 - 12:00",
-        "room": "Spiegelgasse 1, Seminarraum  00.003"
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-02-22",
+        "until": "2027-03-22"
+      },
+      {
+        "day": "Monday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-05",
+        "until": "2027-05-10"
+      },
+      {
+        "day": "Monday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-05-24",
+        "until": "2027-05-31"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-20"
   },
   {
     "id": "ML-45401",
