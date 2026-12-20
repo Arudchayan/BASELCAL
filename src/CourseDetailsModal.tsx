@@ -198,6 +198,9 @@ export function CourseDetailsModal({ course, plannedSemester, onClose, timetable
 
           <div
             className="details-body"
+            role="region"
+            aria-label="Course information"
+            tabIndex={0}
             style={{
               flex: 1,
               overflowY: 'auto',
@@ -377,7 +380,7 @@ export function CourseDetailsModal({ course, plannedSemester, onClose, timetable
                   padding: '4px 8px',
                   borderRadius: '12px',
                   background: mandatoryAttendance ? 'var(--accent-glow)' : 'var(--bg-tertiary)',
-                  color: mandatoryAttendance ? 'var(--accent-primary)' : 'var(--text-secondary)',
+                  color: mandatoryAttendance ? 'var(--text-primary)' : 'var(--text-secondary)',
                   border: mandatoryAttendance ? '1px solid var(--accent-primary)' : '1px solid transparent',
                 }}
               >
