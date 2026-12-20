@@ -33,6 +33,10 @@ const vvUrl = (offering: number) =>
 // Verified against the term-specific VV listings on 2026-12-11. Keep this
 // separate from recurring teaching sessions and free-text catalogue exam notes.
 const spring2027: Record<string, AssessmentListing> = {
+  'AD-10906': {
+    sourceUrl: vvUrl(306363),
+    entries: [{ label: 'Written exam', certainty: 'unconfirmed', note: '9 June 2027, Biozentrum U1.101 and U1.131. Time not published.' }],
+  },
   'S-17164': {
     sourceUrl: vvUrl(306389),
     entries: [
