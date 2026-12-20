@@ -58,10 +58,15 @@ export function ImportReportModal({ report, onClose }: ImportReportModalProps) {
           </p>
         )}
 
-        <div className="share-preview">
-          <div className="micro" style={{ fontWeight: 700, marginBottom: 4 }}>
+        <section
+          className="share-preview"
+          aria-label="Import details"
+          tabIndex={0}
+          style={{ minHeight: 0, overflowY: 'auto', overflowWrap: 'anywhere' }}
+        >
+          <h3 className="micro" style={{ fontWeight: 700, margin: '0 0 4px' }}>
             Kept — {keptCount} course{keptCount === 1 ? '' : 's'}
-          </div>
+          </h3>
           {report.kept.length === 0 ? (
             <p className="micro" style={{ margin: '0 0 10px' }}>
               Nothing from the file matched the catalog.
@@ -81,9 +86,9 @@ export function ImportReportModal({ report, onClose }: ImportReportModalProps) {
             ))
           )}
 
-          <div className="micro" style={{ fontWeight: 700, marginBottom: 4 }}>
+          <h3 className="micro" style={{ fontWeight: 700, margin: '0 0 4px' }}>
             Dropped unknown references — {report.droppedIds.length}
-          </div>
+          </h3>
           {report.droppedIds.length === 0 ? (
             <p className="micro" style={{ margin: '0 0 10px' }}>
               None — every reference matched the catalog.
@@ -96,9 +101,9 @@ export function ImportReportModal({ report, onClose }: ImportReportModalProps) {
             </ul>
           )}
 
-          <div className="micro" style={{ fontWeight: 700, marginBottom: 4 }}>
+          <h3 className="micro" style={{ fontWeight: 700, margin: '0 0 4px' }}>
             Skipped duplicate placements — {report.duplicateIds.length}
-          </div>
+          </h3>
           {report.duplicateIds.length === 0 ? (
             <p className="micro" style={{ margin: 0 }}>
               None.
@@ -110,7 +115,7 @@ export function ImportReportModal({ report, onClose }: ImportReportModalProps) {
               ))}
             </ul>
           )}
-        </div>
+        </section>
       </div>
     </div>
   );
