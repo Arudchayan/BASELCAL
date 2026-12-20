@@ -11,7 +11,7 @@ import { isStaleWatch } from './coveragePolicy';
 import { creditModule, eligibleModulesFor, type Course, type CourseModule, type SemesterId } from './types';
 import { getModuleColor } from './moduleColor';
 import { courseFullLabel } from './courseLabel';
-import { hasArchivedRegistrationLink, registrationNoteFor } from './registrationNotes';
+import { registrationListingTerm, registrationNoteFor } from './registrationNotes';
 
 type CourseCardProps = {
   course: Course;
@@ -60,8 +60,8 @@ function CourseCardInner({
   const mismatchWarning =
     isPlanned && currentSemId ? primaryMismatchMessage(course, currentSemId, startTerm) : null;
   const registration = registrationNoteFor(course, isPlanned ? currentSemId : undefined, startTerm);
-  const officialLabel = !registration && hasArchivedRegistrationLink(course)
-    ? 'opens archived Spring 2026 listing' : 'opens official course page';
+  const listing = !registration && registrationListingTerm(course);
+  const officialLabel = listing ? `opens ${listing} listing` : 'opens official course page';
   const offering = parseOffering(course.when);
   const disputed = isDisputedModule(course.id);
   const discrepancy = disputed ? getModuleDiscrepancy(course.id) : undefined;

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { COVERAGE_POLICY, isStaleWatch } from './coveragePolicy';
 import { compareTimetable, officialTimetableLink, timetableSnapshot, timetableStorageKey, type SavedTimetable } from './timetableChange';
 import type { Course, ScheduleSession } from './types';
-import { hasArchivedRegistrationLink } from './registrationNotes';
+import { registrationListingTerm } from './registrationNotes';
 
 function SlotList({ slots }: { slots: ScheduleSession[] }) {
   return slots.length ? (
@@ -33,8 +33,8 @@ export function TimetableChanges({ programmeId, section, current, currentOfferin
   // A saved historical listing is not a substitute for a verified current offering.
   // Snapshot comparison still fails closed when the catalogue does not match it.
   const link = alternate ? null : (offeringLink ?? baseline?.listing ?? sectionLink);
-  const linkLabel = hasArchivedRegistrationLink({ id: section.id, url: link ?? undefined })
-    ? 'Open archived Spring 2026 timetable listing' : 'Open official timetable listing';
+  const listing = !offeringLink && registrationListingTerm({ id: section.id, url: link ?? undefined });
+  const linkLabel = listing ? `Open ${listing} timetable listing` : 'Open official timetable listing';
   const verified = snapshot ? current?.timetableVerifiedAt : undefined;
   const catalogueReviewed = COVERAGE_POLICY.lastVerified.date;
 
