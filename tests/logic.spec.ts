@@ -639,8 +639,10 @@ test.describe('Degree accuracy & storage', () => {
 
     expect(result.s1).toContain('DTSTART;TZID=Europe/Zurich:20260915T081500');
     expect(result.s1).toContain('DTEND;TZID=Europe/Zurich:20260915T100000');
-    expect(result.s1).not.toContain('DTSTART;TZID=Europe/Zurich:20270225T101500');
-    expect(result.fullA).toContain('DTSTART;TZID=Europe/Zurich:20270225T101500');
+    expect(result.s1).not.toContain('DTSTART;TZID=Europe/Zurich:20270225T091500');
+    expect(result.fullA).toContain('DTSTART;TZID=Europe/Zurich:20270225T091500');
+    expect(result.fullA).toContain('DTSTART;TZID=Europe/Zurich:20270225T121500');
+    expect(result.s1).not.toContain('DTSTART;TZID=Europe/Zurich:20270225T121500');
 
     expect(result.skipped).toContain('BEGIN:VCALENDAR');
     expect(result.skipped).not.toContain('BEGIN:VEVENT');

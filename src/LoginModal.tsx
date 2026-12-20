@@ -15,12 +15,15 @@ export function LoginModal({
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const submitting = useRef(false);
   const dialogRef = useRef<HTMLFormElement>(null);
   const motionPrefs = useMotionPrefs();
   useFocusTrap(dialogRef, { onEscape: onClose });
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (submitting.current) return;
+    submitting.current = true;
     setBusy(true);
     setError('');
     try {
@@ -41,6 +44,7 @@ export function LoginModal({
     } catch {
       setError('Could not reach the login service.');
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   };
@@ -95,10 +99,12 @@ export function LoginModal({
             required
           />
         </label>
-        {error && <p className="login-card__error">{error}</p>}
-        <button type="submit" className="btn btn--primary" disabled={busy}>
-          <Lock size={14} /> {busy ? 'Signing in…' : 'Sign in'}
-        </button>
+        <div className="login-card__actions">
+          <p className="login-card__error" role="alert" aria-atomic="true">{error}</p>
+          <button type="submit" className="btn btn--primary" aria-disabled={busy}>
+            <Lock size={14} /> {busy ? 'Signing in…' : 'Sign in'}
+          </button>
+        </div>
       </motion.form>
     </motion.div>
   );
