@@ -200,7 +200,6 @@ function App() {
               programmeId={programmeId}
               admissionTarget={admissionTarget}
               onClose={() => setShowShare(false)}
-              onNotify={showToast}
               onExportJson={handleShareJsonFallback}
               completed={completed}
             />
