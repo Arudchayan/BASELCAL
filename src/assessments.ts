@@ -48,6 +48,10 @@ const spring2027: Record<string, AssessmentListing> = {
       },
     ],
   },
+  'ML-13548': {
+    sourceUrl: vvUrl(306384),
+    entries: [{ label: 'Written exam', certainty: 'expected', slots: [{ date: '2027-06-23', time: '14:00–16:00' }] }],
+  },
   'ML-17165': {
     sourceUrl: vvUrl(306398),
     entries: [
