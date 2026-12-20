@@ -114,14 +114,14 @@ export function UnicalImportModal({ onClose, onApply }: UnicalImportModalProps) 
           <ol style={{ margin: '0 0 12px', paddingLeft: 18, fontSize: 13, lineHeight: 1.55, color: 'var(--text-secondary)' }}>
             <li>
               Open the{' '}
-              <a href="https://vorlesungsverzeichnis.unibas.ch" target="_blank" rel="noreferrer">
+              <a href="https://vorlesungsverzeichnis.unibas.ch" target="_blank" rel="noreferrer" style={{ color: 'var(--accent-primary)' }}>
                 Vorlesungsverzeichnis
               </a>{' '}
               and add your courses (or open them from your enrolment).
             </li>
             <li>
               On a course page, use the UniCal / calendar action so events land in{' '}
-              <a href="https://unical.unibas.ch" target="_blank" rel="noreferrer">
+              <a href="https://unical.unibas.ch" target="_blank" rel="noreferrer" style={{ color: 'var(--accent-primary)' }}>
                 UniCal
               </a>
               .
@@ -178,50 +178,56 @@ export function UnicalImportModal({ onClose, onApply }: UnicalImportModalProps) 
           </button>
         </div>
 
-        {preview && (
-          <div className="share-preview" style={{ marginTop: 8 }}>
-            <p className="micro" style={{ margin: '0 0 8px' }}>
-              <strong>
-                {preview.courses.length} course{preview.courses.length === 1 ? '' : 's'} matched
-              </strong>
-              {enrichmentSummary(preview.enrichedCount, preview.courses.length)}
-              {preview.warning ? ` · ${preview.warning}` : ''}
-            </p>
-            {preview.courses.length > 0 ? (
-              <ul style={{ margin: '0 0 10px', paddingLeft: 18, fontSize: 13 }}>
-                {preview.courses.map((c) => (
-                  <li key={c.id}>{courseFullLabel(c)}</li>
-                ))}
-              </ul>
-            ) : (
-              <p className="micro">No catalog matches — nothing will be applied.</p>
-            )}
-            {preview.unknownIds.length > 0 && (
+        <div className={preview ? 'share-preview' : undefined} style={preview ? { marginTop: 8 } : busy ? undefined : { position: 'absolute' }}>
+          <p className="micro" role="status" aria-atomic="true" style={{ margin: preview ? '0 0 8px' : 0 }}>
+            {busy ? 'Matching UniCal courses…' : preview ? (
               <>
-                <div className="micro" style={{ fontWeight: 700 }}>
-                  Unknown VV ids — {preview.unknownIds.length}
-                </div>
+                <strong>
+                  {preview.courses.length} course{preview.courses.length === 1 ? '' : 's'} matched
+                </strong>
+                {enrichmentSummary(preview.enrichedCount, preview.courses.length)}
+                {preview.warning ? ` · ${preview.warning}` : ''}
+              </>
+            ) : null}
+          </p>
+          {preview && (
+            <>
+              {preview.courses.length > 0 ? (
                 <ul style={{ margin: '0 0 10px', paddingLeft: 18, fontSize: 13 }}>
-                  {preview.unknownIds.map((id) => (
-                    <li key={id}>{id}</li>
+                  {preview.courses.map((c) => (
+                    <li key={c.id}>{courseFullLabel(c)}</li>
                   ))}
                 </ul>
-              </>
-            )}
-            {preview.ambiguousIds.length > 0 && (
-              <>
-                <div className="micro" style={{ fontWeight: 700 }}>
-                  Ambiguous VV ids (skipped) — {preview.ambiguousIds.length}
-                </div>
-                <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13 }}>
-                  {preview.ambiguousIds.map((id) => (
-                    <li key={id}>{id}</li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </div>
-        )}
+              ) : (
+                <p className="micro">No catalog matches — nothing will be applied.</p>
+              )}
+              {preview.unknownIds.length > 0 && (
+                <>
+                  <div className="micro" style={{ fontWeight: 700 }}>
+                    Unknown VV ids — {preview.unknownIds.length}
+                  </div>
+                  <ul style={{ margin: '0 0 10px', paddingLeft: 18, fontSize: 13 }}>
+                    {preview.unknownIds.map((id) => (
+                      <li key={id}>{id}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {preview.ambiguousIds.length > 0 && (
+                <>
+                  <div className="micro" style={{ fontWeight: 700 }}>
+                    Ambiguous VV ids (skipped) — {preview.ambiguousIds.length}
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13 }}>
+                    {preview.ambiguousIds.map((id) => (
+                      <li key={id}>{id}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

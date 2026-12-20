@@ -1,0 +1,67 @@
+import { createRequire } from 'node:module';
+import { expect, test, type Locator } from '@playwright/test';
+
+const axePath = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
+const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+
+async function seriousViolations(dialog: Locator) {
+  return dialog.evaluate(async (element, tags) => {
+    const { axe } = window as Window & { axe?: typeof import('axe-core') };
+    if (!axe) throw new Error('axe did not load');
+    const results = await axe.run(element, { runOnly: { type: 'tag', values: tags } });
+    return results.violations
+      .filter(({ impact }) => impact === 'serious' || impact === 'critical')
+      .map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map(({ target }) => target) }));
+  }, tags);
+}
+
+for (const width of [1280, 390]) {
+  for (const theme of ['light', 'dark']) {
+    test(`UniCal import announces results and stays keyboard accessible (${theme}, ${width}px)`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.setViewportSize({ width, height: 844 });
+      await page.addInitScript(theme => localStorage.setItem('basel-ds-theme', JSON.stringify(theme)), theme);
+      await page.route('**/api/unical-resolve', route => route.fulfill({ json: { events: [] } }));
+      await page.goto('/');
+      await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${theme}\\b`));
+
+      const more = page.getByRole('button', { name: 'More', exact: true });
+      const opener = page.getByRole('button', { name: 'Import UniCal calendar link' });
+      if (width === 390) {
+        await more.focus();
+        await page.keyboard.press('Enter');
+      }
+      await opener.focus();
+      await page.keyboard.press('Enter');
+
+      const modal = page.getByRole('dialog', { name: 'Import UniCal link' });
+      const field = modal.getByRole('textbox', { name: 'UniCal URL' });
+      const close = modal.getByRole('button', { name: 'Close', exact: true });
+      const replace = modal.getByRole('button', { name: 'Replace Sem 1', exact: true });
+      await expect(field).toBeFocused();
+      const status = modal.getByRole('status');
+      await expect(status).toBeEmpty();
+      await page.addScriptTag({ path: axePath });
+      await expect.poll(() => seriousViolations(modal)).toEqual([]);
+
+      await field.fill('https://unical.unibas.ch/calendar?e=00302775');
+      await modal.getByRole('button', { name: 'Preview match' }).click();
+      await expect(status).toContainText('1 course matched');
+      await expect(replace).toBeEnabled();
+      await expect.poll(() => seriousViolations(modal)).toEqual([]);
+
+      await replace.focus();
+      await page.keyboard.press('Tab');
+      await expect(close).toBeFocused();
+      await page.keyboard.press('Shift+Tab');
+      await expect(replace).toBeFocused();
+
+      await field.fill('https://unical.unibas.ch/calendar?e=00302796');
+      await expect(status).toBeEmpty();
+      await expect(replace).toBeDisabled();
+      await page.keyboard.press('Escape');
+      await expect(modal).toHaveCount(0);
+      await expect(width === 390 ? more : opener).toBeFocused();
+    });
+  }
+}
