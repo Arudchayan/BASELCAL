@@ -206,6 +206,17 @@ h1, h2, h3, h4, h5, h6 {
   min-width: 0;
 }
 
+.import-report-card .import-report-details {
+  min-height: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+
+.import-report-details:focus-visible {
+  outline-offset: -2px;
+}
+
 .share-side {
   flex: 0 0 auto;
   display: flex;

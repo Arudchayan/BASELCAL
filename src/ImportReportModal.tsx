@@ -37,7 +37,7 @@ export function ImportReportModal({ report, onClose }: ImportReportModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="import-report-title"
-        className="glass-panel share-card"
+        className="glass-panel share-card import-report-card"
         onClick={(e) => e.stopPropagation()}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
@@ -58,10 +58,10 @@ export function ImportReportModal({ report, onClose }: ImportReportModalProps) {
           </p>
         )}
 
-        <div className="share-preview">
-          <div className="micro" style={{ fontWeight: 700, marginBottom: 4 }}>
+        <div className="share-preview import-report-details" role="region" aria-label="Import details" tabIndex={0}>
+          <h3 className="micro" style={{ fontWeight: 700, margin: '0 0 4px' }}>
             Kept — {keptCount} course{keptCount === 1 ? '' : 's'}
-          </div>
+          </h3>
           {report.kept.length === 0 ? (
             <p className="micro" style={{ margin: '0 0 10px' }}>
               Nothing from the file matched the catalog.
@@ -81,9 +81,9 @@ export function ImportReportModal({ report, onClose }: ImportReportModalProps) {
             ))
           )}
 
-          <div className="micro" style={{ fontWeight: 700, marginBottom: 4 }}>
+          <h3 className="micro" style={{ fontWeight: 700, margin: '0 0 4px' }}>
             Dropped unknown references — {report.droppedIds.length}
-          </div>
+          </h3>
           {report.droppedIds.length === 0 ? (
             <p className="micro" style={{ margin: '0 0 10px' }}>
               None — every reference matched the catalog.
@@ -96,9 +96,9 @@ export function ImportReportModal({ report, onClose }: ImportReportModalProps) {
             </ul>
           )}
 
-          <div className="micro" style={{ fontWeight: 700, marginBottom: 4 }}>
+          <h3 className="micro" style={{ fontWeight: 700, margin: '0 0 4px' }}>
             Skipped duplicate placements — {report.duplicateIds.length}
-          </div>
+          </h3>
           {report.duplicateIds.length === 0 ? (
             <p className="micro" style={{ margin: 0 }}>
               None.
