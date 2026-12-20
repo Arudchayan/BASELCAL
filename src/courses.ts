@@ -1435,11 +1435,11 @@ export const COURSES = [
     "priority": "High",
     "type": "Foundation",
     "note": "Good for privacy, federated learning, secure ML.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297698",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306387",
     "description": "Data and systems based on data are of enormous value in our modern society: medical datasets can help develop new treatments; real-time location data can help optimize traffic flows or contain outbreaks in a pandemic; speech data can improve speech recognition systems for accessibility or convenience. However, data processing may violate the privacy rights of individuals. In this lecture, you will learn how data can be shared and analyzed in a privacy-preserving way.\n\nThe following topics will be covered:\n1. Private data sharing\n* Anonymization and de-anonymization attacks\n* k-anonymity\n* Differential privacy, local differential privacy\n* Synthetic data generation\n2. Private data analysis\n* Cryptographic approaches: secret sharing, secure multi-party computation\n* Privacy preserving machine learning (DPSGD, PATE)\n* Federated learning\n3. Censorship resistance\n4. Privacy engineering",
     "prerequisites": "Foundations of Distributed Systems (offered in the fall semester) is a prerequisite. For students who have not taken it, the lecturer can provide the list of relevant topics for independent study.Knowledge of the following topics is a plus, but not a prerequisite.* Programming in PythonStudents with reduced computer science background are encouraged to discuss their prior knowledge with the lecturer.",
-    "exam": "continuous assessment — continuous assessmentPlease note:40% project (writeup and presentation)60% written examA 50% score on each homework set is required to participate in the final exam.Expected date for written exam: July 9, 2026. Biozentrum, room U1.101for project presentations: June 19, 2026. Biozentrum, SR 02.073.",
-    "lecturer": "Isabel Wagner",
+    "exam": "Spring 2027 dates and rooms for the final exam and project presentations are unconfirmed: the current course directory still shows 2026 dates. The listing describes a written exam (60%), a project write-up and presentation (40%), and a minimum of 50% on each homework set for exam admission.",
+    "lecturer": "Christopher Scherb",
     "syllabus": [
       "Private Data Sharing: Anonymization, de-anonymization, k-anonymity, differential privacy",
       "Synthetic data generation",
@@ -1451,9 +1451,47 @@ export const COURSES = [
       {
         "day": "Monday",
         "time": "16:15 - 18:00",
-        "room": "Spiegelgasse 1, Seminarraum  00.003"
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-02-22",
+        "until": "2027-03-22"
+      },
+      {
+        "day": "Monday",
+        "time": "16:15 - 18:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-05",
+        "until": "2027-05-10"
+      },
+      {
+        "day": "Monday",
+        "time": "16:15 - 18:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-05-24",
+        "until": "2027-05-31"
+      },
+      {
+        "day": "Friday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-02-26",
+        "until": "2027-03-19"
+      },
+      {
+        "day": "Friday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-09",
+        "until": "2027-04-30"
+      },
+      {
+        "day": "Friday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-05-14",
+        "until": "2027-06-04"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-20"
   },
   {
     "id": "S-PROJ6",
