@@ -1164,11 +1164,10 @@ export const COURSES = [
     "lang": "English",
     "priority": "Medium",
     "type": "Foundation",
-    "note": "Useful systems background.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297693",
-    "description": "In this advanced computer networks course we will revisit Internet artifacts and put them in a larger context. While past and current networks rely heavily on the concept of addresses, well suited for a circuit view of networking, modern approaches focus on names for data where the network becomes a mere tool for synchronizing named data sets. Finally we look into modern technologies like software defined networking (SDN) heavily used in data centers, and the concept of push-only networking for novelty i.e., data deltas.",
-    "prerequisites": "Foundational networking knowledge",
-    "exam": "continuous assessment — Successful completion of the exercises and oral examination.Expected Dates: June 02/03, 2026. Spiegelgasse 5, room 05.001",
+    "note": "Lecture only. Practical: 15728-02.",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306402",
+    "description": "Advanced networking: named data, software-defined networking, and push-only updates.",
+    "exam": "Oral exam: date and room unconfirmed. Exercises required.",
     "lecturer": "Christian Tschudin",
     "syllabus": [
       "Beyond traditional addressing to data-centric / name-based networking",
@@ -1180,9 +1179,26 @@ export const COURSES = [
       {
         "day": "Friday",
         "time": "10:15 - 12:00",
-        "room": "Spiegelgasse 1, Seminarraum  00.003"
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-02-26",
+        "until": "2027-03-19"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-09",
+        "until": "2027-04-30"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-05-14",
+        "until": "2027-06-04"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-20"
   },
   {
     "id": "S-15729",
