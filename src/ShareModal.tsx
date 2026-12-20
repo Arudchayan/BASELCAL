@@ -16,7 +16,6 @@ interface ShareModalProps {
   programmeId: ProgrammeId;
   admissionTarget: number;
   onClose: () => void;
-  onNotify: (message: string) => void;
   /** Fallback when the link would exceed MAX_SHARE_URL_LENGTH — downloads the full JSON instead. */
   onExportJson: (includeCompletion: boolean) => void;
   completed: CompletedCourses;
@@ -31,7 +30,6 @@ export default function ShareModal({
   programmeId,
   admissionTarget,
   onClose,
-  onNotify,
   onExportJson,
   completed,
 }: ShareModalProps) {
@@ -44,19 +42,18 @@ export default function ShareModal({
   const tooLong = isShareUrlTooLong(url);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const [copied, setCopied] = useState(false);
-  const [manualCopy, setManualCopy] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<'copied' | 'manual' | null>(null);
+  const copyRequest = useRef(0);
   useFocusTrap(dialogRef, { onEscape: onClose, initialFocusRef: closeRef });
 
   const copyLink = async () => {
+    const request = ++copyRequest.current;
+    setCopyStatus(null);
     try {
       await navigator.clipboard.writeText(url);
-      setCopied(true);
-      onNotify('Share link copied — anyone opening it sees this exact plan');
+      if (request === copyRequest.current) setCopyStatus('copied');
     } catch {
-      // Clipboard unavailable: reveal a readonly field to copy manually
-      // instead of window.prompt.
-      setManualCopy(true);
+      if (request === copyRequest.current) setCopyStatus('manual');
     }
   };
 
@@ -96,7 +93,8 @@ export default function ShareModal({
         <label className="micro">
           <input type="checkbox" checked={includeCompletion} onChange={(event) => {
             setIncludeCompletion(event.target.checked);
-            setCopied(false);
+            copyRequest.current++;
+            setCopyStatus(null);
           }} />
           {tooLong ? 'Include completion in JSON instead' : 'Include completion in share link'}
         </label>
@@ -142,13 +140,14 @@ export default function ShareModal({
                   </OptionalPanel>
                 </div>
                 <button type="button" className="btn" onClick={() => void copyLink()}>
-                  {copied ? 'Copied ✓' : 'Copy link'}
+                  Copy link
                 </button>
-                {manualCopy && (
-                  <>
-                    <p className="micro" style={{ margin: 0 }}>
-                      Copy unavailable — select and copy the link manually:
-                    </p>
+                <div className="share-copy-feedback">
+                  <p className="micro" role="status" aria-atomic="true" style={{ margin: 0 }}>
+                    {copyStatus === 'copied' ? 'Share link copied.' : copyStatus === 'manual'
+                      ? 'Copy unavailable. Select and copy the link manually:' : ''}
+                  </p>
+                  {copyStatus === 'manual' && (
                     <input
                       readOnly
                       value={url}
@@ -157,8 +156,8 @@ export default function ShareModal({
                       onClick={(e) => e.currentTarget.select()}
                       style={{ width: '100%', fontSize: 11 }}
                     />
-                  </>
-                )}
+                  )}
+                </div>
               </>
             )}
           </div>

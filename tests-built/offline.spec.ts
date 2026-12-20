@@ -238,7 +238,8 @@ test('a failed lazy QR chunk does not hide Copy link or Close', async ({ browser
     await expect(dialog.getByText(/QR code could not load/)).toBeVisible();
     expect(paths.has(qr)).toBe(true);
     await dialog.getByRole('button', { name: 'Copy link' }).click();
-    await expect(dialog.getByRole('button', { name: /Copied/ })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Copy link', exact: true })).toBeFocused();
+    await expect(dialog.locator('.share-copy-feedback').getByRole('status')).toHaveText('Share link copied.');
     const link = await page.evaluate(() => navigator.clipboard.readText());
     expect(new URL(link).hash).toMatch(/^#p=/);
     await dialog.getByRole('button', { name: 'Close' }).click();
