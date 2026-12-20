@@ -1194,11 +1194,11 @@ export const COURSES = [
     "lang": "English",
     "priority": "High",
     "type": "Foundation",
-    "note": "Good for scalable ML/data systems.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297694",
-    "description": "Many applications are more and more facing large volumes of data which need to be managed, accessed, and processed in an efficient way. From the data management point of view, this has led to a radical shift from centralized, monolithic database systems towards distributed information systems. This is especially (but not only) the case in Data Science and Data Analytics, where Distributed Data Management and Distributed Information Systems are essential and integral parts of the entire data processing pipeline. For these distributed information systems, it is of utmost importance i.) to have sophisticated mechanisms and protocols for coordinating and accessing distributed resources (e.g., distributed databases) and ii.) to be based on appropriate infrastructures which support distributed applications. The goal of this course is to understand the basic problems of distributed information systems, to become familiar with the different architecture paradigms, and to practically experiment with some selected systems. The course includes lectures, mandatory practical exercises with some of the systems and infrastructures that are discussed, and a small project.",
-    "prerequisites": "You successfully completed the following Bachelor courses or demonstrate the corresponding skills: Basics of Programming, Programming Project, Databases (or Introduction to Databases and Database Systems) and -preferably- the Master's level course Foundations of Distributed Systems.",
-    "exam": "continuous assessment — Oral examinations and project work. The oral examination will contribute 2/3, the project 1/3 to the final grade. Admission to the oral examination requires at least 2/3 of the points from all exercises.Expected dates: June 24/25/26, 2026. Spiegelgasse 5, room 05.001.",
+    "note": "The lecture’s dated VV rows do not specify a room. The linked practical (15729-02) meets at Spiegelgasse 5, Seminarraum 05.002.",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306382",
+    "description": "Distributed data architectures including cloud and edge services, container orchestration, NoSQL, and distributed file systems. Students compare consistency and scale trade-offs and work with batch and stream processing, messaging, and transaction models.",
+    "prerequisites": "Programming basics, a programming project, and databases (or equivalent skills). Foundations of Distributed Systems is recommended.",
+    "exam": "Final examination (two-thirds) and in-semester written tests (one-third). Passing the practical assignments is required before the final. Expected exam dates: 23–25 June 2027; time and room are not published.",
     "lecturer": "Heiko Schuldt",
     "syllabus": [
       "Fundamental principles and challenges of distributed information systems",
@@ -1210,9 +1210,33 @@ export const COURSES = [
       {
         "day": "Wednesday",
         "time": "10:15 - 12:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002"
+        "room": "",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "10:15 - 12:00",
+        "room": "",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
+      },
+      {
+        "day": "Wednesday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-20"
   },
   {
     "id": "S-15731",
