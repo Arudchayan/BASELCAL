@@ -1,5 +1,6 @@
 import { createRequire } from 'node:module';
 import { expect, test, type Locator } from '@playwright/test';
+import { loadExampleOutline } from './helpers';
 
 const axePath = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
@@ -29,6 +30,7 @@ for (const width of [390, 1280]) {
         });
       }, theme);
       await page.goto('/');
+      await loadExampleOutline(page);
       await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${theme}\\b`));
       const more = page.getByRole('button', { name: 'More', exact: true });
       const opener = page.getByRole('button', { name: 'Share plan', exact: true });
@@ -47,7 +49,8 @@ for (const width of [390, 1280]) {
       await page.keyboard.press('Enter');
       await expect(status).toHaveText('Share link copied.');
       await expect(copy).toBeFocused();
-      await page.addScriptTag({ path: axePath });
+      await page.route('**/__baselcal-test-axe.js', route => route.fulfill({ path: axePath, contentType: 'application/javascript' }));
+      await page.addScriptTag({ url: '/__baselcal-test-axe.js' });
       expect(await seriousViolations(dialog)).toEqual([]);
 
       await dialog.getByRole('checkbox', { name: 'Include completion in share link' }).check();
