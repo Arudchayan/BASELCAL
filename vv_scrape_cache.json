@@ -899,23 +899,102 @@
     "code": "15728",
     "id": "S-15728",
     "status": "ok",
-    "vvId": "297693",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297693",
+    "vvId": "306402",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306402",
     "title": "Computer Networks",
     "cp": 4,
-    "semester": "2025005ss 2026",
+    "semester": "spring semester 2027",
     "format": "Lecture",
     "lecturers": "Christian Tschudin",
     "description": "In this advanced computer networks course we will revisit Internet artifacts and put them in a larger context. While past and current networks rely heavily on the concept of addresses, well suited for a circuit view of networking, modern approaches focus on names for data where the network becomes a mere tool for synchronizing named data sets. Finally we look into modern technologies like software defined networking (SDN) heavily used in data centers, and the concept of push-only networking for novelty i.e., data deltas.",
-    "prerequisites": "Foundational networking knowledge",
-    "exam": "continuous assessment — Successful completion of the exercises and oral examination.Expected Dates: June 02/03, 2026. Spiegelgasse 5, room 05.001",
+    "prerequisites": null,
+    "exam": "Spring 2027 oral examination date and room are unconfirmed; the current catalogue repeats 2026 dates. The listed assessment requires successful completion of the exercises and an oral examination.",
     "lang": "English",
     "frequency": "Every spring sem.",
     "schedule": [
       {
         "day": "Friday",
         "time": "10:15 - 12:00",
-        "room": "Spiegelgasse 1, Seminarraum  00.003"
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-02-26",
+        "until": "2027-02-26"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-03-05",
+        "until": "2027-03-05"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-03-12",
+        "until": "2027-03-12"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-03-19",
+        "until": "2027-03-19"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-09",
+        "until": "2027-04-09"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-16",
+        "until": "2027-04-16"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-23",
+        "until": "2027-04-23"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-30",
+        "until": "2027-04-30"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-05-14",
+        "until": "2027-05-14"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-05-21",
+        "until": "2027-05-21"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-05-28",
+        "until": "2027-05-28"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-06-04",
+        "until": "2027-06-04"
       }
     ]
   },
