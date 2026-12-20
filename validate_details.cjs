@@ -98,7 +98,7 @@ function loadPlanIds() {
 }
 
 // Some planner rows represent one credit-bearing lecture plus its linked practical.
-const linkedVvSessions = new Map([['306398', ['306399']]]);
+const linkedVvSessions = new Map([['306384', ['306385']], ['306398', ['306399']]]);
 
 function collectOfficialSessions(code, vvId, manifest) {
   const entries = Object.values(manifest.modules || {})
