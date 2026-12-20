@@ -1262,7 +1262,7 @@ export const COURSES = [
     "note": "Very useful for large-scale ML training/research.",
     "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306389",
     "description": "Parallel computing across multicore systems and clusters, with emphasis on performance analysis, heterogeneous programming, reproducibility and sustainable workloads. The course builds on Foundations of Distributed Systems and uses practical work to develop and evaluate scalable programs.",
-    "prerequisites": "Foundations of Distributed Systems (or equivalent preparation) and basic C/C++. Students without that course can ask the lecturer for independent study topics.",
+    "prerequisites": "Foundations of Distributed Systems (8 CP Master lecture offered in the fall semesters) and basic C/C++ knowledge. Students who have not taken the course can ask the lecturer for independent-study topics.",
     "exam": "Written exam (60%) and project (40%); both must be passed in the same semester. The 15 April 2027 admission test is 10:15–12:00 at Spiegelgasse 5, Seminarraum 05.002. Written exam: 17 June, 10:00–12:00 (room TBD). Expected project presentations: 24–25 June, 09:00–15:00 (room TBD).",
     "lecturer": "Florina M. Ciorba",
     "syllabus": [
