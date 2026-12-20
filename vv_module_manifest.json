@@ -660,6 +660,21 @@
           "day": "Monday",
           "time": "14:15 - 16:00",
           "room": "Kollegienhaus, Seminarraum 103"
+        },
+        {
+          "day": "Monday",
+          "time": "14:15 - 16:00",
+          "room": "Rosshofgasse (Schnitz), Seminarraum S 01"
+        }
+      ]
+    },
+    "307587": {
+      "language": "German",
+      "schedule": [
+        {
+          "day": "Monday",
+          "time": "14:15 - 16:00",
+          "room": "Rosshofgasse (Schnitz), Sitzungszimmer S 183"
         }
       ]
     },

@@ -2084,11 +2084,11 @@ export const COURSES = [
     "cp": 3,
     "module": "Electives in Data Science",
     "when": "Irregular",
-    "lang": "English",
+    "lang": "German",
     "priority": "Medium",
     "type": "Elective",
-    "note": "Project-based programming. HS26 starts 21.09.2026 (UniCal).",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=303302",
+    "note": "Project seminar. German in Spring 2027; English in Fall 2026.",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=307587",
     "description": "Accompanied realization of programming projects on a self-chosen topic.\nDive into the dynamic world of programming with this hands-on seminar. Here, you get to bring your programming ideas to life by working on a project of your own choice. This seminar provides a unique platform to not only apply your programming skills but also to innovate and explore new possibilities in the realm of computer science and artificial intelligence (AI, ML). Whether your interest lies in developing a database or solving a complex data problem, this seminar is the perfect opportunity to turn your concepts into reality under expert guidance.\n----\nBegleitete Durchführung von Programmierprojekten zu einem selbstgewählten Thema.\nTauchen Sie mit diesem praxisnahen Seminar in die dynamische Welt der Programmierung ein. Hier können Sie Ihre Programmier-Ideen durch die Arbeit an einem Projekt Ihrer Wahl zum Leben erwecken. Dieses Seminar bietet eine einzigartige Plattform, um nicht nur Ihre Programmierkenntnisse anzuwenden, sondern auch innovativ zu sein und neue Möglichkeiten im Bereich der Informatik und der künstlichen Intelligenz (AI, ML) zu erkunden. Ganz gleich, ob Sie sich für die Entwicklung einer Datenbank oder die Lösung eines komplexen Datenproblems interessieren, dieses Seminar ist die perfekte Gelegenheit, um Ihre Konzepte unter fachkundiger Anleitung in die Tat umzusetzen.",
     "prerequisites": "Proven basic knowledge of programming (e.g. a course on the introduction to programming with Python)If the course is oversubscribed, the number of participants will be limited. In this case, students of Digital Humanities will be given preferential admission.Bitte melden Sie sich nach der Anmeldung über die Self Services auch noch in ADAM an / After completing your registration via Self Services please also register in ADAM.",
     "exam": "continuous assessment — Will be announced in the course.",
@@ -2104,8 +2104,40 @@ export const COURSES = [
         "time": "14:15 - 16:00",
         "room": "Kollegienhaus, Seminarraum 103",
         "from": "2026-09-21",
+        "until": "2026-10-12"
+      },
+      {
+        "day": "Monday",
+        "time": "14:15 - 16:00",
+        "room": "Rosshofgasse (Schnitz), Seminarraum S 01",
+        "from": "2026-10-19",
         "until": "2026-12-14"
+      },
+      {
+        "day": "Monday",
+        "time": "14:15 - 16:00",
+        "room": "Rosshofgasse (Schnitz), Sitzungszimmer S 183",
+        "from": "2027-02-22",
+        "until": "2027-03-22"
+      },
+      {
+        "day": "Monday",
+        "time": "14:15 - 16:00",
+        "room": "Rosshofgasse (Schnitz), Sitzungszimmer S 183",
+        "from": "2027-04-05",
+        "until": "2027-05-10"
+      },
+      {
+        "day": "Monday",
+        "time": "14:15 - 16:00",
+        "room": "Rosshofgasse (Schnitz), Sitzungszimmer S 183",
+        "from": "2027-05-24",
+        "until": "2027-05-31"
       }
+    ],
+    "timetableVerifiedAt": "2026-12-20",
+    "historicalVvIds": [
+      "303302"
     ]
   },
   {

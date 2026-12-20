@@ -430,7 +430,12 @@ export function CourseDetailsModal({ course, plannedSemester, onClose, timetable
                       >
                         <div style={{ fontWeight: 600, width: '90px' }}>{sess.day}</div>
                         <div className="num" style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--accent-primary)' }}>{sess.time}</div>
-                        <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{sess.room}</div>
+                        <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                          {sess.room}
+                          {sess.from && sess.until && (
+                            <div className="num">{sess.from === sess.until ? sess.from : `${sess.from} – ${sess.until}`}</div>
+                          )}
+                        </div>
                       </li>
                     ))}
                   </ul>

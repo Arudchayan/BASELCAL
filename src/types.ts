@@ -39,6 +39,8 @@ export type Course = Omit<(typeof COURSES)[0], 'scheduleStatus'> & {
   verifiedAt?: string;
   /** Verification date for published teaching slots only, not assessment or course details. */
   timetableVerifiedAt?: string;
+  /** Prior official VV IDs that still resolve to this one course in a UniCal link. */
+  historicalVvIds?: readonly string[];
   /** Official modules in which this course may be credited. `module` remains the default. */
   eligibleModules?: readonly CourseModule[];
   /** The student's selected credit allocation; present only on a planned course. */
