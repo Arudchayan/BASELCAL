@@ -48,6 +48,10 @@ const spring2027: Record<string, AssessmentListing> = {
       },
     ],
   },
+  'ML-13548': {
+    sourceUrl: vvUrl(306384),
+    entries: [{ label: 'Written exam', certainty: 'expected', slots: [{ date: '2027-06-23', time: '14:00–16:00' }] }],
+  },
   'ML-17165': {
     sourceUrl: vvUrl(306398),
     entries: [
@@ -65,6 +69,10 @@ const spring2027: Record<string, AssessmentListing> = {
   'E-44811': {
     sourceUrl: vvUrl(297651),
     entries: [{ label: 'Written exam', certainty: 'unconfirmed', note: 'Final teaching week; exact date, time, and room are not published.' }],
+  },
+  'E-28420': {
+    sourceUrl: vvUrl(306697),
+    entries: [{ label: 'Multiple-choice exam', certainty: 'unconfirmed', note: 'Date, time, and room are not published.' }],
   },
   'S-67924': {
     sourceUrl: vvUrl(306387),
