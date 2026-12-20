@@ -9,7 +9,7 @@ import { isStaleWatch } from './coveragePolicy';
 import { isMandatoryAttendance, WEEKEND_DAYS } from './conflicts';
 import { parseOffering } from './offering';
 import { creditModule, eligibleModulesFor, type Course, type SemesterId } from './types';
-import { academicPrerequisitesFor, hasArchivedRegistrationLink, registrationNoteFor } from './registrationNotes';
+import { academicPrerequisitesFor, registrationListingTerm, registrationNoteFor } from './registrationNotes';
 import { useFocusTrap } from './useFocusTrap';
 import { useMotionPrefs } from './useMotionPrefs';
 
@@ -34,8 +34,8 @@ export function CourseDetailsModal({ course, plannedSemester, onClose, timetable
   const prerequisites = academicPrerequisitesFor(course);
   const registration = registrationNoteFor(course, plannedSemester, startTerm);
   const officialHref = registration?.url ?? course.url;
-  const officialLabel = !registration && hasArchivedRegistrationLink(course)
-    ? 'Open archived Spring 2026 listing' : 'Open official course page';
+  const listing = !registration && registrationListingTerm(course);
+  const officialLabel = listing ? `Open ${listing} listing` : 'Open official course page';
   const discrepancy = getModuleDiscrepancy(course.id);
   const offering = parseOffering(course.when);
   const missingField = 'Not specified — verify VV';
@@ -430,7 +430,12 @@ export function CourseDetailsModal({ course, plannedSemester, onClose, timetable
                       >
                         <div style={{ fontWeight: 600, width: '90px' }}>{sess.day}</div>
                         <div className="num" style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--accent-primary)' }}>{sess.time}</div>
-                        <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{sess.room}</div>
+                        <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                          {sess.room}
+                          {sess.from && sess.until && (
+                            <div className="num">{sess.from === sess.until ? sess.from : `${sess.from} – ${sess.until}`}</div>
+                          )}
+                        </div>
                       </li>
                     ))}
                   </ul>

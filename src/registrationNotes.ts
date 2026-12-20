@@ -27,6 +27,8 @@ export function academicPrerequisitesFor(course: Section) {
     : original;
 }
 
-export function hasArchivedRegistrationLink(course: Pick<Section, 'id' | 'url'>) {
-  return course.id === 'ML-45366' && /[?&]id=297695(?:[&#]|$)/.test(course.url ?? '');
+export function registrationListingTerm(course: Pick<Section, 'id' | 'url'>) {
+  if (course.id !== 'ML-45366') return undefined;
+  if (course.url === currentOffering.url) return currentOffering.term;
+  if (/[?&]id=297695(?:[&#]|$)/.test(course.url ?? '')) return 'archived Spring 2026';
 }

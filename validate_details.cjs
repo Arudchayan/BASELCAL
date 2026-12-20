@@ -106,23 +106,14 @@ function collectOfficialSessions(code, vvId, manifest) {
     .filter((entry) => entry.code === code || entry.vvId === vvId);
   const sessions = [];
   const seen = new Set();
-  for (const entry of entries) {
-    for (const session of manifest.details?.[entry.vvId]?.schedule || []) {
+  // A refreshed catalogue entry can link a newer published offering than the
+  // term represented by the module index. Check both source records if stored.
+  for (const id of new Set([...entries.map((entry) => entry.vvId), vvId, ...(linkedVvSessions.get(vvId) || [])].filter(Boolean))) {
+    for (const session of manifest.details?.[id]?.schedule || []) {
       const key = sessionKey(session);
       if (seen.has(key)) continue;
       seen.add(key);
       sessions.push(session);
-    }
-  }
-  const linked = linkedVvSessions.get(vvId) || [];
-  if (!sessions.length || linked.length) {
-    for (const id of [vvId, ...linked]) {
-      for (const session of manifest.details?.[id]?.schedule || []) {
-        const key = sessionKey(session);
-        if (seen.has(key)) continue;
-        seen.add(key);
-        sessions.push(session);
-      }
     }
   }
   return sessions;
