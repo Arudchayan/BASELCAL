@@ -4,7 +4,7 @@ import { previewCalendar } from './ics';
 import { sessionMeetsInWeek } from './conflicts';
 import { mondayOfWeek, parseIsoDate } from './scheduleDates';
 import { assessmentsFor } from './assessments';
-import type { PlanState } from './types';
+import type { Course, PlanState } from './types';
 
 const lecture = '02-22 03-01 03-08 03-15 03-22 04-05 04-12 04-19 04-26 05-03 05-10 05-24 05-31'.split(' ');
 const practical = '02-26 03-05 03-12 03-19 04-09 04-16 04-23 04-30 05-14 05-21 05-28 06-04'.split(' ');
@@ -12,7 +12,7 @@ const closures = ['03-26', '03-29', '04-02', '05-07', '05-17'];
 
 describe('Privacy-Preserving Methods, Spring 2027', () => {
   it('keeps one 6 CP course and exports exactly the dated lecture and practical', () => {
-    const course = COURSES.find(item => item.id === 'S-67924')!;
+    const course = (COURSES as readonly Course[]).find(item => item.id === 'S-67924')!;
     expect(course.cp).toBe(6);
     expect(course.url).toBe('https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306387');
     const plan: PlanState = { s1: [], s2: [course], s3: [], s4: [] };
@@ -51,11 +51,11 @@ describe('Privacy-Preserving Methods, Spring 2027', () => {
   });
 
   it('does not present stale 2026 assessment dates or rooms as current', () => {
-    const course = COURSES.find(item => item.id === 'S-67924')!;
+    const course = (COURSES as readonly Course[]).find(item => item.id === 'S-67924')!;
     expect(course.exam).toMatch(/Spring 2027 dates and rooms .* unconfirmed/);
     expect(course.exam).not.toMatch(/July 9|June 19|Biozentrum/);
     const result = assessmentsFor(course.id, 's2');
     expect(result.sourceUrl).toBe(course.url);
-    expect(result.entries.map(entry => [entry.certainty, entry.slots ?? []])).toEqual([['unconfirmed', []]]);
+    expect(result.entries.map(entry => [entry.certainty, 'slots' in entry ? entry.slots : []])).toEqual([['unconfirmed', []]]);
   });
 });
