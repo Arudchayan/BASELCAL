@@ -168,12 +168,16 @@ export function pickPreferredCourse(candidates: Course[]): Course | null {
 
 export function coursesByVvId(): Map<string, Course[]> {
   const map = new Map<string, Course[]>();
-  for (const course of COURSES) {
-    const vvId = extractVvIdFromCourseUrl(course.url);
-    if (!vvId) continue;
-    const list = map.get(vvId) || [];
-    list.push(course as Course);
-    map.set(vvId, list);
+  for (const course of COURSES as readonly Course[]) {
+    const ids = new Set([extractVvIdFromCourseUrl(course.url), ...(course.historicalVvIds ?? [])]);
+    for (const id of ids) {
+      if (!id) continue;
+      const vvId = normalizeEventId(id);
+      if (!vvId) continue;
+      const list = map.get(vvId) || [];
+      list.push(course);
+      map.set(vvId, list);
+    }
   }
   return map;
 }
