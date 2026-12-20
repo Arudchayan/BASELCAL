@@ -767,11 +767,11 @@ export const COURSES = [
     "priority": "High",
     "type": "Foundation",
     "note": "Strong ML/AI PhD foundation.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297690",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306384",
     "description": "The course offers an introduction into the basic concepts, problems, methods and algorithms of artificial intelligence. Topics include: introduction and historical development of AI, rational agents and their environments, state-space search, combinatorial optimization, constraint satisfaction problems, formal logic, automated planning, and board games.",
     "prerequisites": "No formal requirements, but solid basic knowledge of foundational concepts in computer science (algorithms, complexity theory) and mathematics (formal proofs and basic concepts like sets, functions and relations) are necessary for following the lecture. Good programming skills are necessary for some of the exercises.",
-    "exam": "continuous assessment — The course includes weekly homework assignments and weekly exercise sessions. To pass the course, students need to successfully work on the homework assignments and pass the final written examination. At least 50% of the possible marks from homework assignment are needed to qualify for the final exam. The final grade for the course is based exclusively on the final exam, which will take place as a written exam.exam time and place: Wed, 24 June, 2-4 p.m., Grosser Hörsaal in der Organischen Chemie.",
-    "lecturer": "Malte Helmert",
+    "exam": "Expected written exam: 23 June 2027, 14:00–16:00; room not published. Submit every exercise sheet and discuss solutions in half of the exercise sessions to qualify.",
+    "lecturer": "Florian Pommerening",
     "syllabus": [
       "Introduction and History of Artificial Intelligence",
       "Rational Agents and environments",
@@ -784,14 +784,54 @@ export const COURSES = [
       {
         "day": "Monday",
         "time": "16:15 - 18:00",
-        "room": "Biozentrum, Hörsaal U1.141"
+        "room": "Biozentrum, Hörsaal U1.141",
+        "from": "2027-02-22",
+        "until": "2027-03-22"
+      },
+      {
+        "day": "Monday",
+        "time": "16:15 - 18:00",
+        "room": "Biozentrum, Hörsaal U1.141",
+        "from": "2027-04-05",
+        "until": "2027-05-10"
+      },
+      {
+        "day": "Monday",
+        "time": "16:15 - 18:00",
+        "room": "Biozentrum, Hörsaal U1.141",
+        "from": "2027-05-24",
+        "until": "2027-05-31"
       },
       {
         "day": "Wednesday",
         "time": "14:15 - 16:00",
-        "room": "Biozentrum, Hörsaal U1.141"
+        "room": "Biozentrum, Hörsaal U1.141",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "14:15 - 16:00",
+        "room": "Biozentrum, Hörsaal U1.141",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
+      },
+      {
+        "day": "Wednesday",
+        "time": "16:15 - 18:00",
+        "room": "Biozentrum, Seminarraum U1.193",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "16:15 - 18:00",
+        "room": "Biozentrum, Seminarraum U1.193",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-20"
   },
   {
     "id": "ML-78174",

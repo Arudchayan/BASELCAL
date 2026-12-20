@@ -2,8 +2,8 @@
   "version": 1,
   "fetchedAt": "2026-09-08T17:59:14.305Z",
   "source": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory",
-  "count": 72,
-  "ok": 72,
+  "count": 74,
+  "ok": 74,
   "failed": 0,
   "details": {
     "265698": {
@@ -310,6 +310,77 @@
           "day": "Friday",
           "time": "10:15 - 12:00",
           "room": "Spiegelgasse 1, Seminarraum  00.003"
+        }
+      ]
+    },
+    "306384": {
+      "heading": "13548-01  - Lecture: Foundations of Artificial Intelligence (8 CP)",
+      "frequency": "Every spring sem.",
+      "lecturers": "Florian Pommerening",
+      "description": "The course offers an introduction into the basic concepts, problems, methods and algorithms of artificial intelligence. Topics include: introduction and historical development of AI, rational agents and their environments, state-space search, combinatorial optimization, constraint satisfaction problems, formal logic, automated planning, and board games.",
+      "prerequisites": "No formal requirements, but solid basic knowledge of foundational concepts in computer science (algorithms, complexity theory) and mathematics (formal proofs and basic concepts like sets, functions and relations) are necessary for following the lecture. Good programming skills are necessary for some of the exercises.",
+      "language": "English",
+      "exam": "Expected written exam: 23 June 2027, 14:00–16:00; room not published. Submit every exercise sheet and discuss solutions in half of the exercise sessions to qualify.",
+      "schedule": [
+        {
+          "day": "Monday",
+          "time": "16:15 - 18:00",
+          "room": "Biozentrum, Hörsaal U1.141",
+          "from": "2027-02-22",
+          "until": "2027-03-22"
+        },
+        {
+          "day": "Monday",
+          "time": "16:15 - 18:00",
+          "room": "Biozentrum, Hörsaal U1.141",
+          "from": "2027-04-05",
+          "until": "2027-05-10"
+        },
+        {
+          "day": "Monday",
+          "time": "16:15 - 18:00",
+          "room": "Biozentrum, Hörsaal U1.141",
+          "from": "2027-05-24",
+          "until": "2027-05-31"
+        },
+        {
+          "day": "Wednesday",
+          "time": "14:15 - 16:00",
+          "room": "Biozentrum, Hörsaal U1.141",
+          "from": "2027-02-24",
+          "until": "2027-03-24"
+        },
+        {
+          "day": "Wednesday",
+          "time": "14:15 - 16:00",
+          "room": "Biozentrum, Hörsaal U1.141",
+          "from": "2027-04-07",
+          "until": "2027-06-02"
+        }
+      ]
+    },
+    "306385": {
+      "heading": "13548-02  - Practical course: Foundations of Artificial Intelligence (8 CP)",
+      "frequency": "Every spring sem.",
+      "lecturers": "Florian Pommerening",
+      "description": "Exercises linked to the Foundations of Artificial Intelligence lecture (13548-01). Credits are shared.",
+      "prerequisites": "See the lecture listing.",
+      "language": "English",
+      "exam": "See the lecture listing.",
+      "schedule": [
+        {
+          "day": "Wednesday",
+          "time": "16:15 - 18:00",
+          "room": "Biozentrum, Seminarraum U1.193",
+          "from": "2027-02-24",
+          "until": "2027-03-24"
+        },
+        {
+          "day": "Wednesday",
+          "time": "16:15 - 18:00",
+          "room": "Biozentrum, Seminarraum U1.193",
+          "from": "2027-04-07",
+          "until": "2027-06-02"
         }
       ]
     },
