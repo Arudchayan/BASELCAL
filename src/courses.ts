@@ -839,10 +839,10 @@ export const COURSES = [
     "priority": "Must",
     "type": "Foundation",
     "note": "Mandatory MSc Data Science course.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297696",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306398",
     "description": "Probabilities\nGenerative models for discrete data\nClassification & regression: Frequentist & Bayesian approaches, model selection, sparse models\nNeural networks: Feed-forward & recurrent topologies, encoder-decoder models, interpretability in deep learning models\nElements of statistical learning theory\nSupport Vector Machines and kernels, Gaussian processes\nMixture models, mixtures of experts\nLinear latent variable models: Factor analysis, PCA, CCA\nNon-linear latent variable models: Variational autoencoders, deep information bottlenecks, sequence-to-sequence models, large language models",
     "prerequisites": "Basic knowledge and skills regarding linear algebra, analysis, pattern recognition, numerics and statistics",
-    "exam": "continuous assessment — Written examExpected Date: June 16, 2026, 2-4 p.m., Biozentrum, Room M.E. Müller Saal U1.111Admission to the examination: submitting >70% of the online quizzes in the exercisesComposition of the grade: examination result",
+    "exam": "Expected written exam: 15 June 2027, 14:00–16:00, Biozentrum, M.E. Müller Saal U1.111. Submit more than 70% of the exercise quizzes to qualify.",
     "lecturer": "Volker Roth",
     "syllabus": [
       "Understand and implement core algorithms.",
@@ -853,14 +853,47 @@ export const COURSES = [
       {
         "day": "Tuesday",
         "time": "10:15 - 12:00",
-        "room": "Physik, Neuer Hörsaal 1, Foyer EG"
+        "room": "Physik, Neuer Hörsaal 1, Foyer EG",
+        "from": "2027-02-23",
+        "until": "2027-03-23"
+      },
+      {
+        "day": "Tuesday",
+        "time": "10:15 - 12:00",
+        "room": "Physik, Neuer Hörsaal 1, Foyer EG",
+        "from": "2027-04-06",
+        "until": "2027-06-01"
       },
       {
         "day": "Wednesday",
         "time": "14:15 - 16:00",
-        "room": "Alte Universität, Hörsaal  -101"
+        "room": "Kollegienhaus, Hörsaal 120",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "14:15 - 16:00",
+        "room": "Kollegienhaus, Hörsaal 120",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
+      },
+      {
+        "day": "Wednesday",
+        "time": "16:15 - 18:00",
+        "room": "Biozentrum, Hörsaal U1.141",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "16:15 - 18:00",
+        "room": "Biozentrum, Hörsaal U1.141",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-20"
   },
   {
     "id": "ML-45366",

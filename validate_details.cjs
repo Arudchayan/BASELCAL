@@ -97,6 +97,9 @@ function loadPlanIds() {
   return ids;
 }
 
+// Some planner rows represent one credit-bearing lecture plus its linked practical.
+const linkedVvSessions = new Map([['306398', ['306399']]]);
+
 function collectOfficialSessions(code, vvId, manifest) {
   const entries = Object.values(manifest.modules || {})
     .flat()
@@ -105,7 +108,7 @@ function collectOfficialSessions(code, vvId, manifest) {
   const seen = new Set();
   // A refreshed catalogue entry can link a newer published offering than the
   // term represented by the module index. Check both source records if stored.
-  for (const id of new Set([...entries.map((entry) => entry.vvId), vvId].filter(Boolean))) {
+  for (const id of new Set([...entries.map((entry) => entry.vvId), vvId, ...(linkedVvSessions.get(vvId) || [])].filter(Boolean))) {
     for (const session of manifest.details?.[id]?.schedule || []) {
       const key = sessionKey(session);
       if (seen.has(key)) continue;
@@ -188,7 +191,10 @@ async function fetchLiveDetails(vvIds) {
   console.log(`  Checking ${targets.length} catalog courses${PLAN_ONLY ? ' (plan/example only)' : ''}${LIVE ? ' against live VV' : ' against saved manifest'}`);
 
   if (LIVE) {
-    const vvIds = [...new Set(targets.map((course) => vvIdFromUrl(course.url)).filter(Boolean))];
+    const vvIds = [...new Set(targets.flatMap((course) => {
+      const id = vvIdFromUrl(course.url);
+      return id ? [id, ...(linkedVvSessions.get(id) || [])] : [];
+    }))];
     const live = await fetchLiveDetails(vvIds);
     manifest.details = { ...manifest.details, ...live };
   }
