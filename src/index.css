@@ -152,6 +152,11 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: 4px;
 }
 
+/* Keep the keyboard scroll indicator inside the clipped dialog body. */
+.details-body:focus-visible {
+  outline-offset: -3px;
+}
+
 .mono, .num {
   font-family: var(--font-mono);
   font-feature-settings: 'tnum';
