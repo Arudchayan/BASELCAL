@@ -1164,11 +1164,10 @@ export const COURSES = [
     "lang": "English",
     "priority": "Medium",
     "type": "Foundation",
-    "note": "Useful systems background.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297693",
-    "description": "In this advanced computer networks course we will revisit Internet artifacts and put them in a larger context. While past and current networks rely heavily on the concept of addresses, well suited for a circuit view of networking, modern approaches focus on names for data where the network becomes a mere tool for synchronizing named data sets. Finally we look into modern technologies like software defined networking (SDN) heavily used in data centers, and the concept of push-only networking for novelty i.e., data deltas.",
-    "prerequisites": "Foundational networking knowledge",
-    "exam": "continuous assessment — Successful completion of the exercises and oral examination.Expected Dates: June 02/03, 2026. Spiegelgasse 5, room 05.001",
+    "note": "Lecture only. Practical: 15728-02.",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306402",
+    "description": "Advanced networking: named data, software-defined networking, and push-only updates.",
+    "exam": "Oral exam: date and room unconfirmed. Exercises required.",
     "lecturer": "Christian Tschudin",
     "syllabus": [
       "Beyond traditional addressing to data-centric / name-based networking",
@@ -1180,9 +1179,26 @@ export const COURSES = [
       {
         "day": "Friday",
         "time": "10:15 - 12:00",
-        "room": "Spiegelgasse 1, Seminarraum  00.003"
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-02-26",
+        "until": "2027-03-19"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-09",
+        "until": "2027-04-30"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-05-14",
+        "until": "2027-06-04"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-20"
   },
   {
     "id": "S-15729",
@@ -1194,11 +1210,11 @@ export const COURSES = [
     "lang": "English",
     "priority": "High",
     "type": "Foundation",
-    "note": "Good for scalable ML/data systems.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297694",
-    "description": "Many applications are more and more facing large volumes of data which need to be managed, accessed, and processed in an efficient way. From the data management point of view, this has led to a radical shift from centralized, monolithic database systems towards distributed information systems. This is especially (but not only) the case in Data Science and Data Analytics, where Distributed Data Management and Distributed Information Systems are essential and integral parts of the entire data processing pipeline. For these distributed information systems, it is of utmost importance i.) to have sophisticated mechanisms and protocols for coordinating and accessing distributed resources (e.g., distributed databases) and ii.) to be based on appropriate infrastructures which support distributed applications. The goal of this course is to understand the basic problems of distributed information systems, to become familiar with the different architecture paradigms, and to practically experiment with some selected systems. The course includes lectures, mandatory practical exercises with some of the systems and infrastructures that are discussed, and a small project.",
-    "prerequisites": "You successfully completed the following Bachelor courses or demonstrate the corresponding skills: Basics of Programming, Programming Project, Databases (or Introduction to Databases and Database Systems) and -preferably- the Master's level course Foundations of Distributed Systems.",
-    "exam": "continuous assessment — Oral examinations and project work. The oral examination will contribute 2/3, the project 1/3 to the final grade. Admission to the oral examination requires at least 2/3 of the points from all exercises.Expected dates: June 24/25/26, 2026. Spiegelgasse 5, room 05.001.",
+    "note": "The lecture’s dated VV rows do not specify a room. The linked practical (15729-02) meets at Spiegelgasse 5, Seminarraum 05.002.",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306382",
+    "description": "Distributed data architectures including cloud and edge services, container orchestration, NoSQL, and distributed file systems. Students compare consistency and scale trade-offs and work with batch and stream processing, messaging, and transaction models.",
+    "prerequisites": "Programming basics, a programming project, and databases (or equivalent skills). The Master’s course Foundations of Distributed Systems is recommended, not required.",
+    "exam": "Final examination (two-thirds) and in-semester written tests (one-third). Passing the practical assignments is required before the final. Expected exam dates: 23–25 June 2027; time and room are not published.",
     "lecturer": "Heiko Schuldt",
     "syllabus": [
       "Fundamental principles and challenges of distributed information systems",
@@ -1210,9 +1226,33 @@ export const COURSES = [
       {
         "day": "Wednesday",
         "time": "10:15 - 12:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002"
+        "room": "",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "10:15 - 12:00",
+        "room": "",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
+      },
+      {
+        "day": "Wednesday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-20"
   },
   {
     "id": "S-15731",
@@ -1260,10 +1300,10 @@ export const COURSES = [
     "priority": "High",
     "type": "Foundation",
     "note": "Very useful for large-scale ML training/research.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=299489",
-    "description": "High performance computing (HPC) enables modern scientific discovery, large-scale data analysis, and computational science. From simulating climate systems and training advanced machine-learning models to enabling real-time processing of data produced by scientific instruments, efficient parallel programs are essential to achieving breakthrough results. Achieving this performance requires a deep understanding of parallel programming models, system architectures, and the principles that influence scalable computation.\n\nIn this lecture, you will expand on the parallel programming foundations introduced in Foundations of Distributed Systems course (8 CP) and learn additional core concepts and techniques required to design, implement, and optimize high-performance applications.\n\nWe will discuss:\n* Parallel systems architectures\n* Parallel applications workloads\n* Advanced parallel programming models and languages (OpenMP, MPI, OpenACC, CUDA, and combinations thereof)\n* Fault tolerance and resilience\n* Performance engineering and performance reproducibility\n* The role of HPC in the age of AI\n* Novel/upcoming models of computation",
-    "prerequisites": "* Foundations of Distributed Systems (8 CP Master lecture offered in the fall semesters). Students who have not taken it, the lecturer can provide the list of relevant topics for independent study.* Basic knowledge of C/C++ programming.Students with reduced computer science background are still encouraged to enroll and discuss their prior knowledge with the lecturer and the course assistants.",
-    "exam": "continuous assessment — Continuous assessment.Please note: final grade of the course is the weighted average of the40% project grade (writeup and presentation)60% written exam grade.A 50% score on each homework set is required to participate in the final written exam.Expected date for written exam: Thursday, 11/06/26; 10-12 a.m. (with presence) Biozentrum, Room U1.141for project presentations: Thursday 25/06/26 and Friday 26/06/26, 09:00-16:00. Organische Chemie, Room Kleiner Hörsaal.",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306389",
+    "description": "Parallel computing across multicore systems and clusters, with emphasis on performance analysis, heterogeneous programming, reproducibility and sustainable workloads. The course builds on Foundations of Distributed Systems and uses practical work to develop and evaluate scalable programs.",
+    "prerequisites": "Foundations of Distributed Systems (8 CP Master lecture offered in the fall semesters) and basic C/C++ knowledge. Students who have not taken the course can ask the lecturer for independent-study topics.",
+    "exam": "Written exam (60%) and project (40%); both must be passed in the same semester. The 15 April 2027 admission test is 10:15–12:00 at Spiegelgasse 5, Seminarraum 05.002. Written exam: 17 June, 10:00–12:00 (room TBD). Expected project presentations: 24–25 June, 09:00–15:00 (room TBD).",
     "lecturer": "Florina M. Ciorba",
     "syllabus": [
       "Parallel Systems Architectures: multi-core to large-scale clusters",
@@ -1274,15 +1314,48 @@ export const COURSES = [
     "schedule": [
       {
         "day": "Thursday",
-        "time": "10:15 - 12:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002"
+        "time": "09:15 - 12:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-02-25",
+        "until": "2027-03-18"
       },
       {
         "day": "Thursday",
-        "time": "12:15 - 14:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002"
+        "time": "09:15 - 12:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-04-08",
+        "until": "2027-04-29"
+      },
+      {
+        "day": "Thursday",
+        "time": "09:15 - 12:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-05-13",
+        "until": "2027-06-03"
+      },
+      {
+        "day": "Thursday",
+        "time": "12:15 - 13:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-02-25",
+        "until": "2027-03-18"
+      },
+      {
+        "day": "Thursday",
+        "time": "12:15 - 13:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-04-08",
+        "until": "2027-04-29"
+      },
+      {
+        "day": "Thursday",
+        "time": "12:15 - 13:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-05-13",
+        "until": "2027-06-03"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-20"
   },
   {
     "id": "S-45402",
@@ -1362,11 +1435,11 @@ export const COURSES = [
     "priority": "High",
     "type": "Foundation",
     "note": "Good for privacy, federated learning, secure ML.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297698",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306387",
     "description": "Data and systems based on data are of enormous value in our modern society: medical datasets can help develop new treatments; real-time location data can help optimize traffic flows or contain outbreaks in a pandemic; speech data can improve speech recognition systems for accessibility or convenience. However, data processing may violate the privacy rights of individuals. In this lecture, you will learn how data can be shared and analyzed in a privacy-preserving way.\n\nThe following topics will be covered:\n1. Private data sharing\n* Anonymization and de-anonymization attacks\n* k-anonymity\n* Differential privacy, local differential privacy\n* Synthetic data generation\n2. Private data analysis\n* Cryptographic approaches: secret sharing, secure multi-party computation\n* Privacy preserving machine learning (DPSGD, PATE)\n* Federated learning\n3. Censorship resistance\n4. Privacy engineering",
     "prerequisites": "Foundations of Distributed Systems (offered in the fall semester) is a prerequisite. For students who have not taken it, the lecturer can provide the list of relevant topics for independent study.Knowledge of the following topics is a plus, but not a prerequisite.* Programming in PythonStudents with reduced computer science background are encouraged to discuss their prior knowledge with the lecturer.",
-    "exam": "continuous assessment — continuous assessmentPlease note:40% project (writeup and presentation)60% written examA 50% score on each homework set is required to participate in the final exam.Expected date for written exam: July 9, 2026. Biozentrum, room U1.101for project presentations: June 19, 2026. Biozentrum, SR 02.073.",
-    "lecturer": "Isabel Wagner",
+    "exam": "Spring 2027 dates and rooms for the final exam and project presentations are unconfirmed: the current course directory still shows 2026 dates. The listing describes a written exam (60%), a project write-up and presentation (40%), and a minimum of 50% on each homework set for exam admission.",
+    "lecturer": "Christopher Scherb",
     "syllabus": [
       "Private Data Sharing: Anonymization, de-anonymization, k-anonymity, differential privacy",
       "Synthetic data generation",
@@ -1378,9 +1451,47 @@ export const COURSES = [
       {
         "day": "Monday",
         "time": "16:15 - 18:00",
-        "room": "Spiegelgasse 1, Seminarraum  00.003"
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-02-22",
+        "until": "2027-03-22"
+      },
+      {
+        "day": "Monday",
+        "time": "16:15 - 18:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-05",
+        "until": "2027-05-10"
+      },
+      {
+        "day": "Monday",
+        "time": "16:15 - 18:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-05-24",
+        "until": "2027-05-31"
+      },
+      {
+        "day": "Friday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-02-26",
+        "until": "2027-03-19"
+      },
+      {
+        "day": "Friday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-09",
+        "until": "2027-04-30"
+      },
+      {
+        "day": "Friday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-05-14",
+        "until": "2027-06-04"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-20"
   },
   {
     "id": "S-PROJ6",
