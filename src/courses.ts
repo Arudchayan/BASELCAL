@@ -1760,11 +1760,11 @@ export const COURSES = [
     "priority": "High",
     "type": "Elective",
     "note": "Good if you want medical imaging/deep learning research.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=299025",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306697",
     "description": "This course presents the fundamental principles of medical imaging techniques such as magnetic resonance imaging (MRI), X-ray, computed tomography (CT), ultrasound (US), positron emission tomography (PET), and single photon emission computed tomography (SPECT). For each of these imaging modalities its physical principle, the mathematical methods for image generation and reconstruction, its anatomical and physiological information content and its limitations are discussed.",
     "prerequisites": "(C15) Medical Imaging and Medical Image Processing",
-    "exam": "record of achievement — Multiple Choice Exam",
-    "lecturer": "Oliver Bieri",
+    "exam": "Multiple-choice exam; date, time, and room not published.",
+    "lecturer": "Oliver Bieri, Philippe Claude Cattin",
     "syllabus": [
       "Introduce basic physical principles of medical imaging systems and necessary background to understand medical imaging devices."
     ],
@@ -1772,9 +1772,19 @@ export const COURSES = [
       {
         "day": "Wednesday",
         "time": "10:15 - 12:00",
-        "room": "Hegenheimermattweg 167B, Lecture Hall 02. 097"
+        "room": "Hegenheimermattweg 167B, Lecture Hall 02. 097",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "10:15 - 12:00",
+        "room": "Hegenheimermattweg 167B, Lecture Hall 02. 097",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-20"
   },
   {
     "id": "E-28935",
