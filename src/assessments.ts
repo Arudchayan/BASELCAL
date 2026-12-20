@@ -62,6 +62,10 @@ const spring2027: Record<string, AssessmentListing> = {
       note: 'Expected dates: June 23–25, 2027. Time and room are not published.',
     }],
   },
+  'E-44811': {
+    sourceUrl: vvUrl(297651),
+    entries: [{ label: 'Written exam', certainty: 'unconfirmed', note: 'Final teaching week; exact date, time, and room are not published.' }],
+  },
   'S-67924': {
     sourceUrl: vvUrl(306387),
     entries: [{ ...unconfirmed, note: 'The current listing still refers to last year’s assessments.' }],

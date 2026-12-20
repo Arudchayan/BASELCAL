@@ -2371,10 +2371,10 @@ export const COURSES = [
     "priority": "Low",
     "type": "Elective",
     "note": "Finance/insurance math.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297632",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297651",
     "description": "- Wahrscheinlichkeitstheoretische Grundlagen\n- Diskrete Verteilungen und Zufallsvariablen\n- Wahrscheinlichkeitsmaße auf R\n- Absolutstetige Verteilungen und Zufallsvariablen\n- Allgemeine Zufallsvariablen\n- Integration bzgl. Wahrscheinlichkeitsmaßen\n- Lebesgue-Integrale\n- Stochastisch unabhängige Zufallsvariablen und Produktmaße\n- Mehrdimensionale Verteilungen\n- Konvergenzarten\n- Momenterzeugende und charakteristische Funktionen\n- Gesetz der großen Zahlen und Grenzwertsatz\n- Bedingte Erwartungen",
     "prerequisites": "Grundkenntnisse in Wahrscheinlichkeitstheorie/Stochastik wie sie üblicherweise in einer einführenden Lehrveranstaltung in den B.Sc.-Studiengängen Mathematik, Computer Science, Wirtschaftswissenschaften und Wirtschaftsmathematik vermittelt werden.",
-    "exam": "continuous assessment — Der Inhalt dieser Lehrveranstaltung wird in der letzten Vorlesungswoche mit einer schriftlichen Prüfung geprüft.",
+    "exam": "Written exam in the final teaching week; exact date, time, and room are not published.",
     "lecturer": "Michael Merz",
     "syllabus": [
       "Ease entry into the Master Actuarial Science by teaching selected foundations needed at the beginning of the programme using practical examples."
@@ -2383,9 +2383,19 @@ export const COURSES = [
       {
         "day": "Tuesday",
         "time": "09:15 - 12:00",
-        "room": "Kollegienhaus, Hörsaal 114"
+        "room": "Kollegienhaus, Hörsaal 114",
+        "from": "2027-02-23",
+        "until": "2027-03-23"
+      },
+      {
+        "day": "Tuesday",
+        "time": "09:15 - 12:00",
+        "room": "Kollegienhaus, Hörsaal 114",
+        "from": "2027-04-06",
+        "until": "2027-06-01"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-20"
   },
   {
     "id": "E-52377",
