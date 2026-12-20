@@ -1197,7 +1197,7 @@ export const COURSES = [
     "note": "The lecture’s dated VV rows do not specify a room. The linked practical (15729-02) meets at Spiegelgasse 5, Seminarraum 05.002.",
     "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306382",
     "description": "Distributed data architectures including cloud and edge services, container orchestration, NoSQL, and distributed file systems. Students compare consistency and scale trade-offs and work with batch and stream processing, messaging, and transaction models.",
-    "prerequisites": "Programming basics, a programming project, and databases (or equivalent skills). Foundations of Distributed Systems is recommended.",
+    "prerequisites": "Programming basics, a programming project, and databases (or equivalent skills). The Master’s course Foundations of Distributed Systems is recommended, not required.",
     "exam": "Final examination (two-thirds) and in-semester written tests (one-third). Passing the practical assignments is required before the final. Expected exam dates: 23–25 June 2027; time and room are not published.",
     "lecturer": "Heiko Schuldt",
     "syllabus": [
