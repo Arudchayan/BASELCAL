@@ -56,12 +56,21 @@ for (const width of [390, 1280]) {
       const details = report.getByRole('region', { name: 'Import details', exact: true });
       await expect(close).toBeFocused();
       await expect(details.getByRole('heading', { name: 'Dropped unknown references — 55' })).toBeVisible();
-      await expect(details.getByRole('heading', { name: 'Skipped duplicate placements — 1' })).toBeAttached();
+      const finalHeading = details.getByRole('heading', { name: 'Skipped duplicate placements — 1' });
+      await expect(finalHeading).toBeAttached();
 
       await page.keyboard.press('Tab');
       await expect(details).toBeFocused();
+      const outline = await details.evaluate(node => {
+        const style = getComputedStyle(node);
+        return { width: Number.parseFloat(style.outlineWidth), style: style.outlineStyle, color: style.outlineColor };
+      });
+      expect(outline.width).toBeGreaterThan(0);
+      expect(outline.style).not.toMatch(/^(none|hidden)$/);
+      expect(outline.color).not.toMatch(/^(transparent|rgba\([^)]*,\s*0\))$/);
       await page.keyboard.press('End');
       await expect.poll(() => details.evaluate(node => node.scrollTop)).toBeGreaterThan(0);
+      await expect(finalHeading).toBeInViewport({ ratio: 1 });
       await expect(close).toBeInViewport();
       await page.keyboard.press('Tab');
       await expect(close).toBeFocused();
