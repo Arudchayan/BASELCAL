@@ -3,6 +3,8 @@ import { expect, test, type Locator } from '@playwright/test';
 
 const axe = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+// Keep the synthetic same-origin axe script under Playwright routing, not the app service worker.
+test.use({ serviceWorkers: "block" });
 
 async function scanTimetable(panel: Locator) {
   return panel.evaluate(async (node, tags) => {
