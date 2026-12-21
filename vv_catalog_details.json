@@ -2,8 +2,8 @@
   "version": 1,
   "fetchedAt": "2026-09-08T17:59:14.305Z",
   "source": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory",
-  "count": 82,
-  "ok": 82,
+  "count": 83,
+  "ok": 83,
   "failed": 0,
   "details": {
     "265698": {
@@ -489,6 +489,31 @@
           "day": "Wednesday",
           "time": "16:15 - 18:00",
           "room": "Biozentrum, Hörsaal U1.141",
+          "from": "2027-04-07",
+          "until": "2027-06-02"
+        }
+      ]
+    },
+    "306392": {
+      "heading": "62061-02  - Practical course: Algorithms and Data Structures (2 CP)",
+      "frequency": "Every spring sem.",
+      "lecturers": "Gabriele Röger (gabriele.roeger@unibas.ch, Assessor)\nPatrick Schnider (patrick.schnider@unibas.ch)",
+      "description": "Accompanying exercises for the main lecture Algorithms and Data Structures. We recommend to attend the course and the exercises in parallel.",
+      "prerequisites": "Cf. main course Algorithms and Data Structures (VV 10906-01)",
+      "language": "English",
+      "exam": "Continuous assessment: two written pass/fail midterms; dates not published.",
+      "schedule": [
+        {
+          "day": "Wednesday",
+          "time": "10:15 - 12:00",
+          "room": "Pharmazentrum, Seminarraum U1075",
+          "from": "2027-02-24",
+          "until": "2027-03-24"
+        },
+        {
+          "day": "Wednesday",
+          "time": "10:15 - 12:00",
+          "room": "Pharmazentrum, Seminarraum U1075",
           "from": "2027-04-07",
           "until": "2027-06-02"
         }
