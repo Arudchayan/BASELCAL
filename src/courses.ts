@@ -2388,7 +2388,7 @@ export const COURSES = [
     "lang": "German",
     "priority": "Medium",
     "type": "Elective",
-    "note": "Applied analytics.",
+    "note": "Friday lecture. No meetings March 26, April 2 or May 7.",
     "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=305291",
     "description": "Die Lehrveranstaltung wird als Kombination aus Vorlesung des Dozenten und Beiträgen der Studierenden und Hörer/innen durchgeführt. Gegenstand sind verschiedene Verfahren des maschinellen Lernens und ihr Einsatz in der Versicherungsmathematik. Hierzu gibt der Dozent eine Einführung in die Grundlagen der behandelten Themen und die Studierenden bzw. Hörer/innen präsentieren jeweils ihren vorbereiteten Beitrag.\n\nDie Themen für die studentischen Beiträge werden in der ersten Veranstaltung vorgestellt. Für die Bearbeitung wird genügend Zeit eingeräumt. Die Präsentationen der Arbeiten werden, entsprechend der behandelten Themen, in der zweiten Hälfte des Semesters in die Veranstaltung eingeflochten.",
     "prerequisites": "Die Möglichkeit, einen Beitrag zu präsentieren und eine Prüfung abzulegen, besteht für immatrikulierte Studierende und Hörer/innen. Aktuar/innen SAV erhalten eine entsprechende Anzahl an CPD-Punkten.Fachliche Voraussetzungen: Kenntnisse in Analysis, Linearer Algebra, Wahrscheinlichkeitstheorie und Statistik.",
