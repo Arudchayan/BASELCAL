@@ -239,23 +239,32 @@
     "code": "62061",
     "id": "AD-62061",
     "status": "ok",
-    "vvId": "297723",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297723",
+    "vvId": "306392",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306392",
     "title": "Algorithms and Data Structures",
     "cp": 2,
-    "semester": "2025005ss 2026",
+    "semester": "spring semester 2027",
     "format": "Practical course",
     "lecturers": "Gabriele Röger, Patrick Schnider",
     "description": "Accompanying exercises for the main lecture Algorithms and Data Structures. We recommend to attend the course and the exercises in parallel.",
     "prerequisites": "Cf. main course Algorithms and Data Structures (VV 10906-01)",
-    "exam": "continuous assessment — Pass/fail based on two written mid-term exams. Passing requires a  minimum accumulated number of marks from the two exams.",
+    "exam": "Continuous assessment: two written pass/fail midterms; dates not published.",
     "lang": "English",
     "frequency": "Every spring sem.",
     "schedule": [
       {
         "day": "Wednesday",
         "time": "10:15 - 12:00",
-        "room": "Pharmazentrum, Seminarraum U1075"
+        "room": "Pharmazentrum, Seminarraum U1075",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "10:15 - 12:00",
+        "room": "Pharmazentrum, Seminarraum U1075",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
       }
     ]
   },

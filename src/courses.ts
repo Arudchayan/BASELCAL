@@ -289,12 +289,12 @@ export const COURSES = [
     "lang": "English",
     "priority": "High",
     "type": "Admission",
-    "note": "Pair with Algorithms and Data Structures lecture.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297723",
-    "description": "Accompanying exercises for the main lecture Algorithms and Data Structures. We recommend to attend the course and the exercises in parallel.",
+    "note": "Wednesday group 02; pair with the lecture.",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306392",
+    "description": "Exercises accompanying the Algorithms and Data Structures lecture.",
     "prerequisites": "Cf. main course Algorithms and Data Structures (VV 10906-01)",
-    "exam": "continuous assessment — Pass/fail based on two written mid-term exams. Passing requires a  minimum accumulated number of marks from the two exams.",
-    "lecturer": "Gabriele Röger",
+    "exam": "Continuous assessment: two written pass/fail midterms; dates not published.",
+    "lecturer": "Gabriele Röger, Patrick Schnider",
     "syllabus": [
       "Understand the fundamental concepts of the field.",
       "Apply theoretical knowledge to practical problems.",
@@ -304,8 +304,21 @@ export const COURSES = [
       {
         "day": "Wednesday",
         "time": "10:15 - 12:00",
-        "room": "Pharmazentrum, Seminarraum U1075"
+        "room": "Pharmazentrum, Seminarraum U1075",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "10:15 - 12:00",
+        "room": "Pharmazentrum, Seminarraum U1075",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
       }
+    ],
+    "timetableVerifiedAt": "2026-12-21",
+    "historicalVvIds": [
+      "297723"
     ]
   },
   {
