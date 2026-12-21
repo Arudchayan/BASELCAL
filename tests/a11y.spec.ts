@@ -21,7 +21,14 @@ for (const width of [1280, 390]) {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.setViewportSize({ width, height: 844 });
       await page.addInitScript(theme => localStorage.setItem('basel-ds-theme', JSON.stringify(theme)), theme);
-      await page.route('**/api/unical-resolve', route => route.fulfill({ json: { events: [] } }));
+      let requested = 0;
+      let finishResolve!: () => void;
+      const pending = new Promise<void>(resolve => { finishResolve = resolve; });
+      await page.route('**/api/unical-resolve', async route => {
+        requested++;
+        await pending;
+        await route.fulfill({ json: { events: [] } });
+      });
       await page.goto('/');
       await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${theme}\\b`));
 
@@ -45,8 +52,23 @@ for (const width of [1280, 390]) {
       await expect.poll(() => seriousViolations(modal)).toEqual([]);
 
       await field.fill('https://unical.unibas.ch/calendar?e=00302775');
-      await modal.getByRole('button', { name: 'Preview match' }).click();
+      const match = modal.getByRole('button', { name: 'Preview match' });
+      await match.focus();
+      await page.keyboard.press('Enter');
+      const loading = modal.getByRole('button', { name: 'Matching…' });
+      try {
+        await expect(status).toContainText('Matching UniCal courses');
+        await expect(loading).toBeFocused();
+        await expect(loading).toHaveAttribute('aria-disabled', 'true');
+        await page.keyboard.press('Enter');
+        await page.keyboard.press('Space');
+        await expect(loading).toBeFocused();
+      } finally {
+        finishResolve();
+      }
       await expect(status).toContainText('1 course matched');
+      await expect(match).toBeFocused();
+      expect(requested).toBe(1);
       await expect(replace).toBeEnabled();
       await expect.poll(() => seriousViolations(modal)).toEqual([]);
 

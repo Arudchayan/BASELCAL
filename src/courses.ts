@@ -1171,11 +1171,11 @@ export const COURSES = [
     "lang": "English",
     "priority": "Medium",
     "type": "Foundation",
-    "note": "Useful for pharma/bio ML interests.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=298446",
+    "note": "Friday lecture. No meetings March 26, April 2 or May 7.",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306164",
     "description": "Mathematical and computational biology is essential to the interdisciplinary enterprise of disease understanding, target identification, and drug discovery. This introductory course will offer a practitioner's review of concepts and techniques in computational biology that are applied in drug discovery research. It is a follow-up course of the introductory course to Applied Mathematics and Informatics in Drug Discovery (AMIDD) in fall semesters. This course aims at interested students who wish to learn more about computational biology, bioinformatics, and mathematical and statistical modelling in drug discovery.",
     "prerequisites": "For students with a background other than bioinformatics and computational biology, it is recommended to finish the AMIDD course in the fall semester first before attending this course.",
-    "exam": "continuous assessment — The grade is given by offline activities (100%).",
+    "exam": "Pass/fail through course activities. No timed exam is published.",
     "lecturer": "Jitao David Zhang",
     "syllabus": [
       "Master fundamental mathematical theorems.",
@@ -1186,9 +1186,29 @@ export const COURSES = [
       {
         "day": "Friday",
         "time": "12:15 - 14:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002"
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-02-26",
+        "until": "2027-03-19"
+      },
+      {
+        "day": "Friday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-04-09",
+        "until": "2027-04-30"
+      },
+      {
+        "day": "Friday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-05-14",
+        "until": "2027-06-04"
       }
-    ]
+    ],
+    "historicalVvIds": [
+      "298446"
+    ],
+    "timetableVerifiedAt": "2026-12-21"
   },
   {
     "id": "ML-66937",
