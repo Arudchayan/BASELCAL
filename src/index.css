@@ -879,6 +879,20 @@ input::placeholder, textarea::placeholder { color: var(--text-muted); }
   border-radius: 3px;
   flex-shrink: 0;
 }
+.tt-kind {
+  margin-left: 4px;
+  padding: 1px 4px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+  background: var(--bg-tertiary);
+  flex-shrink: 0;
+}
 .tt-session__actions {
   display: flex;
   align-items: flex-start;

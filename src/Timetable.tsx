@@ -17,6 +17,7 @@ import {
 } from './conflicts';
 import type { Course, PlanState, SemesterId } from './types';
 import { creditModule } from './types';
+import { sessionKindLabel } from './sessionKind';
 import { courseFullLabel, displayCode } from './courseLabel';
 import { getModuleColor } from './moduleColor';
 import { findTightTransfers, sameTransferSession, TRANSFER_WALKING_KMH } from './transfers';
@@ -400,6 +401,7 @@ export function Timetable({
                 const width = widthPercent - (colCount > 1 ? 2 : 0);
                 const isConflict = colCount > 1;
                 const mandatory = isMandatoryAttendance(sess.course);
+                const kindLabel = sessionKindLabel(sess.kind);
 
                 // Clamp visual position into grid but still show off-hours with a hint
                 const visualTop = Math.max(-4, Math.min(top, (HOURS.length - 2) * HOUR_HEIGHT));
@@ -408,7 +410,7 @@ export function Timetable({
                 return (
                   <div
                     key={`${sess.course.id}-${i}`}
-                    title={`${courseFullLabel(sess.course)}\n${sess.time}\n${sess.room}\n${mandatory ? 'MANDATORY' : 'FLEXIBLE'}`}
+                    title={`${courseFullLabel(sess.course)}\n${kindLabel ? `${kindLabel}\n` : ''}${sess.time}\n${sess.room}\n${mandatory ? 'MANDATORY' : 'FLEXIBLE'}`}
                     className={'tt-session' + (isConflict ? ' tt-session--conflict' : '')}
                     style={{
                       top: visualTop + 'px',
@@ -424,19 +426,22 @@ export function Timetable({
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div
-                          className="mono"
-                          style={{
-                            fontSize: 10,
-                            fontWeight: 700,
-                            color: 'var(--accent-primary)',
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            lineHeight: 1.2,
-                          }}
-                        >
-                          {displayCode(sess.course)}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 4, minWidth: 0 }}>
+                          <div
+                            className="mono"
+                            style={{
+                              fontSize: 10,
+                              fontWeight: 700,
+                              color: 'var(--accent-primary)',
+                              whiteSpace: 'nowrap',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              lineHeight: 1.2,
+                            }}
+                          >
+                            {displayCode(sess.course)}
+                          </div>
+                          {kindLabel && <span className="tt-kind">{kindLabel}</span>}
                         </div>
                         <strong
                           style={{
@@ -537,13 +542,21 @@ export function Timetable({
                         aria-label={`Details for ${courseFullLabel(sess.course)}`}
                       >
                         <span className="timetable-agenda__code">{displayCode(sess.course)}</span>
+                        {sessionKindLabel(sess.kind) && (
+                          <span className="tt-kind">{sessionKindLabel(sess.kind)}</span>
+                        )}
                         <span className="timetable-agenda__title">{sess.course.title}</span>
                         <span className="timetable-agenda__room">{sess.room}</span>
                         <span className="timetable-agenda__hint">Tap for details</span>
                       </button>
                     ) : (
                       <>
-                        <div className="timetable-agenda__code">{displayCode(sess.course)}</div>
+                        <div className="timetable-agenda__code">
+                          {displayCode(sess.course)}
+                          {sessionKindLabel(sess.kind) && (
+                            <span className="tt-kind">{sessionKindLabel(sess.kind)}</span>
+                          )}
+                        </div>
                         <div className="timetable-agenda__title">{sess.course.title}</div>
                         <div className="timetable-agenda__room">{sess.room}</div>
                       </>
