@@ -313,7 +313,7 @@ export function Timetable({
         <div style={{ marginBottom: 16, padding: '12px 14px', borderRadius: 10, background: 'var(--warn-bg)', borderLeft: '3px solid var(--warn)', color: 'var(--text-secondary)', fontSize: 12.5, lineHeight: 1.5 }}>
           <strong style={{ color: 'var(--warn)' }}>Provisional timetable.</strong>{' '}
           {startTerm === DEFAULT_START_TERM
-            ? 'Spring 2027 and later offerings and meeting times have not yet been audited against the live VV semester. Treat this as a planning sketch and recheck it before enrollment.'
+            ? 'Fall 2027 and later offerings and meeting times have not yet been audited against the live VV semester. Treat this as a planning sketch and recheck it before enrollment.'
             : 'The course catalogue can contain archived schedules. Confirm course meetings for your selected term in the official listing.'}
         </div>
       )}

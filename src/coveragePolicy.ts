@@ -21,6 +21,8 @@ export type CoveragePolicy = {
     moduleManifestComplete: boolean;
     fall2026UniqueCourses?: number;
     fall2026ModuleEntries?: number;
+    spring2027UniqueCourses?: number;
+    spring2027ModuleEntries?: number;
     notes: string;
   };
   staleWatchIds: string[];

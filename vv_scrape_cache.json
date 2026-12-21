@@ -32,13 +32,13 @@
     "code": "10489",
     "id": "AD-10489-2",
     "status": "ok",
-    "vvId": "299326",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=299326",
+    "vvId": "306169",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306169",
     "title": "Analysis II",
-    "cp": 8,
-    "semester": "2025005ss 2026",
+    "cp": 0,
+    "semester": "2026005ss 2027",
     "format": "Main lecture",
-    "lecturers": "Enno Lenzmann",
+    "lecturers": "Gianluca Crippa",
     "description": "Topologische Grundbegriffe. Mehrdimensionale Differentialrechnung. Approximation von Funktionen. Gewöhnliche Differentialgleichungen.",
     "prerequisites": "Vertrautheit mit dem Lehrstoff der Analysis I. Elementare Kenntnisse aus der Linearen Algebra.",
     "exam": "exam — Mündliches Examen, 30 Min., gemeinsam mit Analysis I.",
@@ -48,12 +48,44 @@
       {
         "day": "Thursday",
         "time": "08:15 - 10:00",
-        "room": "Alte Universität, Hörsaal  -101"
+        "room": "Alte Universität, Hörsaal -101",
+        "from": "2027-02-25",
+        "until": "2027-03-18"
+      },
+      {
+        "day": "Thursday",
+        "time": "08:15 - 10:00",
+        "room": "Alte Universität, Hörsaal -101",
+        "from": "2027-04-08",
+        "until": "2027-04-29"
+      },
+      {
+        "day": "Thursday",
+        "time": "08:15 - 10:00",
+        "room": "Alte Universität, Hörsaal -101",
+        "from": "2027-05-13",
+        "until": "2027-06-03"
       },
       {
         "day": "Friday",
         "time": "08:15 - 10:00",
-        "room": "Alte Universität, Hörsaal  -101"
+        "room": "Alte Universität, Hörsaal -101",
+        "from": "2027-02-26",
+        "until": "2027-03-19"
+      },
+      {
+        "day": "Friday",
+        "time": "08:15 - 10:00",
+        "room": "Alte Universität, Hörsaal -101",
+        "from": "2027-04-09",
+        "until": "2027-04-30"
+      },
+      {
+        "day": "Friday",
+        "time": "08:15 - 10:00",
+        "room": "Alte Universität, Hörsaal -101",
+        "from": "2027-05-14",
+        "until": "2027-06-04"
       }
     ]
   },
@@ -430,28 +462,60 @@
     "code": "27334",
     "id": "M-27334",
     "status": "ok",
-    "vvId": "289256",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=289256",
+    "vvId": "306102",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306102",
     "title": "Funktionalanalysis und partielle Differentialgleichungen",
     "cp": 4,
-    "semester": "2024005ss 2025",
+    "semester": "2026005ss 2027",
     "format": "Main lecture",
-    "lecturers": "Luis Martinez Zoroa",
+    "lecturers": "Umberto Pappalettera",
     "description": "Banachräume, Hilberträume, beschränkte und kompakte Operatoren, Grundprinzipien der Funktionalanalysis, schwache Konvergenz, Dualität, Satz von Hahn-Banach, Sobolevräume, diverse Anwendungen auf partielle Differentialgleichungen.",
     "prerequisites": "Lineare Algebra I & II, Analysis I & II, Mass- und Integrationstheorie/Reelle Analysis",
-    "exam": "exam — Für die Übungen (unbenotet):- Sinnvolle Bearbeitung 3/4 der Übungsserien.- Bestehen der schriftlichen KlausurFür die Vorlesung (benotet):- Mündliches Examen (30 Minuten)",
+    "exam": "exam - Für die Übungen (unbenotet): Bestehen der schriftlichen Klausur. Für die Vorlesung (benotet): Mündliches Examen (30 Minuten).",
     "lang": "English",
     "frequency": "Every 2nd spring sem",
     "schedule": [
       {
         "day": "Thursday",
-        "time": "08:15 - 10:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002"
+        "time": "10:15 - 12:00",
+        "room": "Kollegienhaus, Hörsaal 117",
+        "from": "2027-02-25",
+        "until": "2027-03-18"
+      },
+      {
+        "day": "Thursday",
+        "time": "10:15 - 12:00",
+        "room": "Kollegienhaus, Hörsaal 117",
+        "from": "2027-04-08",
+        "until": "2027-04-29"
+      },
+      {
+        "day": "Thursday",
+        "time": "10:15 - 12:00",
+        "room": "Kollegienhaus, Hörsaal 117",
+        "from": "2027-05-13",
+        "until": "2027-06-03"
       },
       {
         "day": "Friday",
         "time": "10:15 - 12:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002"
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-02-26",
+        "until": "2027-03-19"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-04-09",
+        "until": "2027-04-30"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-05-14",
+        "until": "2027-06-04"
       }
     ]
   },
@@ -459,13 +523,13 @@
     "code": "27335",
     "id": "M-27335",
     "status": "ok",
-    "vvId": "292337",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=292337",
+    "vvId": "306105",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306105",
     "title": "Funktionalanalysis und partielle Differentialgleichungen",
     "cp": 4,
-    "semester": "2024005ss 2025",
+    "semester": "2026005ss 2027",
     "format": "Practical course",
-    "lecturers": "Riccardo Tiziano Grieco, Luis Martinez Zoroa",
+    "lecturers": "Umberto Pappalettera",
     "description": "See Lecture",
     "prerequisites": "See Lecture",
     "exam": "continuous assessment — See Lecture",
@@ -473,9 +537,18 @@
     "frequency": "Every 2nd spring sem",
     "schedule": [
       {
-        "day": "Monday",
-        "time": "16:15 - 18:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002"
+        "day": "Wednesday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
       }
     ]
   },
@@ -1062,28 +1135,53 @@
     "code": "77778",
     "id": "ML-77778",
     "status": "ok",
-    "vvId": "299235",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=299235",
+    "vvId": "306367",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306367",
     "title": "Generative Modeling with Diffusion Models and Stochastic Interpolants",
     "cp": 6,
-    "semester": "2025005ss 2026",
+    "semester": "2026005ss 2027",
     "format": "Lecture",
     "lecturers": "Ivan Dokmanić",
     "description": "Foundational mathematical toolkit for generative modeling, bridging probability theory, stochastic processes, and machine learning.",
     "prerequisites": "Comfort with calculus, linear algebra, and basic probability",
-    "exam": "continuous assessment — Written exam.Expected date: Monday, June 29, 2026. 10-12 a.m., Biozentrum, room U1.101",
+    "exam": "Written exam; the Spring 2027 date, time and room are not confirmed. The listing still cites the 2026 exam.",
     "lang": "English",
     "frequency": "Irregular",
     "schedule": [
       {
         "day": "Tuesday",
         "time": "12:15 - 14:00",
-        "room": "Spiegelgasse 1, Seminarraum  00.003"
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-02-23",
+        "until": "2027-03-23"
+      },
+      {
+        "day": "Tuesday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-06",
+        "until": "2027-06-01"
       },
       {
         "day": "Thursday",
         "time": "14:15 - 16:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.001"
+        "room": "Spiegelgasse 5, Seminarraum 05.001",
+        "from": "2027-02-25",
+        "until": "2027-03-18"
+      },
+      {
+        "day": "Thursday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.001",
+        "from": "2027-04-08",
+        "until": "2027-04-29"
+      },
+      {
+        "day": "Thursday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.001",
+        "from": "2027-05-13",
+        "until": "2027-06-03"
       }
     ]
   },
@@ -1612,23 +1710,32 @@
     "code": "28935",
     "id": "E-28935",
     "status": "ok",
-    "vvId": "297310",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297310",
+    "vvId": "306067",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306067",
     "title": "Computer Modeling of Adverse Effects",
     "cp": 1,
-    "semester": "2025005ss 2026",
+    "semester": "2026005ss 2027",
     "format": "Lecture",
     "lecturers": "Martin Smiesko",
     "description": "With the pre-clinical toxicity being still the most prominent reason for drug attrition (doi:10.1038/nrd4609), this series of lectures and practical work focuses on our current possibilities to evaluate the toxic potential of a chemical compound (lead compound/drug candidate) using available in silico methods.\nTheoretical sessions elucidate standard concepts in modeling of various toxic phenomena (e.g. reactive toxicity, metabolites, physico-chemical aspects of toxicity) at the atomic level.\nPractical sessions are then focused on:\n• Computer simulation of molecular processes (ligand binding to off-targets, xenobiotic metabolism)\n• QSAR technologies for predicting toxicity endpoints\n• computational software: VirtualToxLab, PanScreen, Bioactivity Predictor, ToxTree, Lazar, QikProp etc.\n• Mechanistic interpretation of the predicted molecular triggering events and affected pathways\n• Endocrine (nuclear receptors) and metabolic (cytochromes P450) disruption; interference with the hERG ion channel\n\nWeek 1 + Week 2: Lectures on general aspects of toxicity and its prediction\nWeek 3 - Week 5: Computer Laboratory Section (practical work with the software for toxicity prediction)\nWeek 6 - Week 7: Student's project work presentations",
     "prerequisites": "Completed Bachelor degree",
     "exam": "continuous assessment — Active participation in the courseShort project presentation at Week 6 or 7Electronic project report about evaluation of toxic potential of a selected group of compounds",
-    "lang": "English",
+    "lang": "German",
     "frequency": "Every spring sem.",
     "schedule": [
       {
         "day": "Friday",
         "time": "13:15 - 15:00",
-        "room": "Biozentrum, Computerraum Mango 02.081"
+        "room": "Biozentrum, Computerraum Mango 02.081",
+        "from": "2027-02-26",
+        "until": "2027-03-19"
+      },
+      {
+        "day": "Friday",
+        "time": "13:15 - 15:00",
+        "room": "Biozentrum, Computerraum Mango 02.081",
+        "from": "2027-04-09",
+        "until": "2027-04-16"
       }
     ]
   },
@@ -1758,11 +1865,11 @@
     "code": "58492",
     "id": "E-58492",
     "status": "ok",
-    "vvId": "289773",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=289773",
+    "vvId": "305291",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=305291",
     "title": "Insurance Data Analytics",
     "cp": 4,
-    "semester": "2024005ss 2025",
+    "semester": "2026005ss 2027",
     "format": "Lecture",
     "lecturers": "Frank Weber",
     "description": "Die Lehrveranstaltung wird als Kombination aus Vorlesung des Dozenten und Beiträgen der Studierenden und Hörer/innen durchgeführt. Gegenstand sind verschiedene Verfahren des maschinellen Lernens und ihr Einsatz in der Versicherungsmathematik. Hierzu gibt der Dozent eine Einführung in die Grundlagen der behandelten Themen und die Studierenden bzw. Hörer/innen präsentieren jeweils ihren vorbereiteten Beitrag.\n\nDie Themen für die studentischen Beiträge werden in der ersten Veranstaltung vorgestellt. Für die Bearbeitung wird genügend Zeit eingeräumt. Die Präsentationen der Arbeiten werden, entsprechend der behandelten Themen, in der zweiten Hälfte des Semesters in die Veranstaltung eingeflochten.",
@@ -1773,8 +1880,24 @@
     "schedule": [
       {
         "day": "Friday",
-        "time": "10:15 - 13:00",
-        "room": "Kollegienhaus, Hörsaal 119"
+        "time": "11:15 - 13:00",
+        "room": "Kollegienhaus, Hörsaal 119",
+        "from": "2027-02-26",
+        "until": "2027-03-19"
+      },
+      {
+        "day": "Friday",
+        "time": "11:15 - 13:00",
+        "room": "Kollegienhaus, Hörsaal 119",
+        "from": "2027-04-09",
+        "until": "2027-04-30"
+      },
+      {
+        "day": "Friday",
+        "time": "11:15 - 13:00",
+        "room": "Kollegienhaus, Hörsaal 119",
+        "from": "2027-05-14",
+        "until": "2027-06-04"
       }
     ]
   },
@@ -2214,6 +2337,229 @@
         "room": "Biozentrum, Seminarraum U1.193",
         "from": "2027-04-06",
         "until": "2027-06-01"
+      }
+    ]
+  },
+  "M-81076": {
+    "code": "81076",
+    "id": "M-81076",
+    "status": "ok",
+    "vvId": "306983",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306983",
+    "title": "Complex Geometry",
+    "cp": 6,
+    "semester": "2026005ss 2027",
+    "format": "Lecture",
+    "lecturers": "Antoine Pinardin",
+    "description": "Spring 2027 complex geometry lecture with practical; VV publishes no description yet.",
+    "prerequisites": "See the official course directory.",
+    "exam": "Continuous assessment; details not published.",
+    "lang": "English",
+    "frequency": "Irregular",
+    "schedule": [
+      {
+        "day": "Tuesday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-02-23",
+        "until": "2027-03-23"
+      },
+      {
+        "day": "Tuesday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-06",
+        "until": "2027-06-01"
+      },
+      {
+        "day": "Monday",
+        "time": "10:15 - 12:00",
+        "room": "Kollegienhaus, Seminarraum 105",
+        "from": "2027-03-01",
+        "until": "2027-03-22"
+      },
+      {
+        "day": "Monday",
+        "time": "10:15 - 12:00",
+        "room": "Kollegienhaus, Seminarraum 105",
+        "from": "2027-04-05",
+        "until": "2027-05-10"
+      },
+      {
+        "day": "Monday",
+        "time": "10:15 - 12:00",
+        "room": "Kollegienhaus, Seminarraum 105",
+        "from": "2027-05-24",
+        "until": "2027-05-31"
+      }
+    ]
+  },
+  "ML-80986": {
+    "code": "80986",
+    "id": "ML-80986",
+    "status": "ok",
+    "vvId": "306885",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306885",
+    "title": "Building Large Language Models",
+    "cp": 6,
+    "semester": "2026005ss 2027",
+    "format": "Lecture with practical courses",
+    "lecturers": "",
+    "description": "Spring 2027 course on building large language models; VV publishes no description yet.",
+    "prerequisites": "See the official course directory.",
+    "exam": "Continuous assessment; details not published.",
+    "lang": "German",
+    "frequency": "Irregular",
+    "schedule": [
+      {
+        "day": "Monday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-03-01",
+        "until": "2027-03-22"
+      },
+      {
+        "day": "Monday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-05",
+        "until": "2027-05-10"
+      },
+      {
+        "day": "Monday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-05-24",
+        "until": "2027-05-31"
+      },
+      {
+        "day": "Wednesday",
+        "time": "10:15 - 12:00",
+        "room": "Alte Universität, Seminarraum -201",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "10:15 - 12:00",
+        "room": "Alte Universität, Seminarraum -201",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
+      },
+      {
+        "day": "Friday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-02-26",
+        "until": "2027-03-19"
+      },
+      {
+        "day": "Friday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-04-09",
+        "until": "2027-04-30"
+      },
+      {
+        "day": "Friday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-05-14",
+        "until": "2027-05-28"
+      }
+    ]
+  },
+  "E-80945": {
+    "code": "80945",
+    "id": "E-80945",
+    "status": "ok",
+    "vvId": "306915",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306915",
+    "title": "Introduction to Number Theory",
+    "cp": 6,
+    "semester": "2026005ss 2027",
+    "format": "Lecture",
+    "lecturers": "Hang Fu",
+    "description": "Spring 2027 introduction to number theory with lecture and practical; VV publishes no description yet.",
+    "prerequisites": "See the official course directory.",
+    "exam": "Continuous assessment; details not published.",
+    "lang": "English",
+    "frequency": "Irregular",
+    "schedule": [
+      {
+        "day": "Monday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-02-22",
+        "until": "2027-03-22"
+      },
+      {
+        "day": "Monday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-04-05",
+        "until": "2027-05-10"
+      },
+      {
+        "day": "Monday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-05-24",
+        "until": "2027-05-31"
+      },
+      {
+        "day": "Monday",
+        "time": "16:15 - 18:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-02-22",
+        "until": "2027-03-22"
+      },
+      {
+        "day": "Monday",
+        "time": "16:15 - 18:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-04-05",
+        "until": "2027-05-10"
+      },
+      {
+        "day": "Monday",
+        "time": "16:15 - 18:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-05-24",
+        "until": "2027-05-31"
+      }
+    ]
+  },
+  "ML-80946": {
+    "code": "80946",
+    "id": "ML-80946",
+    "status": "ok",
+    "vvId": "306931",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306931",
+    "title": "Bayesian Reasoning",
+    "cp": 3,
+    "semester": "2026005ss 2027",
+    "format": "Seminar",
+    "lecturers": "Marcus J. Grote",
+    "description": "Spring 2027 seminar on Bayesian reasoning; VV publishes no description yet.",
+    "prerequisites": "Mathematische Methoden I&II (oder Analysis I&II und Lineare Algebra I&II) sowie Numerik für Studierende der Naturwissenschaften (oder Einführung in die Numerik).",
+    "exam": "Continuous assessment (pass/fail); details not published.",
+    "lang": "English",
+    "frequency": "Irregular",
+    "schedule": [
+      {
+        "day": "Wednesday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
       }
     ]
   }

@@ -5,9 +5,8 @@ import type { PrerequisiteHint } from './prerequisites';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { Draggable } from '@hello-pangea/dnd';
 import { AlertCircle, GripVertical, Maximize2, Plus, StickyNote, X, Zap } from 'lucide-react';
-import { getModuleDiscrepancy, isDisputedModule } from './coveragePolicy';
+import { COVERAGE_POLICY, getModuleDiscrepancy, isDisputedModule, isStaleWatch } from './coveragePolicy';
 import { parseOffering, primaryMismatchMessage } from './offering';
-import { isStaleWatch } from './coveragePolicy';
 import { creditModule, eligibleModulesFor, type Course, type CourseModule, type SemesterId } from './types';
 import { getModuleColor } from './moduleColor';
 import { courseFullLabel } from './courseLabel';
@@ -367,7 +366,7 @@ function CourseCardInner({
             {isStaleWatch(course.id) && (
               <span
                 className="pill pill--red-soft"
-                title={`Stale/irregular offering — VV semester not HS/FS 2026, verify ${course.when} (audit 2026-07-21)`}
+                title={`Stale/irregular offering - VV semester not HS 2026 / FS 2027, verify ${course.when} (audit ${COVERAGE_POLICY.lastVerified.date})`}
               >
                 Verify VV
               </span>

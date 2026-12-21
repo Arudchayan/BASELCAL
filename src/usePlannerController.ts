@@ -398,7 +398,7 @@ export function usePlannerController() {
         'This is a sample outline, not an official University of Basel recommendation.\n' +
         `• It is built to meet the official ${manifest.totalCp} CP MSc rules\n` +
         admissionLine +
-        '• Spring 2027 and later offerings are provisional and need a live VV check',
+        '• Fall 2027 and later offerings are provisional and need a live VV check',
       confirmLabel: 'Load example outline',
       variant: 'confirm',
       onConfirm: () => {
