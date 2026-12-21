@@ -3,7 +3,7 @@ import { useStartTerm } from './startTermContext';
 import { DEFAULT_START_TERM, semesterPeriod, semestersFor } from './semesterCalendar';
 import { SwapPreview } from './SwapPreview';
 import type { SwapChoice } from './planSwap';
-import { lazy, useEffect, useState } from 'react';
+import { lazy, useEffect, useRef, useState } from 'react';
 import { BookOpen, Calendar, AlertTriangle, ChevronLeft, ChevronRight, Download } from 'lucide-react';
 import {
   WEEKDAYS,
@@ -86,8 +86,20 @@ export function Timetable({
     day, sessions: collectDaySessions(plannedCourses, day, weekMonday, activeSem, startTerm),
   })).filter(({ sessions }) => sessions.length > 0) : [];
   const weekendGridWidth = weekendDays.length ? 640 + weekendDays.length * 116 : undefined;
-  const isBelowGridWidth = useNarrowViewport(`(max-width: ${860 + weekendDays.length * 116}px)`);
-  const showGridScrollHint = !isNarrow && isBelowGridWidth;
+  const gridScrollRef = useRef<HTMLDivElement>(null);
+  const [gridOverflows, setGridOverflows] = useState(false);
+  useEffect(() => {
+    const scroller = gridScrollRef.current;
+    const grid = scroller?.firstElementChild;
+    if (!scroller || !grid) return;
+    const measure = () => setGridOverflows(scroller.scrollWidth > scroller.clientWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(scroller);
+    observer.observe(grid);
+    return () => observer.disconnect();
+  }, [period.provisional]);
+  const gridCanScroll = !isNarrow && gridOverflows;
   const conflicts = findConflicts(plannedCourses, activeSem, weekMonday, false, startTerm);
   const transfers = findTightTransfers(plannedCourses, weekMonday, activeSem, startTerm);
   const hasTightTransfer = (session: Parameters<typeof sameTransferSession>[0]) =>
@@ -338,12 +350,18 @@ export function Timetable({
         )}
       </div>
 
-      {showGridScrollHint && (
+      {gridCanScroll && (
         <p className="micro-label" aria-hidden="true" style={{ margin: '0 0 6px', textAlign: 'right' }}>
           scroll →
         </p>
       )}
-      <div className="timetable-scroll">
+      <div
+        ref={gridScrollRef}
+        className="timetable-scroll"
+        role={gridCanScroll ? 'region' : undefined}
+        aria-label={gridCanScroll ? 'Weekly timetable grid' : undefined}
+        tabIndex={gridCanScroll ? 0 : undefined}
+      >
       <div className="timetable-grid" style={{ display: 'grid', gridTemplateColumns: `60px repeat(${days.length}, 1fr)`, minWidth: weekendGridWidth, background: 'var(--border-subtle)', border: '1px solid var(--border-subtle)', borderRadius: '12px', overflow: 'hidden' }}>
         <div style={{ background: 'var(--bg-secondary)', padding: '12px' }} />
         {days.map((d) => (

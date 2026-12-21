@@ -44,6 +44,6 @@ test('export includes all 42 official meetings and treats the exam as expected, 
   expect(actual.sort()).toEqual([...tuesdays.map(d=>d+'T101500'),...wednesdays.flatMap(d=>[d+'T141500',d+'T161500'])].sort());
   expect(course.exam).toContain('M.E. Müller Saal U1.111');
   expect(assessmentsFor(course.id,'s2').entries).toEqual([
-    { label:'Written exam', certainty:'expected', slots:[{date:'2027-06-15',time:'14:00–16:00'}] },
+    { label:'Written exam', certainty:'expected', slots:[{date:'2027-06-15',time:'14:00–16:00',room:'Biozentrum, M.E. Müller Saal U1.111'}] },
   ]);
 });
