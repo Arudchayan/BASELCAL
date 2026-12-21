@@ -45,3 +45,55 @@ for (const width of [390, 1280]) {
     });
   }
 }
+
+test('keyboard comparison actions stay visible and work in a short mobile dialog', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 420 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(ids => {
+    localStorage.setItem('basel-shortlist-v7:data-science', JSON.stringify(ids));
+  }, ids);
+  await page.goto('/');
+  await page.locator('summary.catalog-summary').press('Enter');
+  await page.getByRole('checkbox', { name: 'Wishlist only' }).check();
+  const picker = page.getByRole('group', { name: 'Compare 2 or 3 wishlist courses' });
+  for (const option of await picker.getByRole('checkbox').all()) await option.check();
+  const opener = picker.getByRole('button', { name: 'Compare selected courses' });
+  await opener.press('Enter');
+
+  const dialog = page.getByRole('dialog', { name: 'Compare courses' });
+  const close = dialog.getByRole('button', { name: 'Close comparison' });
+  const semester = dialog.getByLabel('Check against semester');
+  const results = dialog.getByRole('region', { name: 'Comparison details' });
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(semester).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(semester).toHaveValue('s2');
+  await page.keyboard.press('Tab');
+  await expect(results).toBeFocused();
+  await page.keyboard.press('End');
+  await expect.poll(() => results.evaluate(el => el.scrollHeight - el.clientHeight - el.scrollTop)).toBeLessThanOrEqual(2);
+
+  const actions = results.getByRole('button', { name: /^Add to Sem 2:/ });
+  await expect(actions).toHaveCount(3);
+  for (const action of await actions.all()) {
+    await page.keyboard.press('Tab');
+    await expect(action).toBeFocused();
+    await expect(action).toBeInViewport({ ratio: 1 });
+    await expect(close).toBeInViewport({ ratio: 1 });
+  }
+
+  const selected = await actions.last().getAttribute('aria-label');
+  const course = courses.find(c => selected === `Add to Sem 2: ${c.title} (${c.code})`)!;
+  expect(course).toBeDefined();
+  await page.keyboard.press('Enter');
+  const planned = results.getByRole('button', { name: `Already planned or variant planned: ${course.title} (${course.code})`, exact: true });
+  await expect(planned).toHaveAttribute('aria-disabled', 'true');
+  await expect(planned).toBeFocused();
+  await expect(planned).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Enter');
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('basel-plan-v7:data-science') ?? '{}').s2)).toEqual([course.id]);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(opener).toBeFocused();
+});
