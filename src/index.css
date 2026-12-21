@@ -552,6 +552,15 @@ h1, h2, h3, h4, h5, h6 {
   border-color: var(--border-strong);
   box-shadow: 0 3px 12px -6px var(--glass-shadow);
 }
+.course-card__drag {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 24px;
+  min-height: 24px;
+  align-self: center;
+  color: var(--text-primary);
+}
+
 .course-card__code:hover,
 .course-card__code:focus-visible {
   color: var(--accent-primary) !important;
