@@ -1758,11 +1758,11 @@
     "code": "58492",
     "id": "E-58492",
     "status": "ok",
-    "vvId": "289773",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=289773",
+    "vvId": "305291",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=305291",
     "title": "Insurance Data Analytics",
     "cp": 4,
-    "semester": "2024005ss 2025",
+    "semester": "spring semester 2027",
     "format": "Lecture",
     "lecturers": "Frank Weber",
     "description": "Die Lehrveranstaltung wird als Kombination aus Vorlesung des Dozenten und Beiträgen der Studierenden und Hörer/innen durchgeführt. Gegenstand sind verschiedene Verfahren des maschinellen Lernens und ihr Einsatz in der Versicherungsmathematik. Hierzu gibt der Dozent eine Einführung in die Grundlagen der behandelten Themen und die Studierenden bzw. Hörer/innen präsentieren jeweils ihren vorbereiteten Beitrag.\n\nDie Themen für die studentischen Beiträge werden in der ersten Veranstaltung vorgestellt. Für die Bearbeitung wird genügend Zeit eingeräumt. Die Präsentationen der Arbeiten werden, entsprechend der behandelten Themen, in der zweiten Hälfte des Semesters in die Veranstaltung eingeflochten.",
@@ -1773,8 +1773,24 @@
     "schedule": [
       {
         "day": "Friday",
-        "time": "10:15 - 13:00",
-        "room": "Kollegienhaus, Hörsaal 119"
+        "time": "11:15 - 13:00",
+        "room": "Kollegienhaus, Hörsaal 119",
+        "from": "2027-02-26",
+        "until": "2027-03-19"
+      },
+      {
+        "day": "Friday",
+        "time": "11:15 - 13:00",
+        "room": "Kollegienhaus, Hörsaal 119",
+        "from": "2027-04-09",
+        "until": "2027-04-30"
+      },
+      {
+        "day": "Friday",
+        "time": "11:15 - 13:00",
+        "room": "Kollegienhaus, Hörsaal 119",
+        "from": "2027-05-14",
+        "until": "2027-06-04"
       }
     ]
   },

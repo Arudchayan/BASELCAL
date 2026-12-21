@@ -2,8 +2,8 @@
   "version": 1,
   "fetchedAt": "2026-09-08T17:59:14.305Z",
   "source": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory",
-  "count": 83,
-  "ok": 83,
+  "count": 84,
+  "ok": 84,
   "failed": 0,
   "details": {
     "265698": {
@@ -93,6 +93,38 @@
           "day": "Friday",
           "time": "10:15 - 13:00",
           "room": "Kollegienhaus, Hörsaal 119"
+        }
+      ]
+    },
+    "305291": {
+      "heading": "58492-01  - Lecture: Insurance Data Analytics (4 CP)",
+      "frequency": "Every 2nd spring sem",
+      "lecturers": "Frank Weber (frank.weber@unibas.ch, Assessor)",
+      "description": "Die Lehrveranstaltung wird als Kombination aus Vorlesung des Dozenten und Beiträgen der Studierenden und Hörer/innen durchgeführt. Gegenstand sind verschiedene Verfahren des maschinellen Lernens und ihr Einsatz in der Versicherungsmathematik. Hierzu gibt der Dozent eine Einführung in die Grundlagen der behandelten Themen und die Studierenden bzw. Hörer/innen präsentieren jeweils ihren vorbereiteten Beitrag.\n\nDie Themen für die studentischen Beiträge werden in der ersten Veranstaltung vorgestellt. Für die Bearbeitung wird genügend Zeit eingeräumt. Die Präsentationen der Arbeiten werden, entsprechend der behandelten Themen, in der zweiten Hälfte des Semesters in die Veranstaltung eingeflochten.",
+      "prerequisites": "Die Möglichkeit, einen Beitrag zu präsentieren und eine Prüfung abzulegen, besteht für immatrikulierte Studierende und Hörer/innen. Aktuar/innen SAV erhalten eine entsprechende Anzahl an CPD-Punkten.Fachliche Voraussetzungen: Kenntnisse in Analysis, Linearer Algebra, Wahrscheinlichkeitstheorie und Statistik.",
+      "language": "German",
+      "exam": "continuous assessment — Die Leistungsüberprüfung erfolgt durch- eine kurze Abhandlung des entsprechenden Themas,- eine Präsentation der Resultate der Abhandlung, sowie- eine mündliche Prüfung.Ablauf und Inhalt der mündlichen Prüfungen werden im Verlauf des Semesters präzisiert.",
+      "schedule": [
+        {
+          "day": "Friday",
+          "time": "11:15 - 13:00",
+          "room": "Kollegienhaus, Hörsaal 119",
+          "from": "2027-02-26",
+          "until": "2027-03-19"
+        },
+        {
+          "day": "Friday",
+          "time": "11:15 - 13:00",
+          "room": "Kollegienhaus, Hörsaal 119",
+          "from": "2027-04-09",
+          "until": "2027-04-30"
+        },
+        {
+          "day": "Friday",
+          "time": "11:15 - 13:00",
+          "room": "Kollegienhaus, Hörsaal 119",
+          "from": "2027-05-14",
+          "until": "2027-06-04"
         }
       ]
     },
