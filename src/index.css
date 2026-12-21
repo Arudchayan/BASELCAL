@@ -931,6 +931,7 @@ input::placeholder, textarea::placeholder { color: var(--text-muted); }
 /* ---------- Timetable scroll wrapper + agenda (mobile fallback) ---------- */
 
 .timetable-scroll { overflow-x: auto; }
+.timetable-scroll:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: -2px; }
 .timetable-grid { min-width: 640px; }
 .timetable-agenda { display: none; }
 .timetable-agenda__day { margin-top: 14px; }
