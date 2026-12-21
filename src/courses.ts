@@ -767,11 +767,11 @@ export const COURSES = [
     "priority": "High",
     "type": "Foundation",
     "note": "Strong ML/AI PhD foundation.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297690",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306384",
     "description": "The course offers an introduction into the basic concepts, problems, methods and algorithms of artificial intelligence. Topics include: introduction and historical development of AI, rational agents and their environments, state-space search, combinatorial optimization, constraint satisfaction problems, formal logic, automated planning, and board games.",
     "prerequisites": "No formal requirements, but solid basic knowledge of foundational concepts in computer science (algorithms, complexity theory) and mathematics (formal proofs and basic concepts like sets, functions and relations) are necessary for following the lecture. Good programming skills are necessary for some of the exercises.",
-    "exam": "continuous assessment — The course includes weekly homework assignments and weekly exercise sessions. To pass the course, students need to successfully work on the homework assignments and pass the final written examination. At least 50% of the possible marks from homework assignment are needed to qualify for the final exam. The final grade for the course is based exclusively on the final exam, which will take place as a written exam.exam time and place: Wed, 24 June, 2-4 p.m., Grosser Hörsaal in der Organischen Chemie.",
-    "lecturer": "Malte Helmert",
+    "exam": "Expected written exam: 23 June 2027, 14:00–16:00; room not published. Submit every exercise sheet and discuss solutions in half of the exercise sessions to qualify.",
+    "lecturer": "Florian Pommerening",
     "syllabus": [
       "Introduction and History of Artificial Intelligence",
       "Rational Agents and environments",
@@ -784,14 +784,54 @@ export const COURSES = [
       {
         "day": "Monday",
         "time": "16:15 - 18:00",
-        "room": "Biozentrum, Hörsaal U1.141"
+        "room": "Biozentrum, Hörsaal U1.141",
+        "from": "2027-02-22",
+        "until": "2027-03-22"
+      },
+      {
+        "day": "Monday",
+        "time": "16:15 - 18:00",
+        "room": "Biozentrum, Hörsaal U1.141",
+        "from": "2027-04-05",
+        "until": "2027-05-10"
+      },
+      {
+        "day": "Monday",
+        "time": "16:15 - 18:00",
+        "room": "Biozentrum, Hörsaal U1.141",
+        "from": "2027-05-24",
+        "until": "2027-05-31"
       },
       {
         "day": "Wednesday",
         "time": "14:15 - 16:00",
-        "room": "Biozentrum, Hörsaal U1.141"
+        "room": "Biozentrum, Hörsaal U1.141",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "14:15 - 16:00",
+        "room": "Biozentrum, Hörsaal U1.141",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
+      },
+      {
+        "day": "Wednesday",
+        "time": "16:15 - 18:00",
+        "room": "Biozentrum, Seminarraum U1.193",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "16:15 - 18:00",
+        "room": "Biozentrum, Seminarraum U1.193",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-20"
   },
   {
     "id": "ML-78174",
@@ -1760,11 +1800,11 @@ export const COURSES = [
     "priority": "High",
     "type": "Elective",
     "note": "Good if you want medical imaging/deep learning research.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=299025",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306697",
     "description": "This course presents the fundamental principles of medical imaging techniques such as magnetic resonance imaging (MRI), X-ray, computed tomography (CT), ultrasound (US), positron emission tomography (PET), and single photon emission computed tomography (SPECT). For each of these imaging modalities its physical principle, the mathematical methods for image generation and reconstruction, its anatomical and physiological information content and its limitations are discussed.",
     "prerequisites": "(C15) Medical Imaging and Medical Image Processing",
-    "exam": "record of achievement — Multiple Choice Exam",
-    "lecturer": "Oliver Bieri",
+    "exam": "Multiple-choice exam; date, time, and room not published.",
+    "lecturer": "Oliver Bieri, Philippe Claude Cattin",
     "syllabus": [
       "Introduce basic physical principles of medical imaging systems and necessary background to understand medical imaging devices."
     ],
@@ -1772,9 +1812,19 @@ export const COURSES = [
       {
         "day": "Wednesday",
         "time": "10:15 - 12:00",
-        "room": "Hegenheimermattweg 167B, Lecture Hall 02. 097"
+        "room": "Hegenheimermattweg 167B, Lecture Hall 02. 097",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "10:15 - 12:00",
+        "room": "Hegenheimermattweg 167B, Lecture Hall 02. 097",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-20"
   },
   {
     "id": "E-28935",
@@ -2371,10 +2421,10 @@ export const COURSES = [
     "priority": "Low",
     "type": "Elective",
     "note": "Finance/insurance math.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297632",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297651",
     "description": "- Wahrscheinlichkeitstheoretische Grundlagen\n- Diskrete Verteilungen und Zufallsvariablen\n- Wahrscheinlichkeitsmaße auf R\n- Absolutstetige Verteilungen und Zufallsvariablen\n- Allgemeine Zufallsvariablen\n- Integration bzgl. Wahrscheinlichkeitsmaßen\n- Lebesgue-Integrale\n- Stochastisch unabhängige Zufallsvariablen und Produktmaße\n- Mehrdimensionale Verteilungen\n- Konvergenzarten\n- Momenterzeugende und charakteristische Funktionen\n- Gesetz der großen Zahlen und Grenzwertsatz\n- Bedingte Erwartungen",
     "prerequisites": "Grundkenntnisse in Wahrscheinlichkeitstheorie/Stochastik wie sie üblicherweise in einer einführenden Lehrveranstaltung in den B.Sc.-Studiengängen Mathematik, Computer Science, Wirtschaftswissenschaften und Wirtschaftsmathematik vermittelt werden.",
-    "exam": "continuous assessment — Der Inhalt dieser Lehrveranstaltung wird in der letzten Vorlesungswoche mit einer schriftlichen Prüfung geprüft.",
+    "exam": "Written exam in the final teaching week; exact date, time, and room are not published.",
     "lecturer": "Michael Merz",
     "syllabus": [
       "Ease entry into the Master Actuarial Science by teaching selected foundations needed at the beginning of the programme using practical examples."
@@ -2383,9 +2433,19 @@ export const COURSES = [
       {
         "day": "Tuesday",
         "time": "09:15 - 12:00",
-        "room": "Kollegienhaus, Hörsaal 114"
+        "room": "Kollegienhaus, Hörsaal 114",
+        "from": "2027-02-23",
+        "until": "2027-03-23"
+      },
+      {
+        "day": "Tuesday",
+        "time": "09:15 - 12:00",
+        "room": "Kollegienhaus, Hörsaal 114",
+        "from": "2027-04-06",
+        "until": "2027-06-01"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-20"
   },
   {
     "id": "E-52377",
