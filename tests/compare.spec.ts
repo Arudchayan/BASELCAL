@@ -29,7 +29,7 @@ test('wishlist comparison limits selections, uses catalogue rows and adds only o
   const before = await page.evaluate(() => localStorage.getItem('basel-plan-v7:data-science'));
   await compare.press('Enter');
   const dialog = page.getByRole('dialog', { name: 'Compare courses' });
-  await expect(dialog.getByRole('region')).toHaveCount(2);
+  await expect(dialog.getByRole('region', { name: 'Comparison details' }).getByRole('region')).toHaveCount(2);
   await expect(dialog.getByRole('button', { name: 'Close comparison' })).toBeFocused();
   const first = dialog.getByRole('region', { name: candidates[0].title, exact: true });
   await expect(first.getByText(`${candidates[0].cp} CP`, { exact: true })).toBeVisible();
@@ -55,7 +55,7 @@ test('comparison stacks its cards at 390 px without horizontal overflow', async 
   await picker.getByRole('checkbox').nth(1).check();
   await picker.getByRole('button', { name: 'Compare selected courses' }).click();
   const dialog = page.getByRole('dialog', { name: 'Compare courses' });
-  const cards = dialog.getByRole('region');
+  const cards = dialog.getByRole('region', { name: 'Comparison details' }).getByRole('region');
   await expect(cards).toHaveCount(2);
   const [a, b] = await Promise.all([cards.nth(0).boundingBox(), cards.nth(1).boundingBox()]);
   expect(a && b && b.y > a.y).toBe(true);
