@@ -3,7 +3,7 @@ import { parseIsoDate } from './scheduleDates';
 import { parseClockRange } from './time';
 import type { SemesterId } from './types';
 
-type AssessmentSlot = { date: string; time: string };
+type AssessmentSlot = { date: string; time: string; room?: string };
 type Assessment = { label: string } & (
   | { certainty: 'confirmed' | 'expected'; slots: readonly [AssessmentSlot] }
   | { certainty: 'window'; slots: readonly AssessmentSlot[] }
@@ -65,7 +65,7 @@ const spring2027: Record<string, AssessmentListing> = {
   'ML-17165': {
     sourceUrl: vvUrl(306398),
     entries: [
-      { label: 'Written exam', certainty: 'expected', slots: [{ date: '2027-06-15', time: '14:00–16:00' }] },
+      { label: 'Written exam', certainty: 'expected', slots: [{ date: '2027-06-15', time: '14:00–16:00', room: 'Biozentrum, M.E. Müller Saal U1.111' }] },
     ],
   },
   'S-15729': {
