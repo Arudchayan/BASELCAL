@@ -51,6 +51,7 @@ export function UnicalImportModal({ onClose, onApply }: UnicalImportModalProps) 
   };
 
   const runParse = async () => {
+    if (busy) return;
     const version = ++previewVersion.current;
     setError(null);
     setMatch(null);
@@ -165,7 +166,7 @@ export function UnicalImportModal({ onClose, onApply }: UnicalImportModalProps) 
         )}
 
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <button type="button" className="btn btn--primary" onClick={() => void runParse()} disabled={busy || !value.trim()}>
+          <button type="button" className="btn btn--primary" onClick={() => void runParse()} disabled={!value.trim()} aria-disabled={busy}>
             {busy ? 'Matching…' : 'Preview match'}
           </button>
           <button
