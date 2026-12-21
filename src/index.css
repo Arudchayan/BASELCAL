@@ -896,6 +896,17 @@ input::placeholder, textarea::placeholder { color: var(--text-muted); }
   background: var(--bg-tertiary);
   flex-shrink: 0;
 }
+.tt-session__details {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.tt-session__details:hover { box-shadow: inset 0 0 0 1px var(--border-strong); }
+.tt-session__details:focus-visible { outline-offset: -2px; }
+.tt-session__actions .tt-session__ics { position: relative; z-index: 1; }
 .tt-session__actions {
   display: flex;
   align-items: flex-start;

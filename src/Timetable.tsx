@@ -424,6 +424,14 @@ export function Timetable({
                       opacity: sess.start < 8 || sess.end > 19 ? 0.85 : 1,
                     }}
                   >
+                    {onShowDetails && (
+                      <button
+                        type="button"
+                        className="tt-session__details"
+                        aria-label={`Details for ${courseFullLabel(sess.course)}, ${d} ${sess.time}`}
+                        onClick={() => onShowDetails(sess.course)}
+                      />
+                    )}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 4, minWidth: 0 }}>
