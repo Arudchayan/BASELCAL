@@ -320,6 +320,8 @@ export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses:
             center={[47.5598, 7.5848]}
             zoom={15}
             scrollWheelZoom={false}
+            // Leaflet 1.9's animated-zoom callback can outlive a hidden map.
+            zoomAnimation={false}
             style={isNarrowMap ? { height: 240, minHeight: 240 } : undefined}
           >
             <TileLayer
