@@ -23,7 +23,9 @@ test('Spring 2027 matches all 26 lecture dates, excludes closures, and does not 
   expect(preview.ics).not.toContain('20270609T');
   expect(assessmentsFor(course.id, 's2')).toEqual({
     sourceUrl: course.url,
-    entries: [{ label: 'Written exam', certainty: 'unconfirmed', note: '9 June 2027, Biozentrum U1.101 and U1.131. Time not published.' }],
+    registrationUrl: 'https://philnat.unibas.ch/de/examen/',
+    entries: [{ label: 'Written exam', certainty: 'unconfirmed', note: '9 June 2027, Biozentrum U1.101 and U1.131. Time not published. Register for the exam separately in University of Basel Services.' }],
   });
   expect(assessmentsFor(course.id, 's1').sourceUrl).toBeUndefined();
+  expect(assessmentsFor(course.id, 's1').registrationUrl).toBeUndefined();
 });

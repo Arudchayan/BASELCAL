@@ -32,7 +32,7 @@ export function AssessmentsPanel({ courses, semester }: { courses: readonly Cour
             ) : (
               <ul className="assessments-panel__courses">
                 {courses.map((course) => {
-                  const { sourceUrl, entries } = assessmentsFor(course.id, semester, startTerm);
+                  const { sourceUrl, registrationUrl, entries } = assessmentsFor(course.id, semester, startTerm);
                   return (
                     <li key={course.id}>
                       <h4>{course.title}</h4>
@@ -45,6 +45,11 @@ export function AssessmentsPanel({ courses, semester }: { courses: readonly Cour
                         >
                           Official listing
                         </a>
+                      )}
+                      {registrationUrl && (
+                        <p><a href={registrationUrl} target="_blank" rel="noopener noreferrer">
+                          Faculty exam registration guidance
+                        </a></p>
                       )}
                       <ul className="assessments-panel__entries">
                         {entries.map((entry) => (

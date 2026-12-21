@@ -11,6 +11,7 @@ type Assessment = { label: string } & (
 );
 type AssessmentListing = {
   sourceUrl?: string;
+  registrationUrl?: string;
   entries: readonly Assessment[];
 };
 
@@ -35,7 +36,8 @@ const vvUrl = (offering: number) =>
 const spring2027: Record<string, AssessmentListing> = {
   'AD-10906': {
     sourceUrl: vvUrl(306363),
-    entries: [{ label: 'Written exam', certainty: 'unconfirmed', note: '9 June 2027, Biozentrum U1.101 and U1.131. Time not published.' }],
+    registrationUrl: 'https://philnat.unibas.ch/de/examen/',
+    entries: [{ label: 'Written exam', certainty: 'unconfirmed', note: '9 June 2027, Biozentrum U1.101 and U1.131. Time not published. Register for the exam separately in University of Basel Services.' }],
   },
   'S-17164': {
     sourceUrl: vvUrl(306389),
@@ -70,6 +72,10 @@ const spring2027: Record<string, AssessmentListing> = {
       note: 'Expected dates: June 23–25, 2027. Time and room are not published.',
     }],
   },
+  'E-44811': {
+    sourceUrl: vvUrl(297651),
+    entries: [{ label: 'Written exam', certainty: 'unconfirmed', note: 'Final teaching week; exact date, time, and room are not published.' }],
+  },
   'E-28420': {
     sourceUrl: vvUrl(306697),
     entries: [{ label: 'Multiple-choice exam', certainty: 'unconfirmed', note: 'Date, time, and room are not published.' }],
@@ -88,6 +94,7 @@ export function assessmentsFor(courseId: string, semester: SemesterId, startTerm
 
   return {
     sourceUrl: listing.sourceUrl,
+    ...(listing.registrationUrl ? { registrationUrl: listing.registrationUrl } : {}),
     entries: listing.entries.map((entry) => {
       if (entry.certainty === 'unconfirmed') return entry;
       const datesVerified = entry.slots.length > 0 && entry.slots.every(({ date, time }) =>
