@@ -61,21 +61,23 @@ export function CourseCompare({ courses, plan, initialSemester, onClose, onAdd, 
         </select>
       </label>
       <p>Rows marked “Differs” vary between these courses.</p>
-      <div className="course-compare-columns" style={{ '--course-columns': courses.length } as CSSProperties}>
-        {courses.map((course, column) => <section key={course.id} className="course-compare-card" aria-label={course.title}>
-          <h3>{course.title} <span className="pill">{course.code}</span></h3>
-          <dl>{comparison[column].map(([label, value], row) => {
-            const differs = comparison.some(items => items[row][1] !== value);
-            return <div key={label} className={differs ? 'course-compare-differs' : undefined}>
-              <dt>{label}{differs && <small>Differs</small>}</dt>
-              <dd>{value}</dd>
-            </div>;
-          })}</dl>
-          <button type="button" className="btn btn--ghost" aria-disabled={!canAdd(course)}
-            onClick={() => { if (canAdd(course)) onAdd(course, sem); }}>
-            {canAdd(course) ? `Add to ${semesterLabel}` : 'Already planned or variant planned'}
-          </button>
-        </section>)}
+      <div className="course-compare-results" role="region" aria-label="Comparison details" tabIndex={0}>
+        <div className="course-compare-columns" style={{ '--course-columns': courses.length } as CSSProperties}>
+          {courses.map((course, column) => <section key={course.id} className="course-compare-card" aria-label={course.title}>
+            <h3>{course.title} <span className="pill">{course.code}</span></h3>
+            <dl>{comparison[column].map(([label, value], row) => {
+              const differs = comparison.some(items => items[row][1] !== value);
+              return <div key={label} className={differs ? 'course-compare-differs' : undefined}>
+                <dt>{label}{differs && <small>Differs</small>}</dt>
+                <dd>{value}</dd>
+              </div>;
+            })}</dl>
+            <button type="button" className="btn btn--ghost" aria-disabled={!canAdd(course)}
+              onClick={() => { if (canAdd(course)) onAdd(course, sem); }}>
+              {canAdd(course) ? `Add to ${semesterLabel}` : 'Already planned or variant planned'}
+            </button>
+          </section>)}
+        </div>
       </div>
     </div>
   </div>;
