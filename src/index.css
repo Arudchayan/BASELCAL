@@ -204,7 +204,7 @@ h1, h2, h3, h4, h5, h6 {
 .calendar-preview > h2,
 .calendar-preview > p { flex-shrink: 0; }
 .calendar-preview__details { min-height: 0; overflow: auto; }
-.calendar-preview__details:focus-visible {
+:is(.calendar-preview__details, .share-preview):focus-visible {
   outline: 2px solid var(--text-primary);
   outline-offset: -2px;
 }
@@ -218,6 +218,9 @@ h1, h2, h3, h4, h5, h6 {
 .share-preview {
   flex: 1 1 auto;
   min-width: 0;
+  max-height: min(38vh, 360px);
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 
 .share-side {
@@ -230,7 +233,7 @@ h1, h2, h3, h4, h5, h6 {
 
 @media (max-width: 560px) {
   .share-cols { flex-direction: column; }
-  .share-side { width: 100%; }
+  .share-preview, .share-side { width: 100%; }
 }
 
 /* ---------- Panels ---------- */
