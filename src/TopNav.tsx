@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import type { RefObject } from 'react';
 import { useMotionPrefs } from './useMotionPrefs';
+import { useFocusTrap } from './useFocusTrap';
 import type { DegreeManifest, ProgrammeId } from './degrees/types';
 
 export type ViewMode = 'board' | 'timetable';
@@ -89,19 +90,11 @@ export function TopNav({
     fn();
   };
 
-  // Close the overflow sheet on Escape and return focus to the toggle.
-  useEffect(() => {
-    if (!moreOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        setMoreOpen(false);
-        moreButtonRef.current?.focus();
-      }
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [moreOpen]);
+  const closeMore = () => {
+    setMoreOpen(false);
+    moreButtonRef.current?.focus({ preventScroll: true });
+  };
+  useFocusTrap(panelRef, { active: moreOpen, onEscape: closeMore });
 
   // If the viewport grows back to desktop, dismiss the mobile sheet.
   useEffect(() => {
@@ -111,11 +104,6 @@ export function TopNav({
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
-
-  // Move focus into the sheet when it opens so keyboard users land on actions.
-  useEffect(() => {
-    if (moreOpen) panelRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
-  }, [moreOpen]);
 
   return (
     <>
@@ -196,6 +184,7 @@ export function TopNav({
           className={`topnav-overflow${moreOpen ? ' is-open' : ''}`}
           role={moreOpen ? 'dialog' : undefined}
           aria-label={moreOpen ? 'More actions' : undefined}
+          aria-modal={moreOpen || undefined}
         >
           <button className="btn btn--ghost topnav-overflow-item" onClick={dismissThen(onLoadPreset)}>
             <Zap size={15} /> Load example outline
@@ -263,6 +252,11 @@ export function TopNav({
             {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
             <span className="topnav-overflow-text">{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
           </button>
+          {moreOpen && (
+            <button className="btn btn--ghost topnav-overflow-item" type="button" onClick={closeMore}>
+              Close actions
+            </button>
+          )}
         </div>
         <input
           ref={fileInputRef}
@@ -282,10 +276,8 @@ export function TopNav({
         type="button"
         className="topnav-sheet-backdrop"
         aria-label="Close more actions"
-        onClick={() => {
-          setMoreOpen(false);
-          moreButtonRef.current?.focus();
-        }}
+        tabIndex={-1}
+        onClick={closeMore}
       />
     )}
     </>
