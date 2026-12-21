@@ -169,7 +169,7 @@ export function CourseDetailsModal({ course, plannedSemester, onClose, timetable
                     lineHeight: 1.45,
                   }}
                 >
-                  Stale/irregular offering — VV semester not HS/FS 2026 (when: {course.when || missingField}) — verify
+                  Stale/irregular offering — VV semester not HS 2026 / FS 2027 (when: {course.when || missingField}) — verify
                   current VV before enrolling.
                 </div>
               )}

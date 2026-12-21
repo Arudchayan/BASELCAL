@@ -6,7 +6,7 @@ const POLICY = JSON.parse(fs.readFileSync('coverage_policy.json', 'utf8'));
 const PRESERVE_CP_IDS = new Set(POLICY.preserveCpIds || ['AD-10489-1', 'AD-10489-2']);
 
 const VV_BASE = 'https://vorlesungsverzeichnis.unibas.ch/en/course-directory';
-const PERIODE = { fall2026: '2026004', spring2026: '2025005' };
+const PERIODE = { fall: POLICY.academicPeriod.fall, spring: POLICY.academicPeriod.spring };
 const DAY_MAP = {
   monday: 'Monday', tuesday: 'Tuesday', wednesday: 'Wednesday',
   thursday: 'Thursday', friday: 'Friday', saturday: 'Saturday',
@@ -17,9 +17,9 @@ function sleep(ms) {
 }
 
 function periodeForWhen(when = '') {
-  if (/spring/i.test(when)) return [PERIODE.spring2026, PERIODE.fall2026, 'all'];
-  if (/fall/i.test(when)) return [PERIODE.fall2026, PERIODE.spring2026, 'all'];
-  return ['all', PERIODE.fall2026, PERIODE.spring2026];
+  if (/spring/i.test(when)) return [PERIODE.spring, PERIODE.fall, 'all'];
+  if (/fall/i.test(when)) return [PERIODE.fall, PERIODE.spring, 'all'];
+  return ['all', PERIODE.spring, PERIODE.fall];
 }
 
 function titleMatches(course, rowTitle) {

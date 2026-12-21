@@ -1,6 +1,6 @@
 # BaselCal — maintainer notes
 
-Last verified: 2026-09-08
+Last verified: 2026-12-21
 
 BaselCal is a React + Vite + TypeScript app for planning and **validating** University of Basel MSc curricula against official credit rules. **Phase 1** adds a multi-degree pack foundation; only **Data Science** is fully enabled. The header switcher lists Computer Science and Mathematics as **Coming soon**.
 
@@ -58,7 +58,7 @@ vv_scrape_cache.json  →  scrape_and_apply_vv.cjs  →  src/courses.ts
                                                npm run validate
 ```
 
-See [DATA.md](DATA.md). Fall 2026 module tree is reconciled; Spring 2027 is not published until 2026-11-30.
+See [DATA.md](DATA.md). Spring 2027 module tree and catalogue rows are reconciled (2026-12-21); Fall 2027 onward remains provisional.
 
 ## Commands
 

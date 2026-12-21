@@ -88,7 +88,7 @@ export function PlannerHeader({ planner }: Props) {
         </label>
         <span
           title={COVERAGE_POLICY.lastVerified.moduleManifestComplete
-            ? `Fall 2026 VV module tree verified: ${COVERAGE_POLICY.lastVerified.fall2026UniqueCourses ?? 0} unique courses across ${COVERAGE_POLICY.lastVerified.fall2026ModuleEntries ?? 0} module entries`
+            ? `Spring 2027 VV module tree verified: ${COVERAGE_POLICY.lastVerified.spring2027UniqueCourses ?? 0} unique courses across ${COVERAGE_POLICY.lastVerified.spring2027ModuleEntries ?? 0} module entries`
             : 'VV module manifest is incomplete; verify module membership before enrolling'}
           style={{ cursor: 'help', whiteSpace: 'nowrap' }}
         >

@@ -98,7 +98,12 @@ function loadPlanIds() {
 }
 
 // Some planner rows represent one credit-bearing lecture plus its linked practical.
-const linkedVvSessions = new Map([['306384', ['306385']], ['306398', ['306399']]]);
+const linkedVvSessions = new Map([
+  ['306384', ['306385']],
+  ['306398', ['306399']],
+  ['306983', ['306984']],
+  ['306915', ['306916']],
+]);
 
 function collectOfficialSessions(code, vvId, manifest) {
   const entries = Object.values(manifest.modules || {})
@@ -159,6 +164,7 @@ async function fetchLiveDetails(vvIds) {
   }
 
   const manifest = JSON.parse(fs.readFileSync('vv_module_manifest.json', 'utf8'));
+  const manifestLabel = manifest.periodLabel || manifest.period || 'current term';
   if (fs.existsSync('vv_catalog_details.json')) {
     const catalogSnap = JSON.parse(fs.readFileSync('vv_catalog_details.json', 'utf8'));
     manifest.details = { ...(catalogSnap.details || {}), ...(manifest.details || {}) };
@@ -187,7 +193,7 @@ async function fetchLiveDetails(vvIds) {
     return true;
   });
 
-  pass(`Manifest ${manifest.periodLabel || manifest.period} fetched ${String(manifest.fetchedAt || '').slice(0, 10)}`);
+  pass(`Manifest ${manifestLabel} fetched ${String(manifest.fetchedAt || '').slice(0, 10)}`);
   console.log(`  Checking ${targets.length} catalog courses${PLAN_ONLY ? ' (plan/example only)' : ''}${LIVE ? ' against live VV' : ' against saved manifest'}`);
 
   if (LIVE) {
@@ -208,7 +214,7 @@ async function fetchLiveDetails(vvIds) {
     if (!official.primary && !official.detail) {
       noOfficial += 1;
       if (PLAN_ONLY && !staleWatch.has(course.id) && course.type !== 'Admission') {
-        warn(`${course.id}: planned course has no Fall 2026 VV snapshot — treat times/rooms as provisional`);
+        warn(`${course.id}: planned course has no ${manifestLabel} VV snapshot - treat times/rooms as provisional`);
       }
       continue;
     }
@@ -264,9 +270,9 @@ async function fetchLiveDetails(vvIds) {
   console.log(`  ${unmapped} catalog schedule slots have no mapped campus coordinates (no transfer estimate).`);
 
   if (noOfficial && PLAN_ONLY) {
-    warn(`${noOfficial} planned courses have no Fall 2026 module-tree snapshot`);
+    warn(`${noOfficial} planned courses have no ${manifestLabel} module-tree snapshot`);
   } else if (noOfficial) {
-    pass(`${noOfficial} other catalog courses are outside the current Fall 2026 module tree (spring/irregular/admission)`);
+    pass(`${noOfficial} other catalog courses are outside the current ${manifestLabel} module tree (spring/irregular/admission)`);
   }
 
   const fallCodes = new Set(
@@ -274,8 +280,8 @@ async function fetchLiveDetails(vvIds) {
   );
   const catalogCodes = new Set(courses.map((course) => course.code));
   const missingCodes = [...fallCodes].filter((code) => !catalogCodes.has(code));
-  if (missingCodes.length) fail(`Fall 2026 module-tree codes missing from catalog: ${missingCodes.join(', ')}`);
-  else pass(`All ${fallCodes.size} Fall 2026 module-tree course codes are in the catalog`);
+  if (missingCodes.length) fail(`${manifestLabel} module-tree codes missing from catalog: ${missingCodes.join(', ')}`);
+  else pass(`All ${fallCodes.size} ${manifestLabel} module-tree course codes are in the catalog`);
 
   console.log('\n=== SUMMARY ===');
   console.log(`Errors: ${issues.length}`);

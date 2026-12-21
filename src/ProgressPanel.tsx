@@ -148,7 +148,6 @@ export function ProgressPanel({
       !(c.when || '').toLowerCase().includes('learning contract') &&
       (!c.schedule || c.schedule.length === 0),
   );
-  const hasProvisionalRl = courses.some((c) => c.id === 'ML-78174');
   const hasProvisionalRandomizedAlgorithms = courses.some((c) => c.id === 'M-77777');
   const taughtCourseCp = (semesterCourses: Course[]) => semesterCourses
     .filter((c) => c.type !== 'Admission' && c.module !== 'Thesis')
@@ -180,11 +179,10 @@ export function ProgressPanel({
       </p>
 
       <div style={{ marginBottom: 16, padding: '10px 12px', borderRadius: 8, background: 'var(--warn-bg)', color: 'var(--text-secondary)', fontSize: 12, lineHeight: 1.5 }}>
-        <strong style={{ color: 'var(--warn)' }}>Provisional from Spring 2027 onward.</strong>{' '}
-        Future offerings and timetable slots have not been audited against their live VV semesters. Recheck before
+        <strong style={{ color: 'var(--warn)' }}>Provisional from Fall 2027 onward.</strong>{' '}
+        Offerings and timetable slots from Fall 2027 onward have not been audited against their live VV semesters. Recheck before
         enrollment.
-        {hasProvisionalRl && ' ML-78174 Reinforcement Learning is irregular and must be confirmed.'}
-        {hasProvisionalRandomizedAlgorithms && ' M-77777 Randomized Algorithms is irregular and must be confirmed.'}
+        {hasProvisionalRandomizedAlgorithms && ' M-77777 Randomized Algorithms has no Spring 2027 VV listing; confirm before planning.'}
       </div>
 
       {hasThesisInS4 && (
@@ -454,7 +452,7 @@ export function ProgressPanel({
           <strong>Verify VV offering before enrolling</strong>
           <p>
             {staleInPlan.length} course(s) in your plan have VV semester metadata older than{' '}
-            {COVERAGE_POLICY.lastVerified?.date ? 'HS/FS 2026' : 'the current audit window'} (irregular or biennial).
+            {COVERAGE_POLICY.lastVerified?.date ? 'HS 2026 / FS 2027' : 'the current audit window'} (irregular or biennial).
             CP counts still apply; confirm the course runs in your target semester.
           </p>
           <ul>

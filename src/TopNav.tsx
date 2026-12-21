@@ -19,6 +19,7 @@ import {
   Zap,
 } from 'lucide-react';
 import type { RefObject } from 'react';
+import { useMotionPrefs } from './useMotionPrefs';
 import type { DegreeManifest, ProgrammeId } from './degrees/types';
 
 export type ViewMode = 'board' | 'timetable';
@@ -75,6 +76,7 @@ export function TopNav({
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
 }) {
+  const { reduceMotion } = useMotionPrefs();
   const [moreOpen, setMoreOpen] = useState(false);
   const [includeCompletion, setIncludeCompletion] = useState(true);
   const moreButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -118,7 +120,7 @@ export function TopNav({
   return (
     <>
     <motion.header
-      initial={{ y: -12, opacity: 0 }}
+      initial={reduceMotion ? false : { y: -12, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
       className="glass-panel topnav"

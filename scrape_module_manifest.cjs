@@ -3,7 +3,9 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 
 const policy = JSON.parse(fs.readFileSync('coverage_policy.json', 'utf8'));
-const period = policy.academicPeriod.fall;
+const useFall = process.argv.includes('--fall');
+const period = useFall ? policy.academicPeriod.fall : policy.academicPeriod.spring;
+const periodLabel = useFall ? policy.academicPeriod.fallLabel : policy.academicPeriod.springLabel;
 const rootId = policy.moduleObjids.root;
 const baseUrl = 'https://vorlesungsverzeichnis.unibas.ch/en/semester-program';
 
@@ -184,7 +186,7 @@ async function fetchCourseDetail(page, vvId) {
   const manifest = {
     version: 1,
     period,
-    periodLabel: policy.academicPeriod.fallLabel,
+    periodLabel,
     fetchedAt: new Date().toISOString(),
     siteUpdated,
     source: page.url(),

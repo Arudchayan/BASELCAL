@@ -16,8 +16,8 @@ export type ConfirmRequest = {
  */
 export function ConfirmDialog({ request, onClose }: { request: ConfirmRequest; onClose: () => void }) {
   const dialogRef = useRef<HTMLDivElement>(null);
-  const confirmRef = useRef<HTMLButtonElement>(null);
-  useFocusTrap(dialogRef, { onEscape: onClose, initialFocusRef: confirmRef });
+  // Cancel is the first control when replacing a plan; alerts have only OK.
+  useFocusTrap(dialogRef, { onEscape: onClose });
   const confirm = () => {
     request.onConfirm();
     onClose();
@@ -29,6 +29,7 @@ export function ConfirmDialog({ request, onClose }: { request: ConfirmRequest; o
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
+        aria-describedby="confirm-dialog-message"
         className="glass-panel share-card"
         onClick={(e) => e.stopPropagation()}
       >
@@ -37,7 +38,7 @@ export function ConfirmDialog({ request, onClose }: { request: ConfirmRequest; o
             {request.title}
           </h2>
         </div>
-        <p className="micro" style={{ margin: 0, whiteSpace: 'pre-line' }}>
+        <p id="confirm-dialog-message" className="micro" style={{ margin: 0, whiteSpace: 'pre-line' }}>
           {request.message}
         </p>
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
@@ -46,7 +47,7 @@ export function ConfirmDialog({ request, onClose }: { request: ConfirmRequest; o
               {request.cancelLabel ?? 'Cancel'}
             </button>
           )}
-          <button ref={confirmRef} type="button" className="btn btn--primary" onClick={confirm}>
+          <button type="button" className="btn btn--primary" onClick={confirm}>
             {request.confirmLabel}
           </button>
         </div>
