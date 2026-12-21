@@ -18,8 +18,9 @@ describe('term-scoped assessment listings', () => {
     expect(ml.sourceUrl).toContain('306398');
     expect(ml.entries).toEqual([{
       label: 'Written exam', certainty: 'expected',
-      slots: [{ date: '2027-06-15', time: '14:00–16:00' }],
+      slots: [{ date: '2027-06-15', time: '14:00–16:00', room: 'Biozentrum, M.E. Müller Saal U1.111' }],
     }]);
+    expect(assessmentsFor('ML-17165', 's1').entries[0].certainty).toBe('unconfirmed');
     expect(ASSESSMENT_CERTAINTY.expected).toBe('Expected date');
     expect(assessmentsFor('S-17164', 's2').entries).toContainEqual({
       label: 'Project presentations', certainty: 'window',
