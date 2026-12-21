@@ -2573,12 +2573,12 @@ export const COURSES = [
     "lang": "English",
     "priority": "Medium",
     "type": "Elective",
-    "note": "Scientific/biological modeling.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297979",
-    "description": "Over the past 3 decades, biology has become a data rich science and making sense of ever increasing data volumes has become a central challenge. The data are gathered from biological systems that operate by the laws of physics. Analysis of these data should respect the underlying physical constraints and ideally inform us about the processes that generate and shape the data. This course will introduce mathematical and physical concepts and methods relevant to the analysis and interpretation of often noisy data on biological systems. Students are expected to have a solid background in physical and mathematical sciences as well as numerical analysis.\nSpecifically, the course will cover\n· Introduction to probability and information theory\n· Exploratory data analysis (clustering, dimensionality reduction)\n· Exact and approximate techniques to infer complex models from data\n· Elements of stochastic processes\n· Elements of dynamics systems\n· Physical limits to biological information processing",
-    "prerequisites": "Analysis I&IILinear Algebra I&IIProbability theoryThermodynamics and Statistical PhysicsProgramming (Python or an equivalent programming language) and numerical methods",
-    "exam": "continuous assessment — The grade is based on a written exam",
-    "lecturer": "Richard Neher",
+    "note": "Tuesday lecture and exercises in the same room. No meetings on March 30 (Easter week).",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=305442",
+    "description": "Probability, statistical physics and computational methods for modelling noisy biological data.",
+    "prerequisites": "Analysis I and II, Linear Algebra I and II, probability, thermodynamics and statistical physics, programming (Python or equivalent), and numerical methods.",
+    "exam": "Written exam; date, time and room not published.",
+    "lecturer": "Richard Neher, Erik van Nimwegen",
     "syllabus": [
       "Understand the fundamental concepts of the field.",
       "Apply theoretical knowledge to practical problems.",
@@ -2588,14 +2588,36 @@ export const COURSES = [
       {
         "day": "Tuesday",
         "time": "14:15 - 16:00",
-        "room": "Biozentrum, Seminarraum U1.193"
+        "room": "Biozentrum, Seminarraum U1.193",
+        "from": "2027-02-23",
+        "until": "2027-03-23"
+      },
+      {
+        "day": "Tuesday",
+        "time": "14:15 - 16:00",
+        "room": "Biozentrum, Seminarraum U1.193",
+        "from": "2027-04-06",
+        "until": "2027-06-01"
       },
       {
         "day": "Tuesday",
         "time": "16:15 - 17:00",
-        "room": "Biozentrum, Seminarraum U1.193"
+        "room": "Biozentrum, Seminarraum U1.193",
+        "from": "2027-02-23",
+        "until": "2027-03-23"
+      },
+      {
+        "day": "Tuesday",
+        "time": "16:15 - 17:00",
+        "room": "Biozentrum, Seminarraum U1.193",
+        "from": "2027-04-06",
+        "until": "2027-06-01"
       }
-    ]
+    ],
+    "historicalVvIds": [
+      "297979"
+    ],
+    "timetableVerifiedAt": "2026-12-21"
   },
   {
     "id": "E-PROJ6",
