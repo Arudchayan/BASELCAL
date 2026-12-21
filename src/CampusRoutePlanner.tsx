@@ -269,20 +269,46 @@ export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses:
       )}
 
       <div className="campus-route__days" role="tablist" aria-label="Route day">
-        {availableDays.map((day) => (
+        {availableDays.map((day, index) => (
           <button
             key={day}
+            type="button"
+            id={`route-tab-${day}`}
             role="tab"
+            aria-label={day}
             aria-selected={activeDay === day}
+            aria-controls={`route-panel-${day}`}
+            tabIndex={activeDay === day ? 0 : -1}
             className={activeDay === day ? 'is-active' : undefined}
             onClick={() => setSelectedDay(day)}
+            onKeyDown={(event) => {
+              const count = availableDays.length;
+              const next = event.key === 'ArrowRight' ? (index + 1) % count
+                : event.key === 'ArrowLeft' ? (index + count - 1) % count
+                : event.key === 'Home' ? 0
+                : event.key === 'End' ? count - 1 : -1;
+              if (next < 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+              event.preventDefault();
+              const target = availableDays[next];
+              setSelectedDay(target);
+              event.currentTarget.ownerDocument.getElementById(`route-tab-${target}`)?.focus();
+            }}
           >
             {day.slice(0, 3)}
           </button>
         ))}
       </div>
 
-      <div className="campus-route__layout">
+      {availableDays.filter(day => day !== activeDay).map(day => (
+        <div key={day} id={`route-panel-${day}`} role="tabpanel" aria-labelledby={`route-tab-${day}`} hidden />
+      ))}
+      <div
+        className="campus-route__layout"
+        id={`route-panel-${activeDay}`}
+        role="tabpanel"
+        aria-labelledby={`route-tab-${activeDay}`}
+        tabIndex={0}
+      >
         {mapVisible && (
         <div
           id="campus-route-map"
