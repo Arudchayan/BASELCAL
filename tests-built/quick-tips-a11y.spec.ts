@@ -55,3 +55,30 @@ for (const width of [390, 1280]) {
     });
   }
 }
+
+for (const width of [390, 1280]) {
+  test(`closing Quick Tips does not steal focus during its exit animation (${width}px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/');
+    const opener = page.getByRole('button', { name: 'Open quick tips' });
+    const dialog = page.getByRole('dialog', { name: 'Quick tips' });
+    const timetable = page.getByRole('button', { name: 'Timetable view' });
+    await opener.press('Enter');
+    await expect(dialog).toHaveCSS('opacity', '1');
+    const target = await timetable.boundingBox();
+    if (!target) throw new Error('Timetable view must be visible');
+    await page.keyboard.press('Escape');
+    await page.mouse.click(target.x + target.width / 2, target.y + target.height / 2);
+    await expect(timetable).toBeFocused();
+    await expect(dialog).toHaveCount(0);
+    await expect(timetable).toBeFocused();
+    await expect(timetable).toHaveAttribute('aria-pressed', 'true');
+
+    await opener.press('Enter');
+    await expect(dialog).toHaveCSS('opacity', '1');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(opener).toBeFocused();
+  });
+}

@@ -94,7 +94,15 @@ export function QuickTips({
         <MessageCircle size={22} />
       </motion.button>
 
-      <AnimatePresence onExitComplete={() => openerRef.current?.focus()}>
+      <AnimatePresence onExitComplete={() => {
+        const focused = document.activeElement;
+        // Focus still inside the exiting dialog will be lost when it is removed.
+        const focusIsLeaving = !focused?.isConnected || focused === document.body
+          || focused === document.documentElement || dialogRef.current?.contains(focused);
+        if (!isOpen && focusIsLeaving) {
+          openerRef.current?.focus();
+        }
+      }}>
         {isOpen && (
           <motion.div
             ref={dialogRef}
