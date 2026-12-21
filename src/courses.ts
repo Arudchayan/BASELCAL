@@ -106,12 +106,12 @@ export const COURSES = [
     "lang": "German",
     "priority": "Medium",
     "type": "Admission",
-    "note": "Weekly practical + exercise sheets + Klausur.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=298443",
-    "description": "s. Vorlesung Analysis II",
-    "prerequisites": "Analysis I",
-    "exam": "continuous assessment — Die Kreditpunkte werden durch aktive Teilnahme an der Übungen, sinnvolle Bearbeitung 3/4 der Übungsserien sowie Bestehen der Klausur erworben.",
-    "lecturer": "Eva Ernst",
+    "note": "Timetable uses group 11039-02; VV also lists groups 11039-01 and 11039-03 as alternatives.",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/de/vorlesungsverzeichnis?id=306110",
+    "description": "Exercises accompanying Analysis II.",
+    "prerequisites": "",
+    "exam": "2 CP only after passing the end-of-semester written exam. Exercise sheets and tutorials are optional but recommended. No exam date, time or room is published in this listing.",
+    "lecturer": "Gianluca Crippa",
     "syllabus": [
       "Deepen lecture topics by solving exercises."
     ],
@@ -119,8 +119,35 @@ export const COURSES = [
       {
         "day": "Tuesday",
         "time": "12:15 - 14:00",
-        "room": "Kollegienhaus, Hörsaal 119"
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-02-23",
+        "until": "2027-03-23"
+      },
+      {
+        "day": "Tuesday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-04-06",
+        "until": "2027-04-20"
+      },
+      {
+        "day": "Tuesday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-27",
+        "until": "2027-04-27"
+      },
+      {
+        "day": "Tuesday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-05-04",
+        "until": "2027-06-01"
       }
+    ],
+    "timetableVerifiedAt": "2026-12-21",
+    "historicalVvIds": [
+      "298443"
     ]
   },
   {
@@ -1961,7 +1988,7 @@ export const COURSES = [
     "note": "Three-day course. Dates and rooms have not been announced. Register via the Biozentrum contact on the official listing.",
     "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=305401",
     "historicalVvIds": ["297916"],
-    "description": "3-day course on applied statistics using the open-source software environment R for statistics and graphics (www.r-project.org). Apart from being a powerful software environment for statistical analyses, you can easily produce tables and publication quality graphics with R. Using one software for statistics and graphics reduces the danger of inconsistencies. The course combines lectures and practical exercises using R. Participants should therefore bring their own laptops if possible. Detailed instructions for software installation will be provided after registration.\nOf course, we will not be able to explore the full capabilities of R in three days. After this course, however, participants should be able to continue working independently with R. The course includes an Exam on day 3.\n\nDay 1: Introduction to R\nCourse participants will be guided through their first R session or refresh their R programming skills. We will focus on the basics of the R programming language and on working with data.\nDay 2: Tables, Graphics and reproducible reports\nCourse participants will produce tables and graphics using R and learn how the use of markdown (http://rmarkdown.rstudio.com/) allows to directly embed R code and R output in text documents (keyword: reproducible research).\nDay 3: Data analysis\nCourse participants will refresh their knowledge about basic statistical tests and linear models (including ANOVA and linear regression) and learn how to apply them in R. An outlook on more complex statistical models will be given at the end of the day.",
+    "description": "Three-day applied statistics course combining R lectures and exercises. Day 1: R basics and working with data. Day 2: tables, graphics and reproducible reports. Day 3: statistical tests, ANOVA and linear regression. Bring a laptop; setup instructions follow registration.",
     "prerequisites": "Please bring your own laptop!",
     "exam": "Continuous assessment (pass/fail), including an exam on day 3. Course and exam dates have not been announced.",
     "lecturer": "Thomas Fabbro",
