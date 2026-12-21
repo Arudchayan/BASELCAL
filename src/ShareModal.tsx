@@ -100,7 +100,12 @@ export default function ShareModal({
         </label>
 
         <div className="share-cols">
-          <div className="share-preview">
+          <div
+            className="share-preview"
+            role={sections.length ? 'region' : undefined}
+            aria-label={sections.length ? 'Courses in this share' : undefined}
+            tabIndex={sections.length ? 0 : undefined}
+          >
             {sections.map(({ sem, courses, cp }) => (
               <div key={sem.id} style={{ marginBottom: 10 }}>
                 <div className="micro" style={{ fontWeight: 700 }}>
