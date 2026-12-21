@@ -11,6 +11,7 @@ type Assessment = { label: string } & (
 );
 type AssessmentListing = {
   sourceUrl?: string;
+  registrationUrl?: string;
   entries: readonly Assessment[];
 };
 
@@ -33,6 +34,11 @@ const vvUrl = (offering: number) =>
 // Verified against the term-specific VV listings on 2026-12-11. Keep this
 // separate from recurring teaching sessions and free-text catalogue exam notes.
 const spring2027: Record<string, AssessmentListing> = {
+  'AD-10906': {
+    sourceUrl: vvUrl(306363),
+    registrationUrl: 'https://philnat.unibas.ch/de/examen/',
+    entries: [{ label: 'Written exam', certainty: 'unconfirmed', note: '9 June 2027, Biozentrum U1.101 and U1.131. Time not published. Register for the exam separately in University of Basel Services.' }],
+  },
   'S-17164': {
     sourceUrl: vvUrl(306389),
     entries: [
@@ -51,6 +57,10 @@ const spring2027: Record<string, AssessmentListing> = {
   'ML-13548': {
     sourceUrl: vvUrl(306384),
     entries: [{ label: 'Written exam', certainty: 'expected', slots: [{ date: '2027-06-23', time: '14:00–16:00' }] }],
+  },
+  'ML-78174': {
+    sourceUrl: vvUrl(306380),
+    entries: [{ ...unconfirmed, label: 'Written exam', note: 'The current listing still refers to the 2026 exam. Spring 2027 date, time, and room are not confirmed.' }],
   },
   'ML-17165': {
     sourceUrl: vvUrl(306398),
@@ -88,6 +98,7 @@ export function assessmentsFor(courseId: string, semester: SemesterId, startTerm
 
   return {
     sourceUrl: listing.sourceUrl,
+    ...(listing.registrationUrl ? { registrationUrl: listing.registrationUrl } : {}),
     entries: listing.entries.map((entry) => {
       if (entry.certainty === 'unconfirmed') return entry;
       const datesVerified = entry.slots.length > 0 && entry.slots.every(({ date, time }) =>

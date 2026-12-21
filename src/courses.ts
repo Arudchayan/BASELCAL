@@ -230,11 +230,11 @@ export const COURSES = [
     "priority": "High",
     "type": "Admission",
     "note": "Good second-semester target.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297682",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306363",
     "description": "The course covers the fundamental principles of algorithm design.\n\nTopics include:\n- Runtime analysis and Big-Oh-Notation\n- Divide-and-conquer design paradigm\n- foundational abstract data types (array, stack, queue) and their implementation with data structures\n- tree structures (heaps, search trees, red-black trees)\n- hash tables\n- sorting and graph algorithms\n\nThe language-independence of the concepts is demonstrated by the parallel usage of two programming languages, Java and Python.",
     "prerequisites": "Successful attendance of the course \"Grundlagen der Programmierung\" (VV 10890-01) or comparable programming skills.",
-    "exam": "exam — Written exam.Further information regarding exams of main lectures (Hauptvorlesungen): https://philnat.unibas.ch/de/examenExam: 10 June, 2026, Biozentrum U1.101 and U1.131",
-    "lecturer": "Gabriele Röger",
+    "exam": "Written exam: 9 June 2027, Biozentrum U1.101 and U1.131. Time not published. Register for the exam separately in University of Basel Services.",
+    "lecturer": "Gabriele Röger, Patrick Schnider",
     "syllabus": [
       "Understand and implement core algorithms.",
       "Evaluate model performance and mitigate overfitting.",
@@ -244,14 +244,40 @@ export const COURSES = [
       {
         "day": "Wednesday",
         "time": "14:15 - 16:00",
-        "room": "Biozentrum, Hörsaal U1.131"
+        "room": "Biozentrum, Hörsaal U1.131",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "14:15 - 16:00",
+        "room": "Biozentrum, Hörsaal U1.131",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
       },
       {
         "day": "Thursday",
         "time": "14:15 - 16:00",
-        "room": "Alte Universität, Hörsaal  -101"
+        "room": "Alte Universität, Hörsaal -101",
+        "from": "2027-02-25",
+        "until": "2027-03-18"
+      },
+      {
+        "day": "Thursday",
+        "time": "14:15 - 16:00",
+        "room": "Alte Universität, Hörsaal -101",
+        "from": "2027-04-08",
+        "until": "2027-04-29"
+      },
+      {
+        "day": "Thursday",
+        "time": "14:15 - 16:00",
+        "room": "Alte Universität, Hörsaal -101",
+        "from": "2027-05-13",
+        "until": "2027-06-03"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-20"
   },
   {
     "id": "AD-62061",
@@ -871,10 +897,10 @@ export const COURSES = [
     "priority": "Very high",
     "type": "Foundation",
     "note": "Very relevant for modern ML/AI research.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=300177",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306380",
     "description": "Transition from traditional agent-based reinforcement learning to modern applications involving Large Language Models.",
     "prerequisites": "Foundational machine learning knowledge",
-    "exam": "continuous assessment — Written exam.Expected date: Monday, July 13, 2026. 10-12 a.m. Kollegienhaus, Hörsaal 118.",
+    "exam": "Written exam: the Spring 2027 date, time, and room are not confirmed. The listing still cites the 2026 exam.",
     "lecturer": "Ilija Bogunovic",
     "syllabus": [
       "Fundamentals of Reinforcement Learning: core theory, algorithms, decision-making",
@@ -886,14 +912,47 @@ export const COURSES = [
       {
         "day": "Friday",
         "time": "14:15 - 16:00",
-        "room": "Spiegelgasse 1, Seminarraum  00.003"
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-02-26",
+        "until": "2027-03-19"
       },
       {
         "day": "Friday",
         "time": "16:15 - 17:00",
-        "room": "Spiegelgasse 1, Seminarraum  00.003"
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-02-26",
+        "until": "2027-03-19"
+      },
+      {
+        "day": "Friday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-09",
+        "until": "2027-04-30"
+      },
+      {
+        "day": "Friday",
+        "time": "16:15 - 17:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-09",
+        "until": "2027-04-30"
+      },
+      {
+        "day": "Friday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-05-14",
+        "until": "2027-06-04"
+      },
+      {
+        "day": "Friday",
+        "time": "16:15 - 17:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-05-14",
+        "until": "2027-06-04"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-21"
   },
   {
     "id": "ML-17165",
