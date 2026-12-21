@@ -2,8 +2,8 @@
   "version": 1,
   "fetchedAt": "2026-09-08T17:59:14.305Z",
   "source": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory",
-  "count": 79,
-  "ok": 79,
+  "count": 81,
+  "ok": 81,
   "failed": 0,
   "details": {
     "265698": {
@@ -1495,6 +1495,45 @@
       "language": "English",
       "exam": "Continuous assessment (pass/fail), including an exam on day 3. Course and exam dates have not been announced.",
       "schedule": []
+    },
+    "305442": {
+      "heading": "74535-01  - Lecture with practical courses: From Data to Physical Models in Biology (4 CP)",
+      "frequency": "Every spring sem.",
+      "lecturers": "Richard Neher (richard.neher@unibas.ch, Assessor)\nErik van Nimwegen (erik.vannimwegen@unibas.ch)",
+      "description": "Over the past 3 decades, biology has become a data rich science and making sense of ever increasing data volumes has become a central challenge. The data are gathered from biological systems that operate by the laws of physics. Analysis of these data should respect the underlying physical constraints and ideally inform us about the processes that generate and shape the data. This course will introduce mathematical and physical concepts and methods relevant to the analysis and interpretation of often noisy data on biological systems. Students are expected to have a solid background in physical and mathematical sciences as well as numerical analysis.\nSpecifically, the course will cover\n· Introduction to probability and information theory\n· Exploratory data analysis (clustering, dimensionality reduction)\n· Exact and approximate techniques to infer complex models from data\n· Elements of stochastic processes\n· Elements of dynamics systems\n· Physical limits to biological information processing",
+      "prerequisites": "Analysis I and II, Linear Algebra I and II, probability, thermodynamics and statistical physics, programming (Python or equivalent), and numerical methods.",
+      "language": "English",
+      "exam": "Written exam; date, time and room not published.",
+      "schedule": [
+        {
+          "day": "Tuesday",
+          "time": "14:15 - 16:00",
+          "room": "Biozentrum, Seminarraum U1.193",
+          "from": "2027-02-23",
+          "until": "2027-03-23"
+        },
+        {
+          "day": "Tuesday",
+          "time": "14:15 - 16:00",
+          "room": "Biozentrum, Seminarraum U1.193",
+          "from": "2027-04-06",
+          "until": "2027-06-01"
+        },
+        {
+          "day": "Tuesday",
+          "time": "16:15 - 17:00",
+          "room": "Biozentrum, Seminarraum U1.193",
+          "from": "2027-02-23",
+          "until": "2027-03-23"
+        },
+        {
+          "day": "Tuesday",
+          "time": "16:15 - 17:00",
+          "room": "Biozentrum, Seminarraum U1.193",
+          "from": "2027-04-06",
+          "until": "2027-06-01"
+        }
+      ]
     },
     "306109": {
       "heading": "11039-01  - Practical course: Analysis II (Standardprogramm) (2 CP)",

@@ -84,6 +84,10 @@ const spring2027: Record<string, AssessmentListing> = {
     sourceUrl: vvUrl(306697),
     entries: [{ label: 'Multiple-choice exam', certainty: 'unconfirmed', note: 'Date, time, and room are not published.' }],
   },
+  'E-74535': {
+    sourceUrl: vvUrl(305442),
+    entries: [{ label: 'Written exam', certainty: 'unconfirmed', note: 'Date, time, and room are not published.' }],
+  },
   'S-67924': {
     sourceUrl: vvUrl(306387),
     entries: [{ ...unconfirmed, note: 'The current listing still refers to last year’s assessments.' }],
