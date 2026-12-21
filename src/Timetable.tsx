@@ -81,6 +81,9 @@ export function Timetable({
   const [weekMonday, setWeekMonday] = useState(() => defaultTimetableWeek(activeSem, undefined, startTerm));
   const weekendDays = WEEKEND_DAYS.filter((day) => collectDaySessions(plannedCourses, day, weekMonday, activeSem, startTerm).length > 0);
   const days = [...WEEKDAYS, ...weekendDays];
+  const agendaDays = isNarrow ? days.map(day => ({
+    day, sessions: collectDaySessions(plannedCourses, day, weekMonday, activeSem, startTerm),
+  })).filter(({ sessions }) => sessions.length > 0) : [];
   const weekendGridWidth = weekendDays.length ? 640 + weekendDays.length * 116 : undefined;
   const isBelowGridWidth = useNarrowViewport(`(max-width: ${860 + weekendDays.length * 116}px)`);
   const showGridScrollHint = !isNarrow && isBelowGridWidth;
@@ -497,11 +500,9 @@ export function Timetable({
       </div>
       </div>
 
-      {isNarrow && (
-      <div className="timetable-agenda" aria-label="Day-by-day agenda view">
-        {days.map((d) => {
-          const sessions = collectDaySessions(plannedCourses, d, weekMonday, activeSem, startTerm);
-          if (sessions.length === 0) return null;
+      {agendaDays.length > 0 && (
+      <section className="timetable-agenda" aria-label="Day-by-day agenda view">
+        {agendaDays.map(({ day: d, sessions }) => {
           return (
             <section key={d} className="timetable-agenda__day">
               <h4 className="timetable-agenda__heading">{d}</h4>
@@ -553,7 +554,7 @@ export function Timetable({
             </section>
           );
         })}
-      </div>
+      </section>
       )}
 
       {(() => {
