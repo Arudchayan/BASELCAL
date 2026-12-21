@@ -85,14 +85,17 @@ function minutesLabel(minutes: number): string {
 
 function FitRoute({ points }: { points: CampusPlace[] }) {
   const map = useMap();
+  // Render-only changes (e.g. arming the home pin) should not reset manual zoom.
+  const fitKey = JSON.stringify(points.map(({ lat, lng }) => [lat, lng]));
   useEffect(() => {
-    if (!points.length) return;
-    if (points.length === 1) {
-      map.setView([points[0].lat, points[0].lng], 16);
+    const coordinates = JSON.parse(fitKey) as [number, number][];
+    if (!coordinates.length) return;
+    if (coordinates.length === 1) {
+      map.setView(coordinates[0], 16);
       return;
     }
-    map.fitBounds(points.map((point) => [point.lat, point.lng]), { padding: [28, 28] });
-  }, [map, points]);
+    map.fitBounds(coordinates, { padding: [28, 28] });
+  }, [map, fitKey]);
   return null;
 }
 
