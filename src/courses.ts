@@ -106,12 +106,12 @@ export const COURSES = [
     "lang": "German",
     "priority": "Medium",
     "type": "Admission",
-    "note": "Weekly practical + exercise sheets + Klausur.",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=298443",
-    "description": "s. Vorlesung Analysis II",
-    "prerequisites": "Analysis I",
-    "exam": "continuous assessment — Die Kreditpunkte werden durch aktive Teilnahme an der Übungen, sinnvolle Bearbeitung 3/4 der Übungsserien sowie Bestehen der Klausur erworben.",
-    "lecturer": "Eva Ernst",
+    "note": "Timetable uses group 11039-02; VV also lists groups 11039-01 and 11039-03 as alternatives.",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/de/vorlesungsverzeichnis?id=306110",
+    "description": "Exercises accompanying Analysis II.",
+    "prerequisites": "",
+    "exam": "2 CP only after passing the end-of-semester written exam. Exercise sheets and tutorials are optional but recommended. No exam date, time or room is published in this listing.",
+    "lecturer": "Gianluca Crippa",
     "syllabus": [
       "Deepen lecture topics by solving exercises."
     ],
@@ -119,8 +119,35 @@ export const COURSES = [
       {
         "day": "Tuesday",
         "time": "12:15 - 14:00",
-        "room": "Kollegienhaus, Hörsaal 119"
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-02-23",
+        "until": "2027-03-23"
+      },
+      {
+        "day": "Tuesday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-04-06",
+        "until": "2027-04-20"
+      },
+      {
+        "day": "Tuesday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-27",
+        "until": "2027-04-27"
+      },
+      {
+        "day": "Tuesday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-05-04",
+        "until": "2027-06-01"
       }
+    ],
+    "timetableVerifiedAt": "2026-12-21",
+    "historicalVvIds": [
+      "298443"
     ]
   },
   {

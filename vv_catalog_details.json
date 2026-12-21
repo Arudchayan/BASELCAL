@@ -2,8 +2,8 @@
   "version": 1,
   "fetchedAt": "2026-09-08T17:59:14.305Z",
   "source": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory",
-  "count": 74,
-  "ok": 74,
+  "count": 77,
+  "ok": 77,
   "failed": 0,
   "details": {
     "265698": {
@@ -1437,6 +1437,95 @@
           "day": "Tuesday",
           "time": "16:15 - 18:00",
           "room": "Kollegienhaus, Hörsaal 117"
+        }
+      ]
+    },
+    "306109": {
+      "heading": "11039-01  - Practical course: Analysis II (Standardprogramm) (2 CP)",
+      "frequency": "Every spring sem.",
+      "lecturers": "Gianluca Crippa",
+      "description": "Exercises accompanying Analysis II.",
+      "prerequisites": "",
+      "language": "German",
+      "exam": "2 CP only after passing the end-of-semester written exam. Exercise sheets and tutorials are optional but recommended. No exam date, time or room is published in this listing.",
+      "schedule": [
+        {
+          "day": "Tuesday",
+          "time": "10:15 - 12:00",
+          "room": "Spiegelgasse 1, Seminarraum 00.003",
+          "from": "2027-02-23",
+          "until": "2027-03-23"
+        },
+        {
+          "day": "Tuesday",
+          "time": "10:15 - 12:00",
+          "room": "Spiegelgasse 1, Seminarraum 00.003",
+          "from": "2027-04-06",
+          "until": "2027-06-01"
+        }
+      ]
+    },
+    "306110": {
+      "heading": "11039-02  - Practical course: Analysis II (Standardprogramm) (2 CP)",
+      "frequency": "Every spring sem.",
+      "lecturers": "Gianluca Crippa",
+      "description": "Exercises accompanying Analysis II.",
+      "prerequisites": "",
+      "language": "German",
+      "exam": "2 CP only after passing the end-of-semester written exam. Exercise sheets and tutorials are optional but recommended. No exam date, time or room is published in this listing.",
+      "schedule": [
+        {
+          "day": "Tuesday",
+          "time": "12:15 - 14:00",
+          "room": "Spiegelgasse 5, Seminarraum 05.002",
+          "from": "2027-02-23",
+          "until": "2027-03-23"
+        },
+        {
+          "day": "Tuesday",
+          "time": "12:15 - 14:00",
+          "room": "Spiegelgasse 5, Seminarraum 05.002",
+          "from": "2027-04-06",
+          "until": "2027-04-20"
+        },
+        {
+          "day": "Tuesday",
+          "time": "12:15 - 14:00",
+          "room": "Spiegelgasse 1, Seminarraum 00.003",
+          "from": "2027-04-27",
+          "until": "2027-04-27"
+        },
+        {
+          "day": "Tuesday",
+          "time": "12:15 - 14:00",
+          "room": "Spiegelgasse 5, Seminarraum 05.002",
+          "from": "2027-05-04",
+          "until": "2027-06-01"
+        }
+      ]
+    },
+    "306111": {
+      "heading": "11039-03  - Practical course: Analysis II (Standardprogramm) (2 CP)",
+      "frequency": "Every spring sem.",
+      "lecturers": "Gianluca Crippa",
+      "description": "Exercises accompanying Analysis II.",
+      "prerequisites": "",
+      "language": "German",
+      "exam": "2 CP only after passing the end-of-semester written exam. Exercise sheets and tutorials are optional but recommended. No exam date, time or room is published in this listing.",
+      "schedule": [
+        {
+          "day": "Wednesday",
+          "time": "08:15 - 10:00",
+          "room": "Pharmazentrum, Seminarraum U1075",
+          "from": "2027-02-24",
+          "until": "2027-03-24"
+        },
+        {
+          "day": "Wednesday",
+          "time": "08:15 - 10:00",
+          "room": "Pharmazentrum, Seminarraum U1075",
+          "from": "2027-04-07",
+          "until": "2027-06-02"
         }
       ]
     }
