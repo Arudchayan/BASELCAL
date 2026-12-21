@@ -260,7 +260,7 @@ export const CourseExplorer = ({
         </motion.button>
       </div>
 
-      <div className="explorer-scroll" style={{ flex: 1, overflowY: 'auto', padding: '32px', background: 'var(--bg-primary)' }}>
+      <div className="explorer-scroll" role="region" aria-label="Roadmap courses" tabIndex={0} style={{ flex: 1, overflowY: 'auto', padding: '32px', background: 'var(--bg-primary)' }}>
         <div style={{ maxWidth: '1400px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '48px' }}>
           {BUCKETS.map((bucket) => {
             const rule = rules[bucket.statsKey];
@@ -309,7 +309,7 @@ export const CourseExplorer = ({
                   </div>
 
                   <div style={{ width: '200px', textAlign: 'right' }}>
-                    <div className="num" style={{ fontSize: '13px', fontWeight: 'bold', marginBottom: '6px', color: barColor, fontFamily: 'var(--font-mono)' }}>
+                    <div className="num" style={{ fontSize: '13px', fontWeight: 'bold', marginBottom: '6px', color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}>
                       <span className="num">{currentCp}</span> / <span className="num">{rule.target}</span> CP
                       {status === 'overshoot' ? ' (over)' : status === 'met' ? ' ✓' : ''}
                     </div>
