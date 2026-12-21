@@ -48,6 +48,8 @@ for (const width of [390, 1280]) {
         buffer: Buffer.from(JSON.stringify(payload)),
       });
       const confirm = page.getByRole('dialog', { name: 'Import this plan file?', exact: true });
+      await expect(confirm.getByRole('button', { name: 'Cancel', exact: true })).toBeFocused();
+      await page.keyboard.press('Tab');
       await expect(confirm.getByRole('button', { name: 'Import plan', exact: true })).toBeFocused();
       await page.keyboard.press('Enter');
 
