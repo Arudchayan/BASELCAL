@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MessageCircle, Send, X } from 'lucide-react';
 import { COURSES } from './courses';
@@ -18,7 +18,9 @@ export function QuickTips({
   const { programmeId } = useProgramme();
   const packRules = getPackRules(programmeId);
   const [isOpen, setIsOpen] = useState(false);
+  const openerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const historyRef = useRef<HTMLDivElement>(null);
   const motionPrefs = useMotionPrefs();
   useFocusTrap(dialogRef, {
     active: isOpen,
@@ -31,6 +33,10 @@ export function QuickTips({
     },
   ]);
   const [input, setInput] = useState('');
+  useLayoutEffect(() => {
+    const history = historyRef.current;
+    if (isOpen && history) history.scrollTop = history.scrollHeight;
+  }, [isOpen, messages.length]);
 
   const handleSend = () => {
     if (!input.trim()) return;
@@ -62,6 +68,7 @@ export function QuickTips({
   return (
     <>
       <motion.button
+        ref={openerRef}
         whileHover={motionPrefs.reduceMotion ? undefined : { scale: 1.05 }}
         whileTap={motionPrefs.reduceMotion ? undefined : { scale: 0.96 }}
         onClick={() => setIsOpen(true)}
@@ -87,7 +94,7 @@ export function QuickTips({
         <MessageCircle size={22} />
       </motion.button>
 
-      <AnimatePresence>
+      <AnimatePresence onExitComplete={() => openerRef.current?.focus()}>
         {isOpen && (
           <motion.div
             ref={dialogRef}
@@ -135,11 +142,13 @@ export function QuickTips({
                 <X size={18} />
               </button>
             </div>
-            <div style={{ flex: 1, overflowY: 'auto', padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div ref={historyRef} role="log" aria-label="Tip conversation" aria-live="polite" tabIndex={0}
+              className="tips-history" style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
               {messages.map((m, i) => (
                 <div
                   key={i}
                   style={{
+                    flexShrink: 0,
                     alignSelf: m.sender === 'user' ? 'flex-end' : 'flex-start',
                     background: m.sender === 'user' ? 'var(--accent-primary)' : 'var(--bg-secondary)',
                     border: m.sender === 'user' ? 'none' : '1px solid var(--border-subtle)',
