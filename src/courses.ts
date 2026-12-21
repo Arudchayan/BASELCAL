@@ -24,14 +24,16 @@ export const COURSES = [
         "time": "08:15 - 10:00",
         "room": "Alte Universität, Hörsaal  -101",
         "from": "2026-09-17",
-        "until": "2026-12-17"
+        "until": "2026-12-17",
+        "kind": "main-lecture"
       },
       {
         "day": "Friday",
         "time": "08:15 - 10:00",
         "room": "Alte Universität, Hörsaal  -101",
         "from": "2026-09-18",
-        "until": "2026-12-18"
+        "until": "2026-12-18",
+        "kind": "main-lecture"
       }
     ]
   },
@@ -60,42 +62,48 @@ export const COURSES = [
         "time": "08:15 - 10:00",
         "room": "Alte Universität, Hörsaal -101",
         "from": "2027-02-25",
-        "until": "2027-03-18"
+        "until": "2027-03-18",
+        "kind": "main-lecture"
       },
       {
         "day": "Thursday",
         "time": "08:15 - 10:00",
         "room": "Alte Universität, Hörsaal -101",
         "from": "2027-04-08",
-        "until": "2027-04-29"
+        "until": "2027-04-29",
+        "kind": "main-lecture"
       },
       {
         "day": "Thursday",
         "time": "08:15 - 10:00",
         "room": "Alte Universität, Hörsaal -101",
         "from": "2027-05-13",
-        "until": "2027-06-03"
+        "until": "2027-06-03",
+        "kind": "main-lecture"
       },
       {
         "day": "Friday",
         "time": "08:15 - 10:00",
         "room": "Alte Universität, Hörsaal -101",
         "from": "2027-02-26",
-        "until": "2027-03-19"
+        "until": "2027-03-19",
+        "kind": "main-lecture"
       },
       {
         "day": "Friday",
         "time": "08:15 - 10:00",
         "room": "Alte Universität, Hörsaal -101",
         "from": "2027-04-09",
-        "until": "2027-04-30"
+        "until": "2027-04-30",
+        "kind": "main-lecture"
       },
       {
         "day": "Friday",
         "time": "08:15 - 10:00",
         "room": "Alte Universität, Hörsaal -101",
         "from": "2027-05-14",
-        "until": "2027-06-04"
+        "until": "2027-06-04",
+        "kind": "main-lecture"
       }
     ],
     "timetableVerifiedAt": "2026-12-21",
@@ -128,7 +136,8 @@ export const COURSES = [
         "time": "14:15 - 16:00",
         "room": "Spiegelgasse 1, Seminarraum  00.003",
         "from": "2026-09-22",
-        "until": "2026-12-15"
+        "until": "2026-12-15",
+        "kind": "practical"
       }
     ]
   },
@@ -157,28 +166,32 @@ export const COURSES = [
         "time": "12:15 - 14:00",
         "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2027-02-23",
-        "until": "2027-03-23"
+        "until": "2027-03-23",
+        "kind": "practical"
       },
       {
         "day": "Tuesday",
         "time": "12:15 - 14:00",
         "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2027-04-06",
-        "until": "2027-04-20"
+        "until": "2027-04-20",
+        "kind": "practical"
       },
       {
         "day": "Tuesday",
         "time": "12:15 - 14:00",
         "room": "Spiegelgasse 1, Seminarraum 00.003",
         "from": "2027-04-27",
-        "until": "2027-04-27"
+        "until": "2027-04-27",
+        "kind": "practical"
       },
       {
         "day": "Tuesday",
         "time": "12:15 - 14:00",
         "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2027-05-04",
-        "until": "2027-06-01"
+        "until": "2027-06-01",
+        "kind": "practical"
       }
     ],
     "timetableVerifiedAt": "2026-12-21",
@@ -213,14 +226,16 @@ export const COURSES = [
         "time": "10:15 - 12:00",
         "room": "Biozentrum, Hörsaal U1.141",
         "from": "2026-09-21",
-        "until": "2027-01-14"
+        "until": "2027-01-14",
+        "kind": "main-lecture"
       },
       {
         "day": "Tuesday",
         "time": "10:15 - 12:00",
         "room": "Kollegienhaus, Hörsaal 120",
         "from": "2026-09-15",
-        "until": "2026-12-15"
+        "until": "2026-12-15",
+        "kind": "main-lecture"
       }
     ]
   },
@@ -251,7 +266,8 @@ export const COURSES = [
         "time": "10:15 - 12:00",
         "room": "Kollegienhaus, Hörsaal 114",
         "from": "2026-09-18",
-        "until": "2026-12-18"
+        "until": "2026-12-18",
+        "kind": "practical"
       }
     ]
   },
@@ -282,35 +298,40 @@ export const COURSES = [
         "time": "14:15 - 16:00",
         "room": "Biozentrum, Hörsaal U1.131",
         "from": "2027-02-24",
-        "until": "2027-03-24"
+        "until": "2027-03-24",
+        "kind": "main-lecture"
       },
       {
         "day": "Wednesday",
         "time": "14:15 - 16:00",
         "room": "Biozentrum, Hörsaal U1.131",
         "from": "2027-04-07",
-        "until": "2027-06-02"
+        "until": "2027-06-02",
+        "kind": "main-lecture"
       },
       {
         "day": "Thursday",
         "time": "14:15 - 16:00",
         "room": "Alte Universität, Hörsaal -101",
         "from": "2027-02-25",
-        "until": "2027-03-18"
+        "until": "2027-03-18",
+        "kind": "main-lecture"
       },
       {
         "day": "Thursday",
         "time": "14:15 - 16:00",
         "room": "Alte Universität, Hörsaal -101",
         "from": "2027-04-08",
-        "until": "2027-04-29"
+        "until": "2027-04-29",
+        "kind": "main-lecture"
       },
       {
         "day": "Thursday",
         "time": "14:15 - 16:00",
         "room": "Alte Universität, Hörsaal -101",
         "from": "2027-05-13",
-        "until": "2027-06-03"
+        "until": "2027-06-03",
+        "kind": "main-lecture"
       }
     ],
     "timetableVerifiedAt": "2026-12-20"
@@ -342,14 +363,16 @@ export const COURSES = [
         "time": "10:15 - 12:00",
         "room": "Pharmazentrum, Seminarraum U1075",
         "from": "2027-02-24",
-        "until": "2027-03-24"
+        "until": "2027-03-24",
+        "kind": "practical"
       },
       {
         "day": "Wednesday",
         "time": "10:15 - 12:00",
         "room": "Pharmazentrum, Seminarraum U1075",
         "from": "2027-04-07",
-        "until": "2027-06-02"
+        "until": "2027-06-02",
+        "kind": "practical"
       }
     ],
     "timetableVerifiedAt": "2026-12-21",
@@ -387,12 +410,14 @@ export const COURSES = [
       {
         "day": "Tuesday",
         "time": "10:15 - 12:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.001"
+        "room": "Spiegelgasse 5, Seminarraum  05.001",
+        "kind": "lecture"
       },
       {
         "day": "Thursday",
         "time": "10:15 - 12:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.001"
+        "room": "Spiegelgasse 5, Seminarraum  05.001",
+        "kind": "lecture"
       }
     ]
   },
@@ -421,12 +446,14 @@ export const COURSES = [
       {
         "day": "Monday",
         "time": "14:15 - 16:00",
-        "room": "Kollegienhaus, Hörsaal 114"
+        "room": "Kollegienhaus, Hörsaal 114",
+        "kind": "lecture"
       },
       {
         "day": "Wednesday",
         "time": "14:15 - 16:00",
-        "room": "Kollegienhaus, Hörsaal 114"
+        "room": "Kollegienhaus, Hörsaal 114",
+        "kind": "lecture"
       }
     ]
   },
@@ -484,14 +511,16 @@ export const COURSES = [
         "time": "09:00 - 10:15",
         "room": "Physik, Seminarzimmer 4.1",
         "from": "2026-09-16",
-        "until": "2026-12-16"
+        "until": "2026-12-16",
+        "kind": "lecture-practical"
       },
       {
         "day": "Wednesday",
         "time": "10:15 - 12:00",
         "room": "Physik, Seminarzimmer 4.1",
         "from": "2026-09-16",
-        "until": "2026-12-16"
+        "until": "2026-12-16",
+        "kind": "lecture-practical"
       }
     ]
   },
@@ -520,12 +549,14 @@ export const COURSES = [
       {
         "day": "Wednesday",
         "time": "14:15 - 16:00",
-        "room": "Kollegienhaus, Hörsaal 119"
+        "room": "Kollegienhaus, Hörsaal 119",
+        "kind": "main-lecture"
       },
       {
         "day": "Thursday",
         "time": "10:15 - 12:00",
-        "room": "Spiegelgasse 1, Seminarraum  00.003"
+        "room": "Spiegelgasse 1, Seminarraum  00.003",
+        "kind": "main-lecture"
       }
     ]
   },
@@ -554,7 +585,8 @@ export const COURSES = [
       {
         "day": "Thursday",
         "time": "14:15 - 16:00",
-        "room": "Spiegelgasse 1, Seminarraum  00.003"
+        "room": "Spiegelgasse 1, Seminarraum  00.003",
+        "kind": "practical"
       }
     ]
   },
@@ -585,42 +617,48 @@ export const COURSES = [
         "time": "10:15 - 12:00",
         "room": "Kollegienhaus, Hörsaal 117",
         "from": "2027-02-25",
-        "until": "2027-03-18"
+        "until": "2027-03-18",
+        "kind": "main-lecture"
       },
       {
         "day": "Thursday",
         "time": "10:15 - 12:00",
         "room": "Kollegienhaus, Hörsaal 117",
         "from": "2027-04-08",
-        "until": "2027-04-29"
+        "until": "2027-04-29",
+        "kind": "main-lecture"
       },
       {
         "day": "Thursday",
         "time": "10:15 - 12:00",
         "room": "Kollegienhaus, Hörsaal 117",
         "from": "2027-05-13",
-        "until": "2027-06-03"
+        "until": "2027-06-03",
+        "kind": "main-lecture"
       },
       {
         "day": "Friday",
         "time": "10:15 - 12:00",
         "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2027-02-26",
-        "until": "2027-03-19"
+        "until": "2027-03-19",
+        "kind": "main-lecture"
       },
       {
         "day": "Friday",
         "time": "10:15 - 12:00",
         "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2027-04-09",
-        "until": "2027-04-30"
+        "until": "2027-04-30",
+        "kind": "main-lecture"
       },
       {
         "day": "Friday",
         "time": "10:15 - 12:00",
         "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2027-05-14",
-        "until": "2027-06-04"
+        "until": "2027-06-04",
+        "kind": "main-lecture"
       }
     ],
     "timetableVerifiedAt": "2026-12-21",
@@ -655,14 +693,16 @@ export const COURSES = [
         "time": "14:15 - 16:00",
         "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2027-02-24",
-        "until": "2027-03-24"
+        "until": "2027-03-24",
+        "kind": "practical"
       },
       {
         "day": "Wednesday",
         "time": "14:15 - 16:00",
         "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2027-04-07",
-        "until": "2027-06-02"
+        "until": "2027-06-02",
+        "kind": "practical"
       }
     ],
     "timetableVerifiedAt": "2026-12-21",
@@ -695,17 +735,20 @@ export const COURSES = [
       {
         "day": "Monday",
         "time": "16:15 - 18:00",
-        "room": "Kollegienhaus, Hörsaal 116"
+        "room": "Kollegienhaus, Hörsaal 116",
+        "kind": "lecture-practical"
       },
       {
         "day": "Tuesday",
         "time": "16:15 - 18:00",
-        "room": "Kollegienhaus, Seminarraum 104"
+        "room": "Kollegienhaus, Seminarraum 104",
+        "kind": "lecture-practical"
       },
       {
         "day": "Thursday",
         "time": "08:15 - 10:00",
-        "room": "Kollegienhaus, Hörsaal 119"
+        "room": "Kollegienhaus, Hörsaal 119",
+        "kind": "lecture-practical"
       }
     ]
   },
@@ -734,12 +777,14 @@ export const COURSES = [
       {
         "day": "Tuesday",
         "time": "10:15 - 12:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.001"
+        "room": "Spiegelgasse 5, Seminarraum  05.001",
+        "kind": "lecture"
       },
       {
         "day": "Thursday",
         "time": "10:15 - 12:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.001"
+        "room": "Spiegelgasse 5, Seminarraum  05.001",
+        "kind": "lecture"
       }
     ]
   },
@@ -768,7 +813,8 @@ export const COURSES = [
       {
         "day": "Friday",
         "time": "08:15 - 10:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002"
+        "room": "Spiegelgasse 5, Seminarraum  05.002",
+        "kind": "lecture"
       }
     ]
   },
@@ -797,12 +843,14 @@ export const COURSES = [
       {
         "day": "Monday",
         "time": "10:15 - 12:00",
-        "room": "Kollegienhaus, Hörsaal 119"
+        "room": "Kollegienhaus, Hörsaal 119",
+        "kind": "lecture"
       },
       {
         "day": "Tuesday",
         "time": "08:15 - 10:00",
-        "room": "Kollegienhaus, Hörsaal 119"
+        "room": "Kollegienhaus, Hörsaal 119",
+        "kind": "lecture"
       }
     ]
   },
@@ -831,12 +879,14 @@ export const COURSES = [
       {
         "day": "Monday",
         "time": "10:15 - 12:00",
-        "room": "Kollegienhaus, Hörsaal 119"
+        "room": "Kollegienhaus, Hörsaal 119",
+        "kind": "lecture"
       },
       {
         "day": "Tuesday",
         "time": "08:15 - 10:00",
-        "room": "Kollegienhaus, Hörsaal 119"
+        "room": "Kollegienhaus, Hörsaal 119",
+        "kind": "lecture"
       }
     ]
   },
@@ -865,7 +915,8 @@ export const COURSES = [
       {
         "day": "Wednesday",
         "time": "14:15 - 16:00",
-        "room": "Alte Universität, Seminarraum -201"
+        "room": "Alte Universität, Seminarraum -201",
+        "kind": "lecture"
       }
     ]
   },
@@ -898,12 +949,14 @@ export const COURSES = [
       {
         "day": "Wednesday",
         "time": "12:15 - 14:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.001"
+        "room": "Spiegelgasse 5, Seminarraum  05.001",
+        "kind": "lecture-practical"
       },
       {
         "day": "Thursday",
         "time": "16:15 - 18:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.001"
+        "room": "Spiegelgasse 5, Seminarraum  05.001",
+        "kind": "lecture-practical"
       }
     ]
   },
@@ -937,49 +990,56 @@ export const COURSES = [
         "time": "16:15 - 18:00",
         "room": "Biozentrum, Hörsaal U1.141",
         "from": "2027-02-22",
-        "until": "2027-03-22"
+        "until": "2027-03-22",
+        "kind": "lecture"
       },
       {
         "day": "Monday",
         "time": "16:15 - 18:00",
         "room": "Biozentrum, Hörsaal U1.141",
         "from": "2027-04-05",
-        "until": "2027-05-10"
+        "until": "2027-05-10",
+        "kind": "lecture"
       },
       {
         "day": "Monday",
         "time": "16:15 - 18:00",
         "room": "Biozentrum, Hörsaal U1.141",
         "from": "2027-05-24",
-        "until": "2027-05-31"
+        "until": "2027-05-31",
+        "kind": "lecture"
       },
       {
         "day": "Wednesday",
         "time": "14:15 - 16:00",
         "room": "Biozentrum, Hörsaal U1.141",
         "from": "2027-02-24",
-        "until": "2027-03-24"
+        "until": "2027-03-24",
+        "kind": "lecture"
       },
       {
         "day": "Wednesday",
         "time": "14:15 - 16:00",
         "room": "Biozentrum, Hörsaal U1.141",
         "from": "2027-04-07",
-        "until": "2027-06-02"
+        "until": "2027-06-02",
+        "kind": "lecture"
       },
       {
         "day": "Wednesday",
         "time": "16:15 - 18:00",
         "room": "Biozentrum, Seminarraum U1.193",
         "from": "2027-02-24",
-        "until": "2027-03-24"
+        "until": "2027-03-24",
+        "kind": "practical"
       },
       {
         "day": "Wednesday",
         "time": "16:15 - 18:00",
         "room": "Biozentrum, Seminarraum U1.193",
         "from": "2027-04-07",
-        "until": "2027-06-02"
+        "until": "2027-06-02",
+        "kind": "practical"
       }
     ],
     "timetableVerifiedAt": "2026-12-20"
@@ -1012,42 +1072,48 @@ export const COURSES = [
         "time": "14:15 - 16:00",
         "room": "Spiegelgasse 1, Seminarraum 00.003",
         "from": "2027-02-26",
-        "until": "2027-03-19"
+        "until": "2027-03-19",
+        "kind": "lecture-practical"
       },
       {
         "day": "Friday",
         "time": "16:15 - 17:00",
         "room": "Spiegelgasse 1, Seminarraum 00.003",
         "from": "2027-02-26",
-        "until": "2027-03-19"
+        "until": "2027-03-19",
+        "kind": "lecture-practical"
       },
       {
         "day": "Friday",
         "time": "14:15 - 16:00",
         "room": "Spiegelgasse 1, Seminarraum 00.003",
         "from": "2027-04-09",
-        "until": "2027-04-30"
+        "until": "2027-04-30",
+        "kind": "lecture-practical"
       },
       {
         "day": "Friday",
         "time": "16:15 - 17:00",
         "room": "Spiegelgasse 1, Seminarraum 00.003",
         "from": "2027-04-09",
-        "until": "2027-04-30"
+        "until": "2027-04-30",
+        "kind": "lecture-practical"
       },
       {
         "day": "Friday",
         "time": "14:15 - 16:00",
         "room": "Spiegelgasse 1, Seminarraum 00.003",
         "from": "2027-05-14",
-        "until": "2027-06-04"
+        "until": "2027-06-04",
+        "kind": "lecture-practical"
       },
       {
         "day": "Friday",
         "time": "16:15 - 17:00",
         "room": "Spiegelgasse 1, Seminarraum 00.003",
         "from": "2027-05-14",
-        "until": "2027-06-04"
+        "until": "2027-06-04",
+        "kind": "lecture-practical"
       }
     ],
     "timetableVerifiedAt": "2026-12-21"
@@ -1079,42 +1145,48 @@ export const COURSES = [
         "time": "10:15 - 12:00",
         "room": "Physik, Neuer Hörsaal 1, Foyer EG",
         "from": "2027-02-23",
-        "until": "2027-03-23"
+        "until": "2027-03-23",
+        "kind": "lecture"
       },
       {
         "day": "Tuesday",
         "time": "10:15 - 12:00",
         "room": "Physik, Neuer Hörsaal 1, Foyer EG",
         "from": "2027-04-06",
-        "until": "2027-06-01"
+        "until": "2027-06-01",
+        "kind": "lecture"
       },
       {
         "day": "Wednesday",
         "time": "14:15 - 16:00",
         "room": "Kollegienhaus, Hörsaal 120",
         "from": "2027-02-24",
-        "until": "2027-03-24"
+        "until": "2027-03-24",
+        "kind": "lecture"
       },
       {
         "day": "Wednesday",
         "time": "14:15 - 16:00",
         "room": "Kollegienhaus, Hörsaal 120",
         "from": "2027-04-07",
-        "until": "2027-06-02"
+        "until": "2027-06-02",
+        "kind": "lecture"
       },
       {
         "day": "Wednesday",
         "time": "16:15 - 18:00",
         "room": "Biozentrum, Hörsaal U1.141",
         "from": "2027-02-24",
-        "until": "2027-03-24"
+        "until": "2027-03-24",
+        "kind": "practical"
       },
       {
         "day": "Wednesday",
         "time": "16:15 - 18:00",
         "room": "Biozentrum, Hörsaal U1.141",
         "from": "2027-04-07",
-        "until": "2027-06-02"
+        "until": "2027-06-02",
+        "kind": "practical"
       }
     ],
     "timetableVerifiedAt": "2026-12-20"
@@ -1146,21 +1218,24 @@ export const COURSES = [
         "time": "10:15 - 12:00",
         "room": "Spiegelgasse 1, Seminarraum 00.003",
         "from": "2027-02-22",
-        "until": "2027-03-22"
+        "until": "2027-03-22",
+        "kind": "seminar"
       },
       {
         "day": "Monday",
         "time": "10:15 - 12:00",
         "room": "Spiegelgasse 1, Seminarraum 00.003",
         "from": "2027-04-05",
-        "until": "2027-05-10"
+        "until": "2027-05-10",
+        "kind": "seminar"
       },
       {
         "day": "Monday",
         "time": "10:15 - 12:00",
         "room": "Spiegelgasse 1, Seminarraum 00.003",
         "from": "2027-05-24",
-        "until": "2027-05-31"
+        "until": "2027-05-31",
+        "kind": "seminar"
       }
     ],
     "timetableVerifiedAt": "2026-12-20"
@@ -1196,14 +1271,16 @@ export const COURSES = [
         "time": "13:15 - 14:00",
         "room": "Alte Universität, Seminarraum -201",
         "from": "2026-09-22",
-        "until": "2026-12-15"
+        "until": "2026-12-15",
+        "kind": "lecture"
       },
       {
         "day": "Thursday",
         "time": "14:15 - 16:00",
         "room": "Biozentrum, Seminarraum U1.197",
         "from": "2026-09-17",
-        "until": "2026-12-17"
+        "until": "2026-12-17",
+        "kind": "lecture"
       }
     ]
   },
@@ -1233,12 +1310,14 @@ export const COURSES = [
       {
         "day": "Monday",
         "time": "15:15 - 17:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.001"
+        "room": "Spiegelgasse 5, Seminarraum  05.001",
+        "kind": "lecture-practical"
       },
       {
         "day": "Thursday",
         "time": "16:15 - 18:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002"
+        "room": "Spiegelgasse 5, Seminarraum  05.002",
+        "kind": "lecture-practical"
       }
     ]
   },
@@ -1273,21 +1352,24 @@ export const COURSES = [
         "time": "12:15 - 14:00",
         "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2027-02-26",
-        "until": "2027-03-19"
+        "until": "2027-03-19",
+        "kind": "lecture"
       },
       {
         "day": "Friday",
         "time": "12:15 - 14:00",
         "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2027-04-09",
-        "until": "2027-04-30"
+        "until": "2027-04-30",
+        "kind": "lecture"
       },
       {
         "day": "Friday",
         "time": "12:15 - 14:00",
         "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2027-05-14",
-        "until": "2027-06-04"
+        "until": "2027-06-04",
+        "kind": "lecture"
       }
     ],
     "historicalVvIds": [
@@ -1326,12 +1408,14 @@ export const COURSES = [
       {
         "day": "Wednesday",
         "time": "12:15 - 14:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002"
+        "room": "Spiegelgasse 5, Seminarraum  05.002",
+        "kind": "lecture-practical"
       },
       {
         "day": "Thursday",
         "time": "16:15 - 18:00",
-        "room": "Kollegienhaus, Hörsaal 115"
+        "room": "Kollegienhaus, Hörsaal 115",
+        "kind": "lecture-practical"
       }
     ]
   },
@@ -1364,7 +1448,8 @@ export const COURSES = [
       {
         "day": "Monday",
         "time": "16:15 - 18:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002"
+        "room": "Spiegelgasse 5, Seminarraum  05.002",
+        "kind": "seminar"
       }
     ]
   },
@@ -1397,35 +1482,40 @@ export const COURSES = [
         "time": "12:15 - 14:00",
         "room": "Spiegelgasse 1, Seminarraum 00.003",
         "from": "2027-02-23",
-        "until": "2027-03-23"
+        "until": "2027-03-23",
+        "kind": "lecture"
       },
       {
         "day": "Tuesday",
         "time": "12:15 - 14:00",
         "room": "Spiegelgasse 1, Seminarraum 00.003",
         "from": "2027-04-06",
-        "until": "2027-06-01"
+        "until": "2027-06-01",
+        "kind": "lecture"
       },
       {
         "day": "Thursday",
         "time": "14:15 - 16:00",
         "room": "Spiegelgasse 5, Seminarraum 05.001",
         "from": "2027-02-25",
-        "until": "2027-03-18"
+        "until": "2027-03-18",
+        "kind": "lecture"
       },
       {
         "day": "Thursday",
         "time": "14:15 - 16:00",
         "room": "Spiegelgasse 5, Seminarraum 05.001",
         "from": "2027-04-08",
-        "until": "2027-04-29"
+        "until": "2027-04-29",
+        "kind": "lecture"
       },
       {
         "day": "Thursday",
         "time": "14:15 - 16:00",
         "room": "Spiegelgasse 5, Seminarraum 05.001",
         "from": "2027-05-13",
-        "until": "2027-06-03"
+        "until": "2027-06-03",
+        "kind": "lecture"
       }
     ],
     "timetableVerifiedAt": "2026-12-21",
@@ -1504,21 +1594,24 @@ export const COURSES = [
         "time": "10:15 - 12:00",
         "room": "Spiegelgasse 1, Seminarraum 00.003",
         "from": "2027-02-26",
-        "until": "2027-03-19"
+        "until": "2027-03-19",
+        "kind": "lecture"
       },
       {
         "day": "Friday",
         "time": "10:15 - 12:00",
         "room": "Spiegelgasse 1, Seminarraum 00.003",
         "from": "2027-04-09",
-        "until": "2027-04-30"
+        "until": "2027-04-30",
+        "kind": "lecture"
       },
       {
         "day": "Friday",
         "time": "10:15 - 12:00",
         "room": "Spiegelgasse 1, Seminarraum 00.003",
         "from": "2027-05-14",
-        "until": "2027-06-04"
+        "until": "2027-06-04",
+        "kind": "lecture"
       }
     ],
     "timetableVerifiedAt": "2026-12-20"
@@ -1551,28 +1644,32 @@ export const COURSES = [
         "time": "10:15 - 12:00",
         "room": "",
         "from": "2027-02-24",
-        "until": "2027-03-24"
+        "until": "2027-03-24",
+        "kind": "lecture"
       },
       {
         "day": "Wednesday",
         "time": "10:15 - 12:00",
         "room": "",
         "from": "2027-04-07",
-        "until": "2027-06-02"
+        "until": "2027-06-02",
+        "kind": "lecture"
       },
       {
         "day": "Wednesday",
         "time": "12:15 - 14:00",
         "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2027-02-24",
-        "until": "2027-03-24"
+        "until": "2027-03-24",
+        "kind": "practical"
       },
       {
         "day": "Wednesday",
         "time": "12:15 - 14:00",
         "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2027-04-07",
-        "until": "2027-06-02"
+        "until": "2027-06-02",
+        "kind": "practical"
       }
     ],
     "timetableVerifiedAt": "2026-12-20"
@@ -1608,7 +1705,8 @@ export const COURSES = [
         "time": "15:15 - 18:00",
         "room": "Spiegelgasse 5, Seminarraum  05.002",
         "from": "2026-09-18",
-        "until": "2027-01-08"
+        "until": "2027-01-08",
+        "kind": "lecture-practical"
       }
     ]
   },
@@ -1640,42 +1738,48 @@ export const COURSES = [
         "time": "09:15 - 12:00",
         "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2027-02-25",
-        "until": "2027-03-18"
+        "until": "2027-03-18",
+        "kind": "lecture"
       },
       {
         "day": "Thursday",
         "time": "09:15 - 12:00",
         "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2027-04-08",
-        "until": "2027-04-29"
+        "until": "2027-04-29",
+        "kind": "lecture"
       },
       {
         "day": "Thursday",
         "time": "09:15 - 12:00",
         "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2027-05-13",
-        "until": "2027-06-03"
+        "until": "2027-06-03",
+        "kind": "lecture"
       },
       {
         "day": "Thursday",
         "time": "12:15 - 13:00",
         "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2027-02-25",
-        "until": "2027-03-18"
+        "until": "2027-03-18",
+        "kind": "lecture"
       },
       {
         "day": "Thursday",
         "time": "12:15 - 13:00",
         "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2027-04-08",
-        "until": "2027-04-29"
+        "until": "2027-04-29",
+        "kind": "lecture"
       },
       {
         "day": "Thursday",
         "time": "12:15 - 13:00",
         "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2027-05-13",
-        "until": "2027-06-03"
+        "until": "2027-06-03",
+        "kind": "lecture"
       }
     ],
     "timetableVerifiedAt": "2026-12-20"
@@ -1703,12 +1807,14 @@ export const COURSES = [
       {
         "day": "Thursday",
         "time": "10:15 - 12:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002"
+        "room": "Spiegelgasse 5, Seminarraum  05.002",
+        "kind": "lecture"
       },
       {
         "day": "Friday",
         "time": "10:15 - 12:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002"
+        "room": "Spiegelgasse 5, Seminarraum  05.002",
+        "kind": "lecture"
       }
     ]
   },
@@ -1739,7 +1845,8 @@ export const COURSES = [
       {
         "day": "Wednesday",
         "time": "10:15 - 12:00",
-        "room": "Kollegienhaus, Hörsaal 119"
+        "room": "Kollegienhaus, Hörsaal 119",
+        "kind": "lecture"
       }
     ]
   },
@@ -1776,42 +1883,48 @@ export const COURSES = [
         "time": "16:15 - 18:00",
         "room": "Spiegelgasse 1, Seminarraum 00.003",
         "from": "2027-02-22",
-        "until": "2027-03-22"
+        "until": "2027-03-22",
+        "kind": "lecture"
       },
       {
         "day": "Monday",
         "time": "16:15 - 18:00",
         "room": "Spiegelgasse 1, Seminarraum 00.003",
         "from": "2027-04-05",
-        "until": "2027-05-10"
+        "until": "2027-05-10",
+        "kind": "lecture"
       },
       {
         "day": "Monday",
         "time": "16:15 - 18:00",
         "room": "Spiegelgasse 1, Seminarraum 00.003",
         "from": "2027-05-24",
-        "until": "2027-05-31"
+        "until": "2027-05-31",
+        "kind": "lecture"
       },
       {
         "day": "Friday",
         "time": "12:15 - 14:00",
         "room": "Spiegelgasse 1, Seminarraum 00.003",
         "from": "2027-02-26",
-        "until": "2027-03-19"
+        "until": "2027-03-19",
+        "kind": "practical"
       },
       {
         "day": "Friday",
         "time": "12:15 - 14:00",
         "room": "Spiegelgasse 1, Seminarraum 00.003",
         "from": "2027-04-09",
-        "until": "2027-04-30"
+        "until": "2027-04-30",
+        "kind": "practical"
       },
       {
         "day": "Friday",
         "time": "12:15 - 14:00",
         "room": "Spiegelgasse 1, Seminarraum 00.003",
         "from": "2027-05-14",
-        "until": "2027-06-04"
+        "until": "2027-06-04",
+        "kind": "practical"
       }
     ],
     "timetableVerifiedAt": "2026-12-20"
@@ -1885,7 +1998,8 @@ export const COURSES = [
       {
         "day": "Friday",
         "time": "10:15 - 12:00",
-        "room": "Wirtschaftswissenschaftliche Fakultät, Auditorium"
+        "room": "Wirtschaftswissenschaftliche Fakultät, Auditorium",
+        "kind": "lecture"
       }
     ]
   },
@@ -1914,7 +2028,8 @@ export const COURSES = [
       {
         "day": "Monday",
         "time": "10:15 - 12:00",
-        "room": "Physik, Seminarzimmer 4.1"
+        "room": "Physik, Seminarzimmer 4.1",
+        "kind": "lecture"
       }
     ]
   },
@@ -1941,7 +2056,8 @@ export const COURSES = [
       {
         "day": "Monday",
         "time": "12:00 - 13:00",
-        "room": "Physik, Seminarzimmer 4.1"
+        "room": "Physik, Seminarzimmer 4.1",
+        "kind": "internship"
       }
     ]
   },
@@ -1991,7 +2107,8 @@ export const COURSES = [
       {
         "day": "Tuesday",
         "time": "14:00 - 16:00",
-        "room": "Physik, Alter Hörsaal 2, 1.22"
+        "room": "Physik, Alter Hörsaal 2, 1.22",
+        "kind": "lecture"
       }
     ]
   },
@@ -2018,7 +2135,8 @@ export const COURSES = [
       {
         "day": "Thursday",
         "time": "16:15 - 18:00",
-        "room": "Chemie, Physikalische, Kleiner Hörsaal PC 4.04"
+        "room": "Chemie, Physikalische, Kleiner Hörsaal PC 4.04",
+        "kind": "lecture"
       }
     ]
   },
@@ -2047,14 +2165,16 @@ export const COURSES = [
         "time": "10:15 - 12:00",
         "room": "Hegenheimermattweg 167B, Lecture Hall 02. 097",
         "from": "2027-02-24",
-        "until": "2027-03-24"
+        "until": "2027-03-24",
+        "kind": "lecture"
       },
       {
         "day": "Wednesday",
         "time": "10:15 - 12:00",
         "room": "Hegenheimermattweg 167B, Lecture Hall 02. 097",
         "from": "2027-04-07",
-        "until": "2027-06-02"
+        "until": "2027-06-02",
+        "kind": "lecture"
       }
     ],
     "timetableVerifiedAt": "2026-12-20"
@@ -2086,14 +2206,16 @@ export const COURSES = [
         "time": "13:15 - 15:00",
         "room": "Biozentrum, Computerraum Mango 02.081",
         "from": "2027-02-26",
-        "until": "2027-03-19"
+        "until": "2027-03-19",
+        "kind": "lecture"
       },
       {
         "day": "Friday",
         "time": "13:15 - 15:00",
         "room": "Biozentrum, Computerraum Mango 02.081",
         "from": "2027-04-09",
-        "until": "2027-04-16"
+        "until": "2027-04-16",
+        "kind": "lecture"
       }
     ],
     "timetableVerifiedAt": "2026-12-21",
@@ -2126,12 +2248,14 @@ export const COURSES = [
       {
         "day": "Monday",
         "time": "14:15 - 16:00",
-        "room": "Spiegelgasse 1, Seminarraum  00.003"
+        "room": "Spiegelgasse 1, Seminarraum  00.003",
+        "kind": "lecture"
       },
       {
         "day": "Wednesday",
         "time": "14:15 - 16:00",
-        "room": "Spiegelgasse 1, Seminarraum  00.003"
+        "room": "Spiegelgasse 1, Seminarraum  00.003",
+        "kind": "lecture"
       }
     ]
   },
@@ -2188,14 +2312,16 @@ export const COURSES = [
         "time": "15:15 - 17:00",
         "room": "Hegenheimermattweg 167B, Lecture Hall 02. 097",
         "from": "2027-02-24",
-        "until": "2027-03-24"
+        "until": "2027-03-24",
+        "kind": "lecture"
       },
       {
         "day": "Wednesday",
         "time": "15:15 - 17:00",
         "room": "Hegenheimermattweg 167B, Lecture Hall 02. 097",
         "from": "2027-04-07",
-        "until": "2027-06-02"
+        "until": "2027-06-02",
+        "kind": "lecture"
       }
     ]
   },
@@ -2247,7 +2373,8 @@ export const COURSES = [
         "time": "12:15 - 14:00",
         "room": "Spiegelgasse 5, Seminarraum  05.002",
         "from": "2026-09-18",
-        "until": "2026-12-18"
+        "until": "2026-12-18",
+        "kind": "lecture"
       }
     ]
   },
@@ -2278,21 +2405,24 @@ export const COURSES = [
         "time": "11:15 - 13:00",
         "room": "Kollegienhaus, Hörsaal 119",
         "from": "2027-02-26",
-        "until": "2027-03-19"
+        "until": "2027-03-19",
+        "kind": "lecture"
       },
       {
         "day": "Friday",
         "time": "11:15 - 13:00",
         "room": "Kollegienhaus, Hörsaal 119",
         "from": "2027-04-09",
-        "until": "2027-04-30"
+        "until": "2027-04-30",
+        "kind": "lecture"
       },
       {
         "day": "Friday",
         "time": "11:15 - 13:00",
         "room": "Kollegienhaus, Hörsaal 119",
         "from": "2027-05-14",
-        "until": "2027-06-04"
+        "until": "2027-06-04",
+        "kind": "lecture"
       }
     ],
     "timetableVerifiedAt": "2026-12-21",
@@ -2327,77 +2457,88 @@ export const COURSES = [
         "time": "08:45 - 13:00",
         "room": "Juristische Fakultät, Pro Iure Auditorium EG.44",
         "from": "2027-02-01",
-        "until": "2027-02-01"
+        "until": "2027-02-01",
+        "kind": "colloquium"
       },
       {
         "day": "Tuesday",
         "time": "08:45 - 13:00",
         "room": "Juristische Fakultät, Pro Iure Auditorium EG.44",
         "from": "2027-02-02",
-        "until": "2027-02-02"
+        "until": "2027-02-02",
+        "kind": "colloquium"
       },
       {
         "day": "Wednesday",
         "time": "08:45 - 13:00",
         "room": "Juristische Fakultät, Pro Iure Auditorium EG.44",
         "from": "2027-02-03",
-        "until": "2027-02-03"
+        "until": "2027-02-03",
+        "kind": "colloquium"
       },
       {
         "day": "Thursday",
         "time": "08:45 - 13:00",
         "room": "Juristische Fakultät, Pro Iure Auditorium EG.44",
         "from": "2027-02-04",
-        "until": "2027-02-04"
+        "until": "2027-02-04",
+        "kind": "colloquium"
       },
       {
         "day": "Tuesday",
         "time": "16:15 - 17:45",
         "room": "Wirtschaftswissenschaftliche Fakultät, Grosses PC-Labor S18 HG.37",
         "from": "2027-03-02",
-        "until": "2027-03-02"
+        "until": "2027-03-02",
+        "kind": "colloquium"
       },
       {
         "day": "Tuesday",
         "time": "16:15 - 19:45",
         "room": "Wirtschaftswissenschaftliche Fakultät, Grosses PC-Labor S18 HG.37",
         "from": "2027-03-09",
-        "until": "2027-03-09"
+        "until": "2027-03-09",
+        "kind": "colloquium"
       },
       {
         "day": "Tuesday",
         "time": "16:15 - 19:45",
         "room": "Wirtschaftswissenschaftliche Fakultät, Grosses PC-Labor S18 HG.37",
         "from": "2027-03-23",
-        "until": "2027-03-23"
+        "until": "2027-03-23",
+        "kind": "colloquium"
       },
       {
         "day": "Tuesday",
         "time": "16:15 - 19:45",
         "room": "Wirtschaftswissenschaftliche Fakultät, Grosses PC-Labor S18 HG.37",
         "from": "2027-04-06",
-        "until": "2027-04-06"
+        "until": "2027-04-06",
+        "kind": "colloquium"
       },
       {
         "day": "Tuesday",
         "time": "16:15 - 19:45",
         "room": "Wirtschaftswissenschaftliche Fakultät, Grosses PC-Labor S18 HG.37",
         "from": "2027-04-20",
-        "until": "2027-04-20"
+        "until": "2027-04-20",
+        "kind": "colloquium"
       },
       {
         "day": "Tuesday",
         "time": "16:15 - 19:45",
         "room": "Wirtschaftswissenschaftliche Fakultät, Grosses PC-Labor S18 HG.37",
         "from": "2027-05-04",
-        "until": "2027-05-04"
+        "until": "2027-05-04",
+        "kind": "colloquium"
       },
       {
         "day": "Tuesday",
         "time": "16:15 - 17:45",
         "room": "Wirtschaftswissenschaftliche Fakultät, Grosses PC-Labor S18 HG.37",
         "from": "2027-05-18",
-        "until": "2027-05-18"
+        "until": "2027-05-18",
+        "kind": "colloquium"
       }
     ],
     "timetableVerifiedAt": "2026-12-19"
@@ -2427,21 +2568,24 @@ export const COURSES = [
         "time": "16:00 - 18:00",
         "room": "Physik, Seminarzimmer 4.1",
         "from": "2027-02-22",
-        "until": "2027-03-22"
+        "until": "2027-03-22",
+        "kind": "lecture"
       },
       {
         "day": "Monday",
         "time": "16:00 - 18:00",
         "room": "Physik, Seminarzimmer 4.1",
         "from": "2027-04-05",
-        "until": "2027-05-10"
+        "until": "2027-05-10",
+        "kind": "lecture"
       },
       {
         "day": "Monday",
         "time": "16:00 - 18:00",
         "room": "Physik, Seminarzimmer 4.1",
         "from": "2027-05-24",
-        "until": "2027-05-31"
+        "until": "2027-05-31",
+        "kind": "lecture"
       }
     ],
     "timetableVerifiedAt": "2026-12-19"
@@ -2473,35 +2617,40 @@ export const COURSES = [
         "time": "14:15 - 16:00",
         "room": "Kollegienhaus, Seminarraum 103",
         "from": "2026-09-21",
-        "until": "2026-10-12"
+        "until": "2026-10-12",
+        "kind": "seminar"
       },
       {
         "day": "Monday",
         "time": "14:15 - 16:00",
         "room": "Rosshofgasse (Schnitz), Seminarraum S 01",
         "from": "2026-10-19",
-        "until": "2026-12-14"
+        "until": "2026-12-14",
+        "kind": "seminar"
       },
       {
         "day": "Monday",
         "time": "14:15 - 16:00",
         "room": "Rosshofgasse (Schnitz), Sitzungszimmer S 183",
         "from": "2027-02-22",
-        "until": "2027-03-22"
+        "until": "2027-03-22",
+        "kind": "seminar"
       },
       {
         "day": "Monday",
         "time": "14:15 - 16:00",
         "room": "Rosshofgasse (Schnitz), Sitzungszimmer S 183",
         "from": "2027-04-05",
-        "until": "2027-05-10"
+        "until": "2027-05-10",
+        "kind": "seminar"
       },
       {
         "day": "Monday",
         "time": "14:15 - 16:00",
         "room": "Rosshofgasse (Schnitz), Sitzungszimmer S 183",
         "from": "2027-05-24",
-        "until": "2027-05-31"
+        "until": "2027-05-31",
+        "kind": "seminar"
       }
     ],
     "timetableVerifiedAt": "2026-12-20",
@@ -2534,7 +2683,8 @@ export const COURSES = [
       {
         "day": "Monday",
         "time": "16:15 - 18:00",
-        "room": "Kollegienhaus, Seminarraum 212"
+        "room": "Kollegienhaus, Seminarraum 212",
+        "kind": "lecture-practical"
       }
     ]
   },
@@ -2563,7 +2713,8 @@ export const COURSES = [
       {
         "day": "Tuesday",
         "time": "14:15 - 16:00",
-        "room": "Kollegienhaus, Hörsaal 114"
+        "room": "Kollegienhaus, Hörsaal 114",
+        "kind": "lecture"
       }
     ]
   },
@@ -2590,7 +2741,8 @@ export const COURSES = [
       {
         "day": "Wednesday",
         "time": "14:15 - 16:00",
-        "room": "Kollegienhaus, Seminarraum 104"
+        "room": "Kollegienhaus, Seminarraum 104",
+        "kind": "practical"
       }
     ]
   },
@@ -2617,7 +2769,8 @@ export const COURSES = [
       {
         "day": "Thursday",
         "time": "14:15 - 16:00",
-        "room": "Kollegienhaus, Hörsaal 117"
+        "room": "Kollegienhaus, Hörsaal 117",
+        "kind": "practical"
       }
     ]
   },
@@ -2646,7 +2799,8 @@ export const COURSES = [
       {
         "day": "Tuesday",
         "time": "08:15 - 10:00",
-        "room": "Hegenheimermattweg 167B, Lecture Hall 02. 097"
+        "room": "Hegenheimermattweg 167B, Lecture Hall 02. 097",
+        "kind": "lecture-practical"
       }
     ]
   },
@@ -2675,7 +2829,8 @@ export const COURSES = [
       {
         "day": "Monday",
         "time": "09:15 - 13:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002"
+        "room": "Spiegelgasse 5, Seminarraum  05.002",
+        "kind": "lecture"
       }
     ]
   },
@@ -2704,14 +2859,16 @@ export const COURSES = [
         "time": "09:15 - 12:00",
         "room": "Kollegienhaus, Hörsaal 114",
         "from": "2027-02-23",
-        "until": "2027-03-23"
+        "until": "2027-03-23",
+        "kind": "lecture"
       },
       {
         "day": "Tuesday",
         "time": "09:15 - 12:00",
         "room": "Kollegienhaus, Hörsaal 114",
         "from": "2027-04-06",
-        "until": "2027-06-01"
+        "until": "2027-06-01",
+        "kind": "lecture"
       }
     ],
     "timetableVerifiedAt": "2026-12-20"
@@ -2741,7 +2898,8 @@ export const COURSES = [
       {
         "day": "Wednesday",
         "time": "14:15 - 16:00",
-        "room": "Spiegelgasse 1, Seminarraum  00.003"
+        "room": "Spiegelgasse 1, Seminarraum  00.003",
+        "kind": "lecture"
       }
     ]
   },
@@ -2772,28 +2930,32 @@ export const COURSES = [
         "time": "14:15 - 16:00",
         "room": "Biozentrum, Seminarraum U1.193",
         "from": "2027-02-23",
-        "until": "2027-03-23"
+        "until": "2027-03-23",
+        "kind": "lecture-practical"
       },
       {
         "day": "Tuesday",
         "time": "14:15 - 16:00",
         "room": "Biozentrum, Seminarraum U1.193",
         "from": "2027-04-06",
-        "until": "2027-06-01"
+        "until": "2027-06-01",
+        "kind": "lecture-practical"
       },
       {
         "day": "Tuesday",
         "time": "16:15 - 17:00",
         "room": "Biozentrum, Seminarraum U1.193",
         "from": "2027-02-23",
-        "until": "2027-03-23"
+        "until": "2027-03-23",
+        "kind": "lecture-practical"
       },
       {
         "day": "Tuesday",
         "time": "16:15 - 17:00",
         "room": "Biozentrum, Seminarraum U1.193",
         "from": "2027-04-06",
-        "until": "2027-06-01"
+        "until": "2027-06-01",
+        "kind": "lecture-practical"
       }
     ],
     "historicalVvIds": [
@@ -2902,7 +3064,7 @@ export const COURSES = [
     "type": "Elective",
     "note": "Official Fall 2026 elective; sustainability and food-system focus.",
     "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=303387",
-    "description": "The course is offered within the scope of the program \"Pathways to Sustainability\": https://msd.unibas.ch/en/study-programs/pathways-to-sustainability-tqne/\nThe program consists of 3 introductory lectures with practical courses (lecture A and B are offered in fall semesters, C is offered in spring semesters) dedicated to conveying the foundations of sustainable development. An additional integration seminar (D, offered in spring semesters) engages with interdisciplinary work. The assignment and completion of D requires the successful completion of two lectures from the above mentioned lectures A, B and C.\n\nThis course (lecture A) deals with the analysis of sustainability problems and problem solving from a natural sciences perspective. There is a special focus on food production and its interdependencies and impacts on natural ecosystems.\nIn this course, students will learn about what the planetary boundaries are, and how the global food production system is contributing to transgressing them with a special focus on land use change, overexploitation of resources and ecosystem impacts. The course addresses topics such as the expansion of the agricultural frontier, the need to protect the last remains of intact natural ecosystems and the linkages between climatic, biodiversity and food production crisis. We also discuss options for more positive and sustainable food productions systems, from agroecological alternatives as opposed to intensive agriculture to sustainable diets.\n\nThe course consist on weekly lectures and topic-specific practical work: the lectures deal with systematic overview knowledge and a set of specific aspects of (un-) sustainable food production and ecosystems conservation. The practical assignments focus on empirical case studies of how food production intersects with different aspects of environmental and resources conservation and involves active student participation.",
+    "description": "Pathways to Sustainability lecture A: natural-science perspectives on food systems, planetary boundaries, land use, biodiversity, climate and food production, with case-study practical work. See official course directory for assessment details.",
     "prerequisites": "This course is open to students of the University of Basel and of EUCOR sustainability programs who are at least in their third bachelor semester, or who are studying at Master or PhD level.MSD 2017 & MSD 2026Students for whom this course is a mandatory class but who have already taken a similar course should contact Prof. Dr. Alejandra Morán Ordóñez to arrange an alternative option.For both MSD, the final course selection is to be fixed in a learning agreement (template available on the website MSD).",
     "exam": "record of achievement — Compulsory attendance in presence of lecture and practical course, submission of learning portfolio according to the announced requirements.Final written examination on 12. January 2026; repeat exam on 26. January 2026 (details acccording to information of lecturer): 60 minutes. For details regarding dates and room see online course directory/section \"dates and rooms\".Practical courses:Details about the task will be announced in class during the kick-off session of the policy briefs on 09. October 2026.A follow-up will take place on 20. November 2026.For details regarding the room allocation see online course directory/section \"dates and rooms\".",
     "lecturer": "Alejandra Morán Ordóñez",
@@ -3001,35 +3163,40 @@ export const COURSES = [
         "time": "14:15 - 16:00",
         "room": "Spiegelgasse 1, Seminarraum 00.003",
         "from": "2027-02-23",
-        "until": "2027-03-23"
+        "until": "2027-03-23",
+        "kind": "lecture"
       },
       {
         "day": "Tuesday",
         "time": "14:15 - 16:00",
         "room": "Spiegelgasse 1, Seminarraum 00.003",
         "from": "2027-04-06",
-        "until": "2027-06-01"
+        "until": "2027-06-01",
+        "kind": "lecture"
       },
       {
         "day": "Monday",
         "time": "10:15 - 12:00",
         "room": "Kollegienhaus, Seminarraum 105",
         "from": "2027-03-01",
-        "until": "2027-03-22"
+        "until": "2027-03-22",
+        "kind": "practical"
       },
       {
         "day": "Monday",
         "time": "10:15 - 12:00",
         "room": "Kollegienhaus, Seminarraum 105",
         "from": "2027-04-05",
-        "until": "2027-05-10"
+        "until": "2027-05-10",
+        "kind": "practical"
       },
       {
         "day": "Monday",
         "time": "10:15 - 12:00",
         "room": "Kollegienhaus, Seminarraum 105",
         "from": "2027-05-24",
-        "until": "2027-05-31"
+        "until": "2027-05-31",
+        "kind": "practical"
       }
     ],
     "timetableVerifiedAt": "2026-12-21"
@@ -3063,56 +3230,64 @@ export const COURSES = [
         "time": "14:15 - 16:00",
         "room": "Spiegelgasse 1, Seminarraum 00.003",
         "from": "2027-03-01",
-        "until": "2027-03-22"
+        "until": "2027-03-22",
+        "kind": "lecture-practical"
       },
       {
         "day": "Monday",
         "time": "14:15 - 16:00",
         "room": "Spiegelgasse 1, Seminarraum 00.003",
         "from": "2027-04-05",
-        "until": "2027-05-10"
+        "until": "2027-05-10",
+        "kind": "lecture-practical"
       },
       {
         "day": "Monday",
         "time": "14:15 - 16:00",
         "room": "Spiegelgasse 1, Seminarraum 00.003",
         "from": "2027-05-24",
-        "until": "2027-05-31"
+        "until": "2027-05-31",
+        "kind": "lecture-practical"
       },
       {
         "day": "Wednesday",
         "time": "10:15 - 12:00",
         "room": "Alte Universität, Seminarraum -201",
         "from": "2027-02-24",
-        "until": "2027-03-24"
+        "until": "2027-03-24",
+        "kind": "lecture-practical"
       },
       {
         "day": "Wednesday",
         "time": "10:15 - 12:00",
         "room": "Alte Universität, Seminarraum -201",
         "from": "2027-04-07",
-        "until": "2027-06-02"
+        "until": "2027-06-02",
+        "kind": "lecture-practical"
       },
       {
         "day": "Friday",
         "time": "14:15 - 16:00",
         "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2027-02-26",
-        "until": "2027-03-19"
+        "until": "2027-03-19",
+        "kind": "lecture-practical"
       },
       {
         "day": "Friday",
         "time": "14:15 - 16:00",
         "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2027-04-09",
-        "until": "2027-04-30"
+        "until": "2027-04-30",
+        "kind": "lecture-practical"
       },
       {
         "day": "Friday",
         "time": "14:15 - 16:00",
         "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2027-05-14",
-        "until": "2027-05-28"
+        "until": "2027-05-28",
+        "kind": "lecture-practical"
       }
     ],
     "timetableVerifiedAt": "2026-12-21"
@@ -3142,42 +3317,48 @@ export const COURSES = [
         "time": "14:15 - 16:00",
         "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2027-02-22",
-        "until": "2027-03-22"
+        "until": "2027-03-22",
+        "kind": "lecture"
       },
       {
         "day": "Monday",
         "time": "14:15 - 16:00",
         "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2027-04-05",
-        "until": "2027-05-10"
+        "until": "2027-05-10",
+        "kind": "lecture"
       },
       {
         "day": "Monday",
         "time": "14:15 - 16:00",
         "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2027-05-24",
-        "until": "2027-05-31"
+        "until": "2027-05-31",
+        "kind": "lecture"
       },
       {
         "day": "Monday",
         "time": "16:15 - 18:00",
         "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2027-02-22",
-        "until": "2027-03-22"
+        "until": "2027-03-22",
+        "kind": "lecture"
       },
       {
         "day": "Monday",
         "time": "16:15 - 18:00",
         "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2027-04-05",
-        "until": "2027-05-10"
+        "until": "2027-05-10",
+        "kind": "lecture"
       },
       {
         "day": "Monday",
         "time": "16:15 - 18:00",
         "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2027-05-24",
-        "until": "2027-05-31"
+        "until": "2027-05-31",
+        "kind": "lecture"
       }
     ],
     "timetableVerifiedAt": "2026-12-21"
@@ -3211,14 +3392,16 @@ export const COURSES = [
         "time": "14:15 - 16:00",
         "room": "Spiegelgasse 1, Seminarraum 00.003",
         "from": "2027-02-24",
-        "until": "2027-03-24"
+        "until": "2027-03-24",
+        "kind": "seminar"
       },
       {
         "day": "Wednesday",
         "time": "14:15 - 16:00",
         "room": "Spiegelgasse 1, Seminarraum 00.003",
         "from": "2027-04-07",
-        "until": "2027-06-02"
+        "until": "2027-06-02",
+        "kind": "seminar"
       }
     ],
     "timetableVerifiedAt": "2026-12-21"
