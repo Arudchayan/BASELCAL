@@ -52,14 +52,15 @@ for (const mode of ['Move to', 'drag-and-drop'] as const) {
         await page.getByLabel(/Move Foundations of Artificial Intelligence .*another semester/i).selectOption('s3');
       } else {
         const card = page.locator('[data-rfd-draggable-id="ML-13548_planned"]');
+        const handle = card.getByRole('button', { name: /^Drag Foundations of Artificial Intelligence/ });
         const target = page.locator('[data-rfd-droppable-id="s3"]');
-        await card.scrollIntoViewIfNeeded();
+        await handle.scrollIntoViewIfNeeded();
         await target.scrollIntoViewIfNeeded();
-        const from = await card.boundingBox();
+        const from = await handle.boundingBox();
         const to = await target.boundingBox();
         expect(from).not.toBeNull();
         expect(to).not.toBeNull();
-        const edge = { x: from!.x + 4, y: from!.y + from!.height / 2 };
+        const edge = { x: from!.x + from!.width / 2, y: from!.y + from!.height / 2 };
         await page.mouse.move(edge.x, edge.y);
         await page.mouse.down();
         await page.mouse.move(edge.x + 8, edge.y + 15, { steps: 4 });
