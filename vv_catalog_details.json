@@ -2,8 +2,8 @@
   "version": 1,
   "fetchedAt": "2026-09-08T17:59:14.305Z",
   "source": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory",
-  "count": 78,
-  "ok": 78,
+  "count": 79,
+  "ok": 79,
   "failed": 0,
   "details": {
     "265698": {
@@ -1485,6 +1485,16 @@
           "room": "Kollegienhaus, Hörsaal 117"
         }
       ]
+    },
+    "305401": {
+      "heading": "49935-01  - Lecture with internship: Applied Statistics Using R (1 CP)",
+      "frequency": "Every spring sem.",
+      "lecturers": "Thomas Fabbro (thomas.fabbro@unibas.ch, Assessor)",
+      "description": "3-day course on applied statistics using the open-source software environment R for statistics and graphics (www.r-project.org). Apart from being a powerful software environment for statistical analyses, you can easily produce tables and publication quality graphics with R. Using one software for statistics and graphics reduces the danger of inconsistencies. The course combines lectures and practical exercises using R. Participants should therefore bring their own laptops if possible. Detailed instructions for software installation will be provided after registration.\nOf course, we will not be able to explore the full capabilities of R in three days. After this course, however, participants should be able to continue working independently with R. The course includes an Exam on day 3.\n\nDay 1: Introduction to R\nCourse participants will be guided through their first R session or refresh their R programming skills. We will focus on the basics of the R programming language and on working with data.\nDay 2: Tables, Graphics and reproducible reports\nCourse participants will produce tables and graphics using R and learn how the use of markdown (http://rmarkdown.rstudio.com/) allows to directly embed R code and R output in text documents (keyword: reproducible research).\nDay 3: Data analysis\nCourse participants will refresh their knowledge about basic statistical tests and linear models (including ANOVA and linear regression) and learn how to apply them in R. An outlook on more complex statistical models will be given at the end of the day.",
+      "prerequisites": "Please bring your own laptop!",
+      "language": "English",
+      "exam": "Continuous assessment (pass/fail), including an exam on day 3. Course and exam dates have not been announced.",
+      "schedule": []
     },
     "306109": {
       "heading": "11039-01  - Practical course: Analysis II (Standardprogramm) (2 CP)",
