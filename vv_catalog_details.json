@@ -2,8 +2,8 @@
   "version": 1,
   "fetchedAt": "2026-09-08T17:59:14.305Z",
   "source": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory",
-  "count": 74,
-  "ok": 74,
+  "count": 75,
+  "ok": 75,
   "failed": 0,
   "details": {
     "265698": {
@@ -1437,6 +1437,59 @@
           "day": "Tuesday",
           "time": "16:15 - 18:00",
           "room": "Kollegienhaus, Hörsaal 117"
+        }
+      ]
+    },
+    "306380": {
+      "heading": "78174-01  - Lecture with practical courses: Modern Reinforcement Learning: From Agents to LLMs (4 CP)",
+      "frequency": "Irregular",
+      "lecturers": "Ilija Bogunovic (ilija.bogunovic@unibas.ch, Assessor)",
+      "description": null,
+      "prerequisites": null,
+      "language": "English",
+      "exam": "Written exam: the Spring 2027 date, time, and room are not confirmed. The listing still cites the 2026 exam.",
+      "schedule": [
+        {
+          "day": "Friday",
+          "time": "14:15 - 16:00",
+          "room": "Spiegelgasse 1, Seminarraum 00.003",
+          "from": "2027-02-26",
+          "until": "2027-03-19"
+        },
+        {
+          "day": "Friday",
+          "time": "16:15 - 17:00",
+          "room": "Spiegelgasse 1, Seminarraum 00.003",
+          "from": "2027-02-26",
+          "until": "2027-03-19"
+        },
+        {
+          "day": "Friday",
+          "time": "14:15 - 16:00",
+          "room": "Spiegelgasse 1, Seminarraum 00.003",
+          "from": "2027-04-09",
+          "until": "2027-04-30"
+        },
+        {
+          "day": "Friday",
+          "time": "16:15 - 17:00",
+          "room": "Spiegelgasse 1, Seminarraum 00.003",
+          "from": "2027-04-09",
+          "until": "2027-04-30"
+        },
+        {
+          "day": "Friday",
+          "time": "14:15 - 16:00",
+          "room": "Spiegelgasse 1, Seminarraum 00.003",
+          "from": "2027-05-14",
+          "until": "2027-06-04"
+        },
+        {
+          "day": "Friday",
+          "time": "16:15 - 17:00",
+          "room": "Spiegelgasse 1, Seminarraum 00.003",
+          "from": "2027-05-14",
+          "until": "2027-06-04"
         }
       ]
     }

@@ -692,28 +692,60 @@
     "code": "78174",
     "id": "ML-78174",
     "status": "ok",
-    "vvId": "300177",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=300177",
+    "vvId": "306380",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306380",
     "title": "Modern Reinforcement Learning: From Agents to LLMs",
     "cp": 4,
-    "semester": "2025005ss 2026",
+    "semester": "spring semester 2027",
     "format": "Lecture with practical courses",
     "lecturers": "Ilija Bogunovic",
     "description": "Transition from traditional agent-based reinforcement learning to modern applications involving Large Language Models.",
     "prerequisites": "Foundational machine learning knowledge",
-    "exam": "continuous assessment — Written exam.Expected date: Monday, July 13, 2026. 10-12 a.m. Kollegienhaus, Hörsaal 118.",
+    "exam": "Written exam: the Spring 2027 date, time, and room are not confirmed. The listing still cites the 2026 exam.",
     "lang": "English",
     "frequency": "Irregular",
     "schedule": [
       {
         "day": "Friday",
         "time": "14:15 - 16:00",
-        "room": "Spiegelgasse 1, Seminarraum  00.003"
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-02-26",
+        "until": "2027-03-19"
       },
       {
         "day": "Friday",
         "time": "16:15 - 17:00",
-        "room": "Spiegelgasse 1, Seminarraum  00.003"
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-02-26",
+        "until": "2027-03-19"
+      },
+      {
+        "day": "Friday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-09",
+        "until": "2027-04-30"
+      },
+      {
+        "day": "Friday",
+        "time": "16:15 - 17:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-09",
+        "until": "2027-04-30"
+      },
+      {
+        "day": "Friday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-05-14",
+        "until": "2027-06-04"
+      },
+      {
+        "day": "Friday",
+        "time": "16:15 - 17:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-05-14",
+        "until": "2027-06-04"
       }
     ]
   },
