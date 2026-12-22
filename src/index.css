@@ -420,7 +420,8 @@ h1, h2, h3, h4, h5, h6 {
   min-width: 150px;
 }
 
-.topnav-more-toggle {
+/* Keep the focused toggle present until the desktop focus handoff. */
+.topnav-more-toggle:where(:not(:focus)) {
   display: none;
 }
 

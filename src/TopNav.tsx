@@ -81,6 +81,8 @@ export function TopNav({
   const [moreOpen, setMoreOpen] = useState(false);
   const [includeCompletion, setIncludeCompletion] = useState(true);
   const moreButtonRef = useRef<HTMLButtonElement | null>(null);
+  const sheetCloseRef = useRef<HTMLButtonElement>(null);
+  const discoveryRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
 
   const dismissThen = (fn: () => void) => () => {
@@ -99,7 +101,11 @@ export function TopNav({
   // If the viewport grows back to desktop, dismiss the mobile sheet.
   useEffect(() => {
     const onResize = () => {
-      if (window.innerWidth > 720) setMoreOpen(false);
+      if (window.innerWidth <= 720) return;
+      // Move focus only when the mobile-only control is about to disappear.
+      const active = document.activeElement;
+      if (active === moreButtonRef.current || active === sheetCloseRef.current) discoveryRef.current?.focus();
+      setMoreOpen(false);
     };
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
@@ -143,6 +149,7 @@ export function TopNav({
       </div>
       <div className="topnav-actions no-print">
         <button
+          ref={discoveryRef}
           className="btn btn--primary topnav-keep"
           onClick={onOpenExplorer}
         >
@@ -253,7 +260,7 @@ export function TopNav({
             <span className="topnav-overflow-text">{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
           </button>
           {moreOpen && (
-            <button className="btn btn--ghost topnav-overflow-item" type="button" onClick={closeMore}>
+            <button ref={sheetCloseRef} className="btn btn--ghost topnav-overflow-item" type="button" onClick={closeMore}>
               Close actions
             </button>
           )}
