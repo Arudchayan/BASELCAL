@@ -86,7 +86,7 @@ const spring2027: Record<string, AssessmentListing> = {
   },
   'E-28420': {
     sourceUrl: vvUrl(306697),
-    entries: [{ label: 'Multiple-choice exam', certainty: 'unconfirmed', note: 'Date, time, and room are not published.' }],
+    entries: [{ label: 'Multiple-choice exam', certainty: 'unconfirmed', note: 'Date, time, and room are not published. Course registration also registers you for the exam. One retake; the better result counts.' }],
   },
   'E-74535': {
     sourceUrl: vvUrl(305442),

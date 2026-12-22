@@ -19,6 +19,8 @@ for (const width of [1280, 390]) {
     await toggle.click();
     const exam = panel.locator('.assessment-entry--unconfirmed').filter({ hasText: 'Multiple-choice exam' });
     await expect(exam).toContainText('Date, time, and room are not published.');
+    await expect(exam).toContainText('Course registration also registers you for the exam.');
+    await expect(exam).toContainText('One retake; the better result counts.');
     await expect(panel.locator('.assessment-entry--confirmed, .assessment-entry--expected')).toHaveCount(0);
     await toggle.click();
     const week = page.getByLabel('Timetable week date');
