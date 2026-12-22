@@ -64,3 +64,24 @@ test('same seminar in another term shows no current registration rule', async ({
   await expect(dialog.getByRole('link', { name: 'Open Spring 2027 timetable listing' })).toHaveAttribute('href', current);
   await expect(dialog.locator(`a[href="${archived}"]`)).toHaveCount(0);
 });
+
+test('Bayesian Reasoning has its own published allocation, not a first-meeting rule', async ({ page }) => {
+  const source = 'https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306931';
+  await page.addInitScript(({ key }) => {
+    localStorage.setItem(key, JSON.stringify({ s1: [], s2: ['ML-80946'], s3: [], s4: [] }));
+  }, { key });
+  await page.goto('/');
+  const board = page.locator('.semester-grid');
+  const cardNote = board.getByText(/Registration note: 20 places/);
+  await expect(cardNote).toContainText(/registration date, with priority for Mathematics and Computer Science bachelor’s and master’s students/i);
+  await expect(cardNote).not.toContainText(/first meeting/i);
+  await expect(board.getByRole('link', { name: /Bayesian Reasoning.*official course page/ })).toHaveAttribute('href', source);
+  await board.getByRole('button', { name: 'Details for Bayesian Reasoning', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  const note = dialog.getByRole('region', { name: 'Registration note' });
+  await expect(note).toContainText('80946-01 · Spring 2027');
+  await expect(note).toContainText(/does not register you or show whether places are available/);
+  await expect(note.getByText(/first meeting/i)).toHaveCount(0);
+  await expect(note.locator('time')).toHaveCount(0);
+  await expect(dialog.getByRole('link', { name: 'Open official course page' })).toHaveAttribute('href', source);
+});

@@ -328,7 +328,7 @@ function CourseCardInner({
 
           {registration && (
             <p style={{ margin: '6px 0', fontSize: 11, color: 'var(--text-secondary)' }}>
-              <strong>Registration note:</strong> {registration.cap} places. Attend the first meeting to confirm registration.
+              <strong>Registration note:</strong> {registration.cap} places{'firstMeeting' in registration ? '. Attend the first meeting to confirm registration.' : `, ${registration.allocation}.`}
             </p>
           )}
 

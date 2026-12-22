@@ -532,9 +532,8 @@ export function CourseDetailsModal({ course, plannedSemester, onClose, timetable
               <section aria-label="Registration note" style={{ padding: '16px', border: '1px solid var(--border-subtle)', borderRadius: 10 }}>
                 <strong>Registration note</strong>
                 <p style={{ marginBottom: 0 }}>
-                  {registration.section} · {registration.term}: {registration.cap} places, first come with preference for master’s students.
-                  To confirm registration, attend the first meeting on <time dateTime={registration.firstMeeting}>{registration.firstMeetingLabel}</time>.
-                  The official listing explains what to do if you cannot attend for an urgent reason.
+                  {registration.section} · {registration.term}: {registration.cap} places, {registration.allocation}.
+                  {'firstMeeting' in registration && <> To confirm registration, attend the first meeting on <time dateTime={registration.firstMeeting}>{registration.firstMeetingLabel}</time>. The official listing explains what to do if you cannot attend for an urgent reason.</>}{' '}
                   Planning this course does not register you or show whether places are available.
                 </p>
               </section>

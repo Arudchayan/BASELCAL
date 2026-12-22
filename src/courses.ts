@@ -3377,7 +3377,7 @@ export const COURSES = [
     "lang": "English",
     "priority": "Medium",
     "type": "Foundation",
-    "note": "Spring 2027 seminar; cross-listed in ML Foundations and Electives. VV caps enrollment at 20.",
+    "note": "Spring 2027 seminar; cross-listed in ML Foundations and Electives.",
     "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306931",
     "description": "Spring 2027 seminar on Bayesian reasoning; VV publishes no description yet.",
     "prerequisites": "Mathematische Methoden I&II (oder Analysis I&II und Lineare Algebra I&II) sowie Numerik für Studierende der Naturwissenschaften (oder Einführung in die Numerik).",
