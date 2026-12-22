@@ -1,4 +1,5 @@
 import { Droppable } from '@hello-pangea/dnd';
+import { useRef } from 'react';
 import { ChevronDown, Search, Star } from 'lucide-react';
 import { COURSES } from './courses';
 import { CourseCard } from './CourseCard';
@@ -25,6 +26,7 @@ export function CataloguePanel({ planner }: Props) {
     setActiveCourseDetails, quickAddCourse, semShortLabel, preferredSemesterFor, hasActiveFilters,
     clearCatalogFilters,
   } = planner;
+  const searchRef = useRef<HTMLInputElement>(null);
 
   return (
     <details
@@ -46,6 +48,7 @@ export function CataloguePanel({ planner }: Props) {
         <div style={{ position: 'relative', marginBottom: 10 }}>
           <Search size={16} style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
           <input
+            ref={searchRef}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search courses…"
@@ -162,7 +165,10 @@ export function CataloguePanel({ planner }: Props) {
                     : 'Nice — every catalog course is already on your board.'}
                 </p>
                 {hasActiveFilters && (
-                  <button type="button" className="btn btn--ghost" onClick={clearCatalogFilters}>
+                  <button type="button" className="btn btn--ghost" onClick={() => {
+                    clearCatalogFilters();
+                    searchRef.current?.focus();
+                  }}>
                     Clear search & filters
                   </button>
                 )}
