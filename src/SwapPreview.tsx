@@ -41,6 +41,7 @@ export function SwapPreview({ plan, sem, participants, shortlist, onClose, onApp
   }, [current, id, plan, sem, shortlist, startTerm]);
   const chosen = available.find(item => item.key === selection);
   const preview = chosen?.preview;
+  const practicalOptions = available.some(option => 'practical' in option.choice);
   return <div className="modal-backdrop" onClick={onClose}>
     <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby={titleId}
       className="glass-panel share-card" onClick={event => event.stopPropagation()}
@@ -55,14 +56,15 @@ export function SwapPreview({ plan, sem, participants, shortlist, onClose, onApp
       <label>Alternative{' '}
         <select value={selection} onChange={event => setSelection(event.target.value)}>
           <option value="">Select a shortlisted course or section</option>
-          {available.map(option => <option key={option.key} value={option.key}>{option.label}</option>)}
+          {available.map(option => <option key={option.key} value={option.key}>{option.label}{option.preview.unpublished.length ? ' (Times unpublished or unavailable)' : ''}</option>)}
         </select>
       </label>
       {!available.length && <p>No eligible alternative. Add an unplanned course to your wishlist to compare it.</p>}
+      {practicalOptions && <p className="micro">Official Spring 2027 comparison: AI practicals use the published AI and ML sessions, including the ML practical. {current?.practicalChoice ? '' : 'Wednesday is the comparison baseline, not a claim that you selected it.'} Wishlist courses use the saved timetable.</p>}
       {!!available.length && <ol aria-label="Dated conflict comparisons">
         {available.map(({ key, label, preview: impact }) => <li key={key}>
           <details open={selection === key || undefined}>
-            <summary>{label}: {impact.removed.length} removed, {impact.introduced.length} introduced, {impact.remaining.length} remaining</summary>
+            <summary>{label}: {impact.removed.length} removed, {impact.introduced.length} introduced, {impact.remaining.length} remaining{impact.unpublished.length ? ' · Times unpublished or unavailable' : ''}</summary>
             <ClashList title="Removed" rows={impact.removed} />
             <ClashList title="Introduced" rows={impact.introduced} />
             <ClashList title="Remaining" rows={impact.remaining} />
@@ -73,7 +75,7 @@ export function SwapPreview({ plan, sem, participants, shortlist, onClose, onApp
       {preview && chosen && <>
         <p>Credit change: {preview.creditDelta > 0 ? '+' : ''}{preview.creditDelta} CP.</p>
         {'practical' in chosen.choice && <>
-          <p>Official Spring 2027 comparison: these counts use the published AI and ML sessions, including the ML practical that may be missing from your current timetable. Apply changes only the selected AI practical. {current?.practicalChoice ? '' : 'Wednesday is the comparison baseline, not a claim that you selected it.'}</p>
+          <p>Apply changes only the selected AI practical.</p>
           <ul>{SPRING_SECTION_SOURCES.map(source => <li key={source.href}><a href={source.href} target="_blank" rel="noreferrer">{source.label}</a></li>)}</ul>
         </>}
         <p className="micro">Undated catalogue times are projected over the teaching period; confirm them in the course directory.</p>

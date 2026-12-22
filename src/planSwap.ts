@@ -62,6 +62,7 @@ export function previewSwap(plan: PlanState, sem: SemesterId, id: string, choice
     introduced: [...after].filter(([key]) => !before.has(key)).map(([, value]) => value),
     remaining: [...after].filter(([key]) => before.has(key)).map(([, value]) => value),
     unpublished: missing,
+    alternativeUnpublished: missing.some(course => course.id === candidate.id),
   };
 }
 
@@ -71,7 +72,8 @@ export function rankSwaps<T extends { key: string; choice: SwapChoice }>(
   return options.flatMap(option => {
     const preview = previewSwap(plan, sem, id, option.choice, startTerm);
     return preview ? [{ ...option, preview, reduction: preview.removed.length - preview.introduced.length }] : [];
-  }).sort((a, b) => b.reduction - a.reduction || (a.key < b.key ? -1 : Number(a.key > b.key)));
+  }).sort((a, b) => Number(a.preview.alternativeUnpublished) - Number(b.preview.alternativeUnpublished) ||
+    b.reduction - a.reduction || (a.key < b.key ? -1 : Number(a.key > b.key)));
 }
 
 // Move controls share the same normalization, so saved and in-memory plans match.

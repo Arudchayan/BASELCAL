@@ -56,6 +56,17 @@ describe('date-aware swap preview', () => {
     }
   });
 
+  it('does not rank unavailable alternatives ahead of a dated one', () => {
+    const active = meeting('active', '2027-02-24', '10:00 - 12:00');
+    const peer = meeting('peer', '2027-02-24', '10:00 - 11:00');
+    const unknown: Course = { ...active, id: 'unknown', schedule: [] };
+    const known = meeting('known', '2027-02-24', '10:15 - 10:45');
+    const options = [{ key: 'unknown', choice: { course: unknown } }, { key: 'known', choice: { course: known } }];
+    const ranked = rankSwaps(semester([active, peer]), 's2', active.id, options);
+    expect(ranked.map(x => [x.key, x.reduction, x.preview.alternativeUnpublished]))
+      .toEqual([['known', 0, false], ['unknown', 1, true]]);
+  });
+
   it('separates same-pair sessions and classifies introduced dates', () => {
     const a = meeting('A', '2027-02-24', '10:00 - 11:30');
     const b = meeting('B', '2027-02-24', '10:45 - 11:15');
