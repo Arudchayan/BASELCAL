@@ -9,5 +9,7 @@ it('shows the official Spring 2027 Foundations of AI assessment and objectives',
   expect(course?.exam).toContain('Submit all exercise sheets and discuss solutions in half of sessions');
   expect(course?.exam).toContain('Course registration covers the exam; no separate repeat exam');
   expect(course?.syllabus).toContain('Select, implement and evaluate standard algorithms to solve AI problems.');
-  expect(course?.schedule?.every(({ kind }) => kind === 'lecture' || kind === 'practical')).toBe(true);
+  const schedule = course?.schedule ?? [];
+  expect(schedule.length).toBeGreaterThan(0);
+  expect(schedule.every((row) => 'kind' in row && (row.kind === 'lecture' || row.kind === 'practical'))).toBe(true);
 });
