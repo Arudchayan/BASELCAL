@@ -974,15 +974,11 @@ export const COURSES = [
     "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306384",
     "description": "The course offers an introduction into the basic concepts, problems, methods and algorithms of artificial intelligence. Topics include: introduction and historical development of AI, rational agents and their environments, state-space search, combinatorial optimization, constraint satisfaction problems, formal logic, automated planning, and board games.",
     "prerequisites": "No formal requirements, but solid basic knowledge of foundational concepts in computer science (algorithms, complexity theory) and mathematics (formal proofs and basic concepts like sets, functions and relations) are necessary for following the lecture. Good programming skills are necessary for some of the exercises.",
-    "exam": "Expected written exam: 23 June 2027, 14:00–16:00; room not published. Submit every exercise sheet and discuss solutions in half of the exercise sessions to qualify.",
+    "exam": "Expected written exam: 23 June 2027, 14:00–16:00; room unpublished. Grade: exam only. Submit all exercise sheets and discuss solutions in half of sessions to qualify. Course registration covers the exam; no separate repeat exam.",
     "lecturer": "Florian Pommerening",
     "syllabus": [
-      "Introduction and History of Artificial Intelligence",
-      "Rational Agents and environments",
-      "Problem Solving: State-space search, combinatorial optimization",
-      "Constraint Satisfaction Problems (CSPs)",
-      "Logic for knowledge representation and reasoning",
-      "Automated planning and search algorithms for board games"
+      "Understand classical AI theory and practice.",
+      "Select, implement and evaluate standard algorithms to solve AI problems."
     ],
     "schedule": [
       {
