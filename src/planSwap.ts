@@ -1,6 +1,6 @@
 import { DEFAULT_START_TERM, semesterPeriod, type StartTerm } from './semesterCalendar';
 import { courseById } from './planStorage';
-import { findConflicts, parseTimeRange } from './conflicts';
+import { findConflicts, MEETING_DAYS, parseTimeRange } from './conflicts';
 import { addDays, mondayOfWeek, semesterRange, toIsoDate } from './scheduleDates';
 import type { Course, PlanState, SemesterId } from './types';
 import { compareSpringBundle, springPractical, type PracticalChoice } from './sectionChoices';
@@ -13,11 +13,12 @@ function clashes(courses: Course[], sem: SemesterId, startTerm: StartTerm) {
   const map = new Map<string, DatedClash>();
   if (!period) return map;
   const { start, until } = period;
-  const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
   for (let week = mondayOfWeek(start); week <= until; week = addDays(week, 7)) {
     for (const { courseA, courseB, day, timeA, timeB } of findConflicts(courses, sem, week, true, startTerm)) {
       if (courseA.id === courseB.id) continue;
-      const date = toIsoDate(addDays(week, days.indexOf(day)));
+      const offset = MEETING_DAYS.indexOf(day);
+      if (offset < 0) continue;
+      const date = toIsoDate(addDays(week, offset));
       const ordered = courseA.id < courseB.id;
       const clocks = (time: string) => { const t = parseTimeRange(time); return [t?.start, t?.end]; };
       const key = JSON.stringify([date, ...(ordered
@@ -62,7 +63,18 @@ export function previewSwap(plan: PlanState, sem: SemesterId, id: string, choice
     introduced: [...after].filter(([key]) => !before.has(key)).map(([, value]) => value),
     remaining: [...after].filter(([key]) => before.has(key)).map(([, value]) => value),
     unpublished: missing,
+    alternativeUnpublished: missing.some(course => course.id === candidate.id),
   };
+}
+
+export function rankSwaps<T extends { key: string; choice: SwapChoice }>(
+  plan: PlanState, sem: SemesterId, id: string, options: T[], startTerm: StartTerm = DEFAULT_START_TERM,
+) {
+  return options.flatMap(option => {
+    const preview = previewSwap(plan, sem, id, option.choice, startTerm);
+    return preview ? [{ ...option, preview, reduction: preview.removed.length - preview.introduced.length }] : [];
+  }).sort((a, b) => Number(a.preview.alternativeUnpublished) - Number(b.preview.alternativeUnpublished) ||
+    b.reduction - a.reduction || (a.key < b.key ? -1 : Number(a.key > b.key)));
 }
 
 // Move controls share the same normalization, so saved and in-memory plans match.

@@ -15,6 +15,8 @@ describe('Principles of Medical Imaging, Spring 2027', () => {
     const url = 'https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306697';
     expect(course.cp).toBe(3);
     expect(course.url).toBe(url);
+    expect(course.exam).toContain('Course registration also registers you for the exam.');
+    expect(course.exam).toContain('One retake; the better result counts.');
     const plan: PlanState = { s1: [], s2: [course], s3: [], s4: [] };
     const preview = previewCalendar(plan, 'VV dates', { sems: ['s2'] });
     expect(preview.count).toBe(dates.length);
@@ -27,7 +29,7 @@ describe('Principles of Medical Imaging, Spring 2027', () => {
     }
     expect(course.schedule!.some(slot => sessionMeetsInWeek(slot, mondayOfWeek(parseIsoDate('2027-03-31')!)))).toBe(false);
     expect(assessmentsFor(course.id, 's2')).toEqual({
-      sourceUrl: url, entries: [{ label: 'Multiple-choice exam', certainty: 'unconfirmed', note: 'Date, time, and room are not published.' }],
+      sourceUrl: url, entries: [{ label: 'Multiple-choice exam', certainty: 'unconfirmed', note: 'Date, time, and room are not published. Course registration also registers you for the exam. One retake; the better result counts.' }],
     });
     expect(assessmentsFor(course.id, 's1').sourceUrl).toBeUndefined();
     expect(preview.ics).not.toContain('Multiple-choice exam');
