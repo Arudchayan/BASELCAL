@@ -67,6 +67,7 @@ it('adds the new Spring 2027 module-tree courses with their published slots', ()
     title: 'Complex Geometry', cp: 6, module: 'Mathematical Foundations', lang: 'English', lecturer: 'Antoine Pinardin',
   });
   expect(complexGeometry.url).toContain('id=306983');
+  expect(complexGeometry.exam).toBe('Continuous assessment; course registration also registers the assessment. No separate repeat examination.');
   expect(complexGeometry.schedule).toHaveLength(5);
   expect(previewFor('M-81076')).toMatchObject({ count: 26, omitted: [] });
   expectNoDates('M-81076', ['2027-03-29', '2027-03-30', '2027-05-17']);
