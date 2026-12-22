@@ -51,8 +51,23 @@ for (const width of [1280, 390]) {
       await page.addScriptTag({ path: axePath });
       await expect.poll(() => seriousViolations(modal)).toEqual([]);
 
-      await field.fill('https://unical.unibas.ch/calendar?e=00302775');
       const match = modal.getByRole('button', { name: 'Preview match' });
+      await field.fill('https://unical.unibas.ch/calendar?e=bad');
+      await match.focus();
+      await page.keyboard.press('Enter');
+      const invalidLink = modal.getByRole('alert');
+      await expect(invalidLink).toContainText('Invalid event id');
+      await expect(field).toHaveAttribute('aria-invalid', 'true');
+      await page.keyboard.press('Shift+Tab');
+      await expect(field).toBeFocused();
+      await expect(field).toHaveAccessibleDescription(/Invalid event id.*Expected digits only/);
+      expect(requested).toBe(0);
+      await expect.poll(() => seriousViolations(modal)).toEqual([]);
+
+      await field.fill('https://unical.unibas.ch/calendar?e=00302775');
+      await expect(invalidLink).toHaveCount(0);
+      await expect(field).not.toHaveAttribute('aria-invalid', 'true');
+      await expect(field).toHaveAccessibleDescription('');
       await match.focus();
       await page.keyboard.press('Enter');
       const loading = modal.getByRole('button', { name: 'Matching…' });

@@ -141,6 +141,8 @@ export function UnicalImportModal({ onClose, onApply }: UnicalImportModalProps) 
         </label>
         <textarea
           id="unical-url-input"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? 'unical-url-error' : undefined}
           ref={inputRef}
           value={value}
           onChange={(e) => changeLink(e.target.value)}
@@ -160,7 +162,7 @@ export function UnicalImportModal({ onClose, onApply }: UnicalImportModalProps) 
         />
 
         {error && (
-          <p className="micro" style={{ color: 'var(--bad)', margin: 0 }} role="alert">
+          <p id="unical-url-error" className="micro" style={{ color: 'var(--bad)', margin: 0 }} role="alert">
             {error}
           </p>
         )}
