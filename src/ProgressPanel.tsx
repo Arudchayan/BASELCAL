@@ -49,11 +49,9 @@ function ConflictRow({ pair }: { pair: ConflictPair }) {
       >
         {summary}
       </button>
-      {expanded && (
-        <div id={detailId} className="conflict-suggest" role="region" aria-label="Conflict details">
-          {detail}
-        </div>
-      )}
+      <div id={detailId} className="conflict-suggest" role="region" aria-label="Conflict details" hidden={!expanded}>
+        {detail}
+      </div>
     </li>
   );
 }
