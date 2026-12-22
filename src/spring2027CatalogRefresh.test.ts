@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { COURSES } from './courses';
 import { collectDaySessions, findConflicts } from './conflicts';
 import { academicPrerequisitesFor, registrationNoteFor } from './registrationNotes';
-import { previewCalendar } from './ics';
+import { buildIcs, previewCalendar } from './ics';
 import { parseIsoDate } from './scheduleDates';
 import { sessionKindLabel } from './sessionKind';
 import { isStaleWatch } from './coveragePolicy';
@@ -44,7 +44,17 @@ it('refreshes the stale Spring 2027 catalogue rows with dated meetings', () => {
   expect(diffusion.url).toContain('id=306367');
   expect(diffusion.exam).toContain('2026 exam');
   expect(previewFor('ML-77778')).toMatchObject({ count: 26, omitted: [] });
-  expect(diffusion.schedule!.filter((slot) => slot.day === 'Thursday').every((slot) => slot.room === 'Spiegelgasse 5, Seminarraum 05.001')).toBe(true);
+  expect(diffusion.schedule!.filter((slot) => slot.day === 'Thursday').every((slot) => slot.room === '')).toBe(true);
+  expect(diffusion.schedule).toContainEqual(expect.objectContaining({
+    from: '2027-04-06', until: '2027-04-20', room: 'Spiegelgasse 1, Seminarraum 00.003',
+  }));
+  expect(diffusion.schedule).toContainEqual(expect.objectContaining({
+    from: '2027-04-27', until: '2027-04-27', time: '12:15 - 14:00', room: '',
+  }));
+  const exportPlan: PlanState = { s1: [], s2: [diffusion], s3: [], s4: [] };
+  const events = buildIcs(exportPlan, 'Spring 2027 refresh', { sems: ['s2'] }).split('BEGIN:VEVENT').slice(1);
+  expect(events.filter((event) => /^LOCATION:$/m.test(event))).toHaveLength(4);
+  expect(events.filter((event) => /^LOCATION:Spiegelgasse 1/m.test(event))).toHaveLength(3);
   expectNoDates('ML-77778', ['2027-03-25', '2027-03-30', '2027-04-01', '2027-05-06']);
 
   const insurance = course('E-58492');
