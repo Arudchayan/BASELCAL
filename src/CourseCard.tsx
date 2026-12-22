@@ -176,7 +176,7 @@ function CourseCardInner({
           {onToggleCompleted && (
             <button type="button" className="btn btn--ghost" aria-pressed={completed}
               aria-label={`Completed: ${courseFullLabel(course)}`} onClick={onToggleCompleted} onPointerDown={(event) => event.stopPropagation()}>
-              {completed ? '✓ Completed' : 'Mark completed'}
+              {completed && <span aria-hidden="true">✓ </span>}Completed
             </button>
           )}
           {isPlanned && onRemove && (

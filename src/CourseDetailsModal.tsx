@@ -452,7 +452,7 @@ export function CourseDetailsModal({ course, plannedSemester, onClose, timetable
             {onToggleCompleted && (
             <button type="button" className="btn btn--ghost" aria-pressed={completed}
               aria-label={`Completed: ${course.title}`} onClick={onToggleCompleted}>
-              {completed ? '✓ Completed' : 'Mark completed'}
+              {completed && <span aria-hidden="true">✓ </span>}Completed
             </button>
           )}
           {timetableChanges}

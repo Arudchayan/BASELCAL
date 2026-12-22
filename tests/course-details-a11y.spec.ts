@@ -59,3 +59,42 @@ for (const width of [1280, 390]) {
     });
   }
 }
+
+for (const width of [1280, 390]) {
+  test(`planned course completion keeps the visible name in both states (${width}px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.addInitScript(() => {
+      localStorage.setItem('basel-plan-v7:data-science', JSON.stringify({ s1: ['E-53822'], s2: [], s3: [], s4: [] }));
+    });
+    await page.addInitScript({ path: axePath });
+    await page.goto('/');
+    const card = page.locator('.semester-grid .course-card').filter({ hasText: 'Deep Learning for Medical Image Analysis' });
+    const board = card.getByRole('button', { name: /^Completed:/ });
+    const checkLabel = async (button: typeof board, pressed: boolean) => {
+      await expect(button).toHaveAttribute('aria-pressed', String(pressed));
+      await expect(button).toHaveAccessibleName(/^Completed: .*Deep Learning for Medical Image Analysis/);
+      const violations = await button.evaluate(async element => {
+        const { axe } = window as Window & { axe: typeof import('axe-core') };
+        const result = await axe.run(element, { runOnly: ['label-content-name-mismatch'] });
+        return result.violations.map(({ id }) => id);
+      });
+      expect(violations).toEqual([]);
+    };
+    await checkLabel(board, false);
+    await board.press('Space');
+    await checkLabel(board, true);
+
+    const opener = card.getByRole('button', { name: 'Details for Deep Learning for Medical Image Analysis' });
+    await opener.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Deep Learning for Medical Image Analysis', exact: true });
+    const modal = dialog.getByRole('button', { name: /^Completed:/ });
+    await checkLabel(modal, true);
+    await modal.press('Space');
+    await checkLabel(modal, false);
+    await expect(modal).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(opener).toBeFocused();
+    await checkLabel(board, false);
+  });
+}
