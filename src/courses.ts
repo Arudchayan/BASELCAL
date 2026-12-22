@@ -3302,11 +3302,11 @@ export const COURSES = [
     "lang": "English",
     "priority": "Medium",
     "type": "Elective",
-    "note": "Spring 2027 elective; lecture plus practical group 02 (group 03 has no published times).",
+    "note": "Spring 2027 elective; lecture plus practical group 02 (group 03 will not run).",
     "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306915",
     "description": "Spring 2027 introduction to number theory with lecture and practical; VV publishes no description yet.",
     "prerequisites": "See the official course directory.",
-    "exam": "Continuous assessment; details not published.",
+    "exam": "Continuous assessment; course registration also registers the assessment. No separate repeat examination.",
     "lecturer": "Hang Fu",
     "syllabus": [
       "See the official course directory for topics and learning objectives."
@@ -3342,7 +3342,7 @@ export const COURSES = [
         "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2027-02-22",
         "until": "2027-03-22",
-        "kind": "lecture"
+        "kind": "practical"
       },
       {
         "day": "Monday",
@@ -3350,7 +3350,7 @@ export const COURSES = [
         "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2027-04-05",
         "until": "2027-05-10",
-        "kind": "lecture"
+        "kind": "practical"
       },
       {
         "day": "Monday",
@@ -3358,10 +3358,10 @@ export const COURSES = [
         "room": "Spiegelgasse 5, Seminarraum 05.002",
         "from": "2027-05-24",
         "until": "2027-05-31",
-        "kind": "lecture"
+        "kind": "practical"
       }
     ],
-    "timetableVerifiedAt": "2026-12-21"
+    "timetableVerifiedAt": "2026-12-22"
   },
   {
     "id": "ML-80946",
