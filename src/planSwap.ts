@@ -65,6 +65,15 @@ export function previewSwap(plan: PlanState, sem: SemesterId, id: string, choice
   };
 }
 
+export function rankSwaps<T extends { key: string; choice: SwapChoice }>(
+  plan: PlanState, sem: SemesterId, id: string, options: T[], startTerm: StartTerm = DEFAULT_START_TERM,
+) {
+  return options.flatMap(option => {
+    const preview = previewSwap(plan, sem, id, option.choice, startTerm);
+    return preview ? [{ ...option, preview, reduction: preview.removed.length - preview.introduced.length }] : [];
+  }).sort((a, b) => b.reduction - a.reduction || (a.key < b.key ? -1 : Number(a.key > b.key)));
+}
+
 // Move controls share the same normalization, so saved and in-memory plans match.
 export function movePlannedCourse(plan: PlanState, source: SemesterId, index: number,
   destination: SemesterId, destinationIndex = plan[destination].length): PlanState {

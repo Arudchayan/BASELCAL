@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { movePlannedCourse, previewSwap, swapCandidate } from './planSwap';
+import { movePlannedCourse, previewSwap, rankSwaps, swapCandidate } from './planSwap';
 import { courseById, planToRefs, rehydratePlan } from './planStorage';
 import type { Course, PlanState } from './types';
 
@@ -24,6 +24,36 @@ describe('date-aware swap preview', () => {
     expect(base.s2).toEqual([ai, ml]);
     expect(rehydratePlan(planToRefs(result.plan))).toEqual(result.plan);
     expect(planToRefs(base)).toEqual({ s1: [], s2: [ai.id, ml.id], s3: [], s4: [] });
+  });
+
+  it('ranks the Friday practical by net impact and leaves the active plan unchanged', () => {
+    const base = semester([ai, ml, courseById('ML-80986')!]);
+    const saved = planToRefs(base);
+    const options = [
+      { key: 'Wednesday', choice: { practical: '13548-02' } },
+      { key: 'Friday', choice: { practical: '13548-03' } },
+    ] as const;
+    const ranked = rankSwaps(base, 's2', ai.id, [...options]);
+    expect(ranked.map(x => [x.key, x.reduction])).toEqual([['Friday', 3], ['Wednesday', 0]]);
+    const { removed, introduced, remaining } = ranked[0].preview;
+    expect([removed.length, introduced.length, remaining.length]).toEqual([14, 11, 14]);
+    expect(removed[0].date).toBe('2027-02-24');
+    expect(introduced[0].date).toBe('2027-02-26');
+    expect(remaining.every(row => row.timeA === '14:15 - 16:00')).toBe(true);
+    expect(planToRefs(base)).toEqual(saved);
+    expect(base.s2[1]).toBe(ml);
+  });
+
+  it('subtracts introduced clashes and breaks ties by stable option key', () => {
+    const date = '2027-02-24';
+    const active = meeting('active', date, '10:00 - 12:00');
+    const peer = meeting('peer', date, '10:00 - 11:00');
+    const base = semester([active, peer]);
+    const candidate = (key: string, slot: string) => ({ key, choice: { course: meeting(key, date, slot) } });
+    const options = [candidate('z', '13:00 - 14:00'), candidate('b', '10:15 - 10:45'), candidate('a', '14:00 - 15:00')];
+    for (const order of [options, [...options].reverse()]) {
+      expect(rankSwaps(base, 's2', active.id, order).map(x => [x.key, x.reduction])).toEqual([['a', 1], ['z', 1], ['b', 0]]);
+    }
   });
 
   it('separates same-pair sessions and classifies introduced dates', () => {
