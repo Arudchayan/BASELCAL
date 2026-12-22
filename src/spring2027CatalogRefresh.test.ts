@@ -115,7 +115,7 @@ it('shows Bayesian seat allocation only for the official Spring 2027 offering', 
   expect(registrationNoteFor(bayesian, 's1', 'spring-2027')).toEqual(note);
   expect(registrationNoteFor(bayesian, 's4')).toBeUndefined();
   expect(registrationNoteFor(bayesian)).toBeUndefined();
-  expect(registrationNoteFor({ ...bayesian, url: bayesian.url.replace('306931', '306356') }, 's2')).toBeUndefined();
+  expect(registrationNoteFor({ ...bayesian, url: 'https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306356' }, 's2')).toBeUndefined();
   expect(registrationNoteFor({ ...bayesian, code: '80947' }, 's2')).toBeUndefined();
   expect(registrationNoteFor(course('ML-45366'), 's2')).toMatchObject({ cap: 24, firstMeeting: '2027-02-22T10:15:00+01:00' });
   expect(academicPrerequisitesFor(bayesian)).toBe(bayesian.prerequisites);
