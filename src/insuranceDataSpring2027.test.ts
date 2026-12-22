@@ -9,6 +9,10 @@ test('Spring 2027 Insurance Data Analytics uses the current offering without dup
   expect(course.url).toMatch(/id=305291$/);
   expect(course.cp).toBe(4);
   expect(course.module).toBe('Electives in Data Science');
+  expect(course.syllabus).toEqual([
+    'Apply machine learning to pricing and reserving in life and non-life insurance.',
+    'Prepare and present an assigned topic.',
+  ]);
   expect(course.exam).toMatch(/mündliche Prüfung/);
   for (const id of ['289773', '305291']) {
     expect(coursesByVvId().get(id)?.map(row => row.id)).toEqual(['E-58492']);

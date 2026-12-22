@@ -2395,9 +2395,8 @@ export const COURSES = [
     "exam": "continuous assessment — Die Leistungsüberprüfung erfolgt durch- eine kurze Abhandlung des entsprechenden Themas,- eine Präsentation der Resultate der Abhandlung, sowie- eine mündliche Prüfung.Ablauf und Inhalt der mündlichen Prüfungen werden im Verlauf des Semesters präzisiert.",
     "lecturer": "Frank Weber",
     "syllabus": [
-      "Understand the fundamental concepts of the field.",
-      "Apply theoretical knowledge to practical problems.",
-      "Analyze and evaluate contemporary research literature."
+      "Apply machine learning to pricing and reserving in life and non-life insurance.",
+      "Prepare and present an assigned topic."
     ],
     "schedule": [
       {
