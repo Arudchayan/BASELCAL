@@ -3152,7 +3152,7 @@ export const COURSES = [
     "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306983",
     "description": "Spring 2027 complex geometry lecture with practical; VV publishes no description yet.",
     "prerequisites": "See the official course directory.",
-    "exam": "Continuous assessment; details not published.",
+    "exam": "Continuous assessment; course registration also registers the assessment. No separate repeat examination.",
     "lecturer": "Antoine Pinardin",
     "syllabus": [
       "See the official course directory for topics and learning objectives."
