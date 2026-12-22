@@ -1,6 +1,6 @@
 import { DEFAULT_START_TERM, semesterPeriod, type StartTerm } from './semesterCalendar';
 import { courseById } from './planStorage';
-import { findConflicts, parseTimeRange } from './conflicts';
+import { findConflicts, MEETING_DAYS, parseTimeRange } from './conflicts';
 import { addDays, mondayOfWeek, semesterRange, toIsoDate } from './scheduleDates';
 import type { Course, PlanState, SemesterId } from './types';
 import { compareSpringBundle, springPractical, type PracticalChoice } from './sectionChoices';
@@ -13,11 +13,12 @@ function clashes(courses: Course[], sem: SemesterId, startTerm: StartTerm) {
   const map = new Map<string, DatedClash>();
   if (!period) return map;
   const { start, until } = period;
-  const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
   for (let week = mondayOfWeek(start); week <= until; week = addDays(week, 7)) {
     for (const { courseA, courseB, day, timeA, timeB } of findConflicts(courses, sem, week, true, startTerm)) {
       if (courseA.id === courseB.id) continue;
-      const date = toIsoDate(addDays(week, days.indexOf(day)));
+      const offset = MEETING_DAYS.indexOf(day);
+      if (offset < 0) continue;
+      const date = toIsoDate(addDays(week, offset));
       const ordered = courseA.id < courseB.id;
       const clocks = (time: string) => { const t = parseTimeRange(time); return [t?.start, t?.end]; };
       const key = JSON.stringify([date, ...(ordered

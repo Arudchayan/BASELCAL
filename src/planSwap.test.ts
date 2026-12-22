@@ -44,6 +44,22 @@ describe('date-aware swap preview', () => {
     expect(base.s2[1]).toBe(ml);
   });
 
+  it('counts identical Saturday and Sunday imports as two dated clashes', () => {
+    const weekend = (id: string, time: string): Course => ({
+      ...ai, id, code: id, title: id, schedule: [
+        { day: 'Saturday', time, room: 'Test', from: '2027-03-06', until: '2027-03-06' },
+        { day: 'Sunday', time, room: 'Test', from: '2027-03-07', until: '2027-03-07' },
+      ],
+    });
+    const active = weekend('active', '10:00 - 12:00');
+    const peer = weekend('peer', '10:00 - 11:00');
+    const ranked = rankSwaps(semester([active, peer]), 's2', active.id, [
+      { key: 'clear', choice: { course: weekend('clear', '12:00 - 13:00') } },
+    ]);
+    expect(ranked[0].preview.removed.map(x => x.date)).toEqual(['2027-03-06', '2027-03-07']);
+    expect(ranked[0].reduction).toBe(2);
+  });
+
   it('subtracts introduced clashes and breaks ties by stable option key', () => {
     const date = '2027-02-24';
     const active = meeting('active', date, '10:00 - 12:00');
