@@ -1,8 +1,10 @@
 import { expect, it } from 'vitest';
 import { COURSES } from './courses';
-import { findConflicts } from './conflicts';
+import { collectDaySessions, findConflicts } from './conflicts';
 import { academicPrerequisitesFor, registrationNoteFor } from './registrationNotes';
 import { previewCalendar } from './ics';
+import { parseIsoDate } from './scheduleDates';
+import { sessionKindLabel } from './sessionKind';
 import { isStaleWatch } from './coveragePolicy';
 import type { Course, PlanState } from './types';
 
@@ -85,6 +87,15 @@ it('adds the new Spring 2027 module-tree courses with their published slots', ()
   });
   expect(numberTheory.url).toContain('id=306915');
   expect(numberTheory.schedule).toHaveLength(6);
+  expect(numberTheory.note).toContain('group 03 will not run');
+  expect(numberTheory.exam).toContain('No separate repeat examination');
+  const meetingLabels = (iso: string) =>
+    collectDaySessions([numberTheory], 'Monday', parseIsoDate(iso)!, 's2')
+      .map(({ time, kind }) => [time, sessionKindLabel(kind)]);
+  for (const iso of ['2027-02-22', '2027-04-05', '2027-05-31']) {
+    expect(meetingLabels(iso)).toEqual([['14:15 - 16:00', 'LEC'], ['16:15 - 18:00', 'PRAC']]);
+  }
+  for (const iso of ['2027-03-29', '2027-05-17']) expect(meetingLabels(iso)).toEqual([]);
   expect(previewFor('E-80945')).toMatchObject({ count: 26, omitted: [] });
   expectNoDates('E-80945', ['2027-03-29', '2027-05-17']);
 

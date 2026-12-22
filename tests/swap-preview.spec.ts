@@ -17,9 +17,11 @@ test('preview and cancel do not write; Apply persists and one Undo restores the 
   await dialog.getByLabel('Replace or change section for').selectOption('ML-13548');
   await dialog.getByLabel('Alternative').selectOption('13548-03');
   await expect(dialog.getByText(/Official Spring 2027 comparison/)).toBeVisible();
-  await expect(dialog.getByText('Removed (14)', { exact: true })).toBeVisible();
-  await expect(dialog.getByText('Remaining (14)', { exact: true })).toBeVisible();
-  await expect(dialog.getByText('Introduced (0)', { exact: true })).toBeVisible();
+  const friday = dialog.getByRole('list', { name: 'Dated conflict comparisons' })
+    .locator(':scope > li').filter({ hasText: 'Friday AI practical' });
+  await expect(friday.getByText('Removed (14)', { exact: true })).toBeVisible();
+  await expect(friday.getByText('Remaining (14)', { exact: true })).toBeVisible();
+  await expect(friday.getByText('Introduced (0)', { exact: true })).toBeVisible();
   await expect(dialog.getByText('Credit change: 0 CP.')).toBeVisible();
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   await expect(dialog).toHaveCount(0);
