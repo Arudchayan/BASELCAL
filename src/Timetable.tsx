@@ -1,7 +1,6 @@
 import { OptionalPanel } from './OptionalPanel';
 import { useStartTerm } from './startTermContext';
 import { DEFAULT_START_TERM, semesterPeriod, semestersFor } from './semesterCalendar';
-import { SwapPreview } from './SwapPreview';
 import type { SwapChoice } from './planSwap';
 import { lazy, useEffect, useRef, useState } from 'react';
 import { BookOpen, Calendar, AlertTriangle, ChevronLeft, ChevronRight, Download } from 'lucide-react';
@@ -30,6 +29,8 @@ import { defaultTimetableWeek, formatWeekLabel, weekInputValue } from './ics';
 const CampusRoutePlanner = lazy(() =>
   import('./CampusRoutePlanner').then((m) => ({ default: m.CampusRoutePlanner })),
 );
+
+const SwapPreview = lazy(() => import('./SwapPreview').then(m => ({ default: m.SwapPreview })));
 
 /**
  * Agenda list is the ≤720px fallback for the grid. It is only mounted on narrow
@@ -287,11 +288,13 @@ export function Timetable({
         </section>
       )}
 
-      {swap && <SwapPreview plan={plan} sem={activeSem} participants={swap} shortlist={shortlist}
+      {swap && <OptionalPanel name="Swap preview" onClose={() => setSwap(null)} allowOffline>
+        <SwapPreview plan={plan} sem={activeSem} participants={swap} shortlist={shortlist}
         onClose={() => setSwap(null)} onApply={(id, choice) => {
           onApplySwap(activeSem, id, choice);
           setSwap(null);
-        }} />}
+        }} />
+      </OptionalPanel>}
 
       <div style={{ display: 'flex', gap: '16px', marginBottom: '16px', flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
