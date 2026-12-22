@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest';
 import { COURSES } from './courses';
+import { findConflicts } from './conflicts';
+import { academicPrerequisitesFor, registrationNoteFor } from './registrationNotes';
 import { previewCalendar } from './ics';
 import { isStaleWatch } from './coveragePolicy';
 import type { Course, PlanState } from './types';
@@ -92,7 +94,6 @@ it('adds the new Spring 2027 module-tree courses with their published slots', ()
     eligibleModules: ['Machine Learning Foundations', 'Electives in Data Science'], lecturer: 'Marcus J. Grote',
   });
   expect(bayesian.url).toContain('id=306931');
-  expect(bayesian.note).toContain('20');
   expect(previewFor('ML-80946')).toMatchObject({ count: 14, omitted: [] });
   expectNoDates('ML-80946', ['2027-03-31']);
 });
@@ -103,4 +104,28 @@ it('keeps courses without a Spring 2027 listing in the catalogue and flags them 
   expect(isStaleWatch('M-77777')).toBe(true);
   expect(isStaleWatch('E-13369')).toBe(true);
   expect(isStaleWatch('E-58492')).toBe(false);
+});
+
+it('shows Bayesian seat allocation only for the official Spring 2027 offering', () => {
+  const bayesian = course('ML-80946');
+  const note = registrationNoteFor(bayesian, 's2');
+  expect(note).toMatchObject({ section: '80946-01', cap: 20, url: bayesian.url });
+  expect(note?.allocation).toMatch(/registration date.*Mathematics and Computer Science.*bachelor’s and master’s students/);
+  expect(note).not.toHaveProperty('firstMeeting');
+  expect(registrationNoteFor(bayesian, 's1', 'spring-2027')).toEqual(note);
+  expect(registrationNoteFor(bayesian, 's4')).toBeUndefined();
+  expect(registrationNoteFor(bayesian)).toBeUndefined();
+  expect(registrationNoteFor({ ...bayesian, url: 'https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306356' }, 's2')).toBeUndefined();
+  expect(registrationNoteFor({ ...bayesian, code: '80947' }, 's2')).toBeUndefined();
+  expect(registrationNoteFor(course('ML-45366'), 's2')).toMatchObject({ cap: 24, firstMeeting: '2027-02-22T10:15:00+01:00' });
+  expect(academicPrerequisitesFor(bayesian)).toBe(bayesian.prerequisites);
+});
+
+it.each(['ML-17165', 'ML-13548'])('finds all 14 scheduled Wednesday clashes with %s and none during Easter closure', id => {
+  const planned = [course('ML-80946'), course(id)];
+  const counts = Array.from({ length: 15 }, (_, week) =>
+    findConflicts(planned, 's2', new Date(2027, 1, 22 + week * 7)).filter(pair => pair.day === 'Wednesday'));
+  expect(counts.map(pairs => pairs.length)).toEqual(Array.from({ length: 15 }, (_, week) => week === 5 ? 0 : 1));
+  expect(counts.flat()).toEqual(Array.from({ length: 14 }, () =>
+    expect.objectContaining({ timeA: '14:15 - 16:00', timeB: '14:15 - 16:00' })));
 });
