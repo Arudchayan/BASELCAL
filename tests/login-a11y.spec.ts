@@ -52,7 +52,14 @@ for (const width of [390, 1280]) {
         await expect(error).toBeAttached();
         await expect(error).toBeEmpty();
         await expect(dialog).toHaveAccessibleDescription('Public visitors keep the sandbox. This unlocks the private overlay.');
-        await page.addScriptTag({ path: axePath });
+        // Production CSP allows external same-origin scripts. Only this test
+        // context serves the pinned dependency; the build serves no axe asset.
+        const axeUrl = new URL('/__baselcal_test__/axe.min.js', page.url()).href;
+        await page.route(axeUrl, route => route.fulfill({
+          path: axePath,
+          contentType: 'text/javascript',
+        }));
+        await page.addScriptTag({ url: axeUrl });
         await expect.poll(() => severeViolations(dialog)).toEqual([]);
         await dialog.getByLabel('Username').fill('qa-example');
         await dialog.getByLabel('Password').fill('fake-password');
