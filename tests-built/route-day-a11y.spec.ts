@@ -102,6 +102,18 @@ for (const width of [390, 1280]) {
     await expect(pin).toHaveAttribute('aria-pressed', 'false');
     expect(await stored()).toBe(synthetic);
     await pin.click();
+    // The outer planner stays open when a week has no classes.
+    const week = page.getByLabel('Timetable week date');
+    await week.fill('2026-09-07');
+    await expect(page.getByText('No scheduled weekday classes for this week.')).toBeVisible();
+    await expect(map).toHaveCount(0);
+    await week.fill('2026-09-14');
+    await expect(surface).toBeVisible();
+    await expect(pin).toHaveAttribute('aria-pressed', 'false');
+    await surface.click({ position: pick });
+    expect(await stored()).toBe(synthetic);
+    await expect(page.locator('.home-privacy')).toContainText('Opening Directions shares the route endpoints with OpenStreetMap.');
+    await pin.click();
     await surface.click({ position: pick });
     await expect(pin).toHaveAttribute('aria-pressed', 'false');
     await expect.poll(stored).not.toBe(synthetic);
