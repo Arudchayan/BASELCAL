@@ -37,7 +37,11 @@ function PanelNotice({ name, onClose, offline }: Omit<Props, 'children'> & { off
     <dialog ref={notice} className="optional-panel-notice optional-panel-notice--overlay"
       aria-label={name} aria-describedby={description}
       onCancel={event => { event.preventDefault(); onClose(); }}
-      onKeyDown={event => { if (event.key === 'Tab') event.preventDefault(); }}>
+      onKeyDown={event => {
+        if (event.key !== 'Tab') return;
+        event.preventDefault();
+        event.currentTarget.querySelector('button')?.focus();
+      }}>
       <p id={description}>{message}</p>
       <button type="button" className="btn btn--ghost" onClick={onClose}>Dismiss</button>
     </dialog>

@@ -32,8 +32,15 @@ for (const width of [390, 1280]) {
     await page.keyboard.press('Shift+Tab');
     await expect(dismiss).toBeFocused();
     // Use real pointer hit testing rather than dispatching a synthetic click.
-    await page.mouse.click(target.x + target.width / 2, target.y + target.height / 2);
-    await expect(dialog).toBeVisible();
+    for (const tab of ['Tab', 'Shift+Tab']) {
+      await page.mouse.click(target.x + target.width / 2, target.y + target.height / 2);
+      await expect(dialog).toBeVisible();
+      await page.keyboard.press(tab);
+      await expect(dismiss).toBeFocused();
+      await dialog.getByText('Share plan is unavailable offline.', { exact: false }).click();
+      await page.keyboard.press(tab);
+      await expect(dismiss).toBeFocused();
+    }
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
     await expect(returnTarget).toBeFocused();
