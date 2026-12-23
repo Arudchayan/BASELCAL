@@ -37,6 +37,7 @@ export function ImportReportModal({ report, onClose }: ImportReportModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="import-report-title"
+        aria-describedby="import-report-summary"
         className="glass-panel share-card"
         onClick={(e) => e.stopPropagation()}
       >
@@ -49,7 +50,7 @@ export function ImportReportModal({ report, onClose }: ImportReportModalProps) {
           </button>
         </div>
 
-        <p className="micro" style={{ margin: 0 }}>
+        <p id="import-report-summary" className="micro" style={{ margin: 0 }}>
           <strong>{report.summary}</strong> {report.status}
         </p>
         {report.caveats.length > 0 && (
