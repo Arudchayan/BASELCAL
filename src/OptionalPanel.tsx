@@ -1,4 +1,6 @@
-import { Component, Suspense, useSyncExternalStore, type ReactNode } from 'react';
+import { Component, Suspense, useId, useRef, useSyncExternalStore, type ReactNode } from 'react';
+
+import { useFocusTrap } from './useFocusTrap';
 
 type Props = { name: string; onClose?: () => void; allowOffline?: boolean; children: ReactNode };
 
@@ -12,9 +14,14 @@ function subscribe(listener: () => void) {
 }
 
 function PanelNotice({ name, onClose, offline }: Omit<Props, 'children'> & { offline: boolean }) {
+  const notice = useRef<HTMLDivElement>(null);
+  const description = useId();
+  useFocusTrap(notice, { active: !!onClose, onEscape: onClose });
   return (
-    <div className={onClose ? 'optional-panel-notice optional-panel-notice--overlay' : 'optional-panel-notice'}>
-      <p role="status">{offline
+    <div ref={notice} role={onClose && 'dialog'} aria-modal={onClose && true}
+      aria-label={onClose && name} aria-describedby={onClose && description}
+      className={onClose ? 'optional-panel-notice optional-panel-notice--overlay' : 'optional-panel-notice'}>
+      <p id={description} role={onClose ? undefined : 'status'}>{offline
         ? `${name} is unavailable offline. Reconnect to open it.`
         : `${name} could not load. Reload when you’re online to try again.`}</p>
       {onClose && <button type="button" className="btn btn--ghost" onClick={onClose}>Dismiss</button>}
