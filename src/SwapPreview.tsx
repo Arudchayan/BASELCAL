@@ -72,8 +72,13 @@ export function SwapPreview({ plan, sem, participants, shortlist, onClose, onApp
           </details>
         </li>)}
       </ol>}
+      <div role="status">
+        {preview && <p>
+          <span>Credit change: {preview.creditDelta > 0 ? '+' : ''}{preview.creditDelta} CP.</span>{' '}
+          {preview.removed.length} conflicts removed, {preview.introduced.length} introduced, {preview.remaining.length} remaining.
+        </p>}
+      </div>
       {preview && chosen && <>
-        <p>Credit change: {preview.creditDelta > 0 ? '+' : ''}{preview.creditDelta} CP.</p>
         {'practical' in chosen.choice && <>
           <p>Apply changes only the selected AI practical.</p>
           <ul>{SPRING_SECTION_SOURCES.map(source => <li key={source.href}><a href={source.href} target="_blank" rel="noreferrer">{source.label}</a></li>)}</ul>
