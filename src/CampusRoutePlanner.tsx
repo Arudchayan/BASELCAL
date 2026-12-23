@@ -229,15 +229,22 @@ export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses:
             type="button"
             className="home-pin-button"
             aria-expanded={mapVisible}
-            aria-controls="campus-route-map"
-            onClick={() => setMapVisible((current) => !current)}
+            aria-controls={mapVisible ? 'campus-route-map' : undefined}
+            onClick={() => {
+              setIsSettingHome(false);
+              setMapVisible(!mapVisible);
+            }}
           >
             <MapPinned size={14} /> {mapVisible ? 'Hide map' : 'Show map'}
           </button>
           <button
             type="button"
             className={isSettingHome ? 'home-pin-button is-active' : 'home-pin-button'}
-            onClick={() => setIsSettingHome((current) => !current)}
+            aria-pressed={isSettingHome}
+            onClick={() => {
+              if (!isSettingHome) setMapVisible(true);
+              setIsSettingHome(!isSettingHome);
+            }}
           >
             <MapPin size={14} /> {homePlace ? 'Move home pin' : 'Set home pin'}
           </button>
@@ -247,7 +254,7 @@ export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses:
       <div className={isSettingHome ? 'home-privacy is-active' : 'home-privacy'}>
         <Home size={14} />
         {isSettingHome
-          ? 'Click your home location on the map. The pin stays only in this browser.'
+          ? 'Click your home location on the map, or press the pin button again to cancel. The pin stays only in this browser.'
           : !homePlace
             ? 'Home is optional. Set a pin to include walking time at the start and end of each route. Stored only in this browser.'
             : isConfigHome
