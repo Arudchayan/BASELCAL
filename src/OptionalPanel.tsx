@@ -1,6 +1,4 @@
-import { Component, Suspense, useId, useRef, useSyncExternalStore, type ReactNode } from 'react';
-
-import { useFocusTrap } from './useFocusTrap';
+import { Component, Suspense, useId, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
 
 type Props = { name: string; onClose?: () => void; allowOffline?: boolean; children: ReactNode };
 
@@ -14,18 +12,35 @@ function subscribe(listener: () => void) {
 }
 
 function PanelNotice({ name, onClose, offline }: Omit<Props, 'children'> & { offline: boolean }) {
-  const notice = useRef<HTMLDivElement>(null);
   const description = useId();
-  useFocusTrap(notice, { active: !!onClose, onEscape: onClose });
+  const notice = useRef<HTMLDialogElement>(null);
+  const modal = !!onClose;
+  useLayoutEffect(() => {
+    const dialog = notice.current;
+    if (!modal || !dialog) return;
+    const opener = document.activeElement as HTMLElement | null;
+    dialog.showModal();
+    return () => {
+      dialog.close();
+      opener?.focus();
+      // The mobile More opener can become hidden while the notice is open.
+      if (document.activeElement === document.body || document.activeElement !== opener) {
+        document.querySelector<HTMLElement>('[aria-label="View mode"] [aria-pressed="true"]')?.focus();
+      }
+    };
+  }, [modal]);
+  const message = offline
+    ? `${name} is unavailable offline. Reconnect to open it.`
+    : `${name} could not load. Reload when you’re online to try again.`;
+  if (!onClose) return <div className="optional-panel-notice"><p role="status">{message}</p></div>;
   return (
-    <div ref={notice} role={onClose && 'dialog'} aria-modal={onClose && true}
-      aria-label={onClose && name} aria-describedby={onClose && description}
-      className={onClose ? 'optional-panel-notice optional-panel-notice--overlay' : 'optional-panel-notice'}>
-      <p id={description} role={onClose ? undefined : 'status'}>{offline
-        ? `${name} is unavailable offline. Reconnect to open it.`
-        : `${name} could not load. Reload when you’re online to try again.`}</p>
-      {onClose && <button type="button" className="btn btn--ghost" onClick={onClose}>Dismiss</button>}
-    </div>
+    <dialog ref={notice} className="optional-panel-notice optional-panel-notice--overlay"
+      aria-label={name} aria-describedby={description}
+      onCancel={event => { event.preventDefault(); onClose(); }}
+      onKeyDown={event => { if (event.key === 'Tab') event.preventDefault(); }}>
+      <p id={description}>{message}</p>
+      <button type="button" className="btn btn--ghost" onClick={onClose}>Dismiss</button>
+    </dialog>
   );
 }
 
