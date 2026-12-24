@@ -41,4 +41,4 @@ npm test
 
 - Keep validation honest. No fake AI branding.
 - Export JSON must include the unofficial-planner disclaimer.
-- Spring 2027 and later offerings are provisional until the live VV is published.
+- Spring 2027 catalog data is reconciled against the published VV; Fall 2027 and later offerings are provisional.

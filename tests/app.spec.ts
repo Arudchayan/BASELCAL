@@ -83,7 +83,8 @@ test.describe('BASELCAL App Main Functionality', () => {
     const courseDialog = page.getByRole('dialog').last();
     await expect(courseDialog).toBeVisible();
     await courseDialog.getByRole('button', { name: /Add to Wishlist/i }).click();
-    await expect(page.getByRole('button', { name: /Remove from wishlist/i }).first()).toBeVisible();
+    const roadmap = page.getByRole('dialog', { name: 'Degree requirements roadmap' });
+    await expect(roadmap.getByRole('button', { name: /^Wishlist: /, pressed: true })).toHaveCount(1);
   });
 
   test('should open Course Details modal', async ({ page }) => {
@@ -234,13 +235,13 @@ test.describe('BASELCAL App Main Functionality', () => {
     await expect(page.locator('.semester-grid').getByText(/Bioinformatics Algorithms/)).toHaveCount(0);
   });
 
-  test('shows omitted dates for the undated example timetable', async ({ page }) => {
+  test('keeps undated example slots omitted while exporting confirmed meetings', async ({ page }) => {
     await loadExampleOutline(page);
     await page.getByRole('button', { name: 'Export timetable to calendar (.ics)' }).click();
     const preview = page.getByRole('dialog', { name: 'Calendar export preview' });
     await expect(preview).toContainText('Not included');
     await expect(preview).toContainText('Meeting date range is not confirmed');
-    await expect(preview.getByRole('button', { name: 'Download .ics' })).toBeDisabled();
+    await expect(preview.getByRole('button', { name: 'Download .ics' })).toBeEnabled();
   });
 
   test('timetable view exports only the active semester', async ({ page }) => {

@@ -152,6 +152,11 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: 4px;
 }
 
+/* Keep the keyboard scroll indicator inside the clipped dialog body. */
+.details-body:focus-visible, .explorer-detail-grid:focus-visible, .explorer-scroll:focus-visible, .tips-history:focus-visible {
+  outline-offset: -3px;
+}
+
 .mono, .num {
   font-family: var(--font-mono);
   font-feature-settings: 'tnum';
@@ -195,6 +200,15 @@ h1, h2, h3, h4, h5, h6 {
   gap: 14px;
 }
 
+.calendar-preview { overflow: hidden; }
+.calendar-preview > h2,
+.calendar-preview > p { flex-shrink: 0; }
+.calendar-preview__details { min-height: 0; overflow: auto; }
+:is(.calendar-preview__details, .share-preview):focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: -2px;
+}
+
 .share-cols {
   display: flex;
   gap: 20px;
@@ -204,6 +218,9 @@ h1, h2, h3, h4, h5, h6 {
 .share-preview {
   flex: 1 1 auto;
   min-width: 0;
+  max-height: min(38vh, 360px);
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 
 .share-side {
@@ -216,7 +233,7 @@ h1, h2, h3, h4, h5, h6 {
 
 @media (max-width: 560px) {
   .share-cols { flex-direction: column; }
-  .share-side { width: 100%; }
+  .share-preview, .share-side { width: 100%; }
 }
 
 /* ---------- Panels ---------- */
@@ -403,7 +420,8 @@ h1, h2, h3, h4, h5, h6 {
   min-width: 150px;
 }
 
-.topnav-more-toggle {
+/* Keep the focused toggle present until the desktop focus handoff. */
+.topnav-more-toggle:where(:not(:focus)) {
   display: none;
 }
 
@@ -492,6 +510,14 @@ h1, h2, h3, h4, h5, h6 {
   font: inherit;
 }
 
+.login-card__actions > .btn { width: 100%; }
+.login-card__actions > .btn[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+.login-card .login-card__error:not(:empty) { margin-block-end: 12px; }
+
 .login-card__error {
   color: var(--bad) !important;
   font-size: 12.5px !important;
@@ -530,6 +556,15 @@ h1, h2, h3, h4, h5, h6 {
   border-color: var(--border-strong);
   box-shadow: 0 3px 12px -6px var(--glass-shadow);
 }
+.course-card__drag {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 24px;
+  min-height: 24px;
+  align-self: center;
+  color: var(--text-primary);
+}
+
 .course-card__code:hover,
 .course-card__code:focus-visible {
   color: var(--accent-primary) !important;
@@ -848,6 +883,31 @@ input::placeholder, textarea::placeholder { color: var(--text-muted); }
   border-radius: 3px;
   flex-shrink: 0;
 }
+.tt-kind {
+  margin-left: 4px;
+  padding: 1px 4px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+  background: var(--bg-tertiary);
+  flex-shrink: 0;
+}
+.tt-session__details {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.tt-session__details:hover { box-shadow: inset 0 0 0 1px var(--border-strong); }
+.tt-session__details:focus-visible { outline-offset: -2px; }
+.tt-session__actions .tt-session__ics { position: relative; z-index: 1; }
 .tt-session__actions {
   display: flex;
   align-items: flex-start;
@@ -883,6 +943,7 @@ input::placeholder, textarea::placeholder { color: var(--text-muted); }
 /* ---------- Timetable scroll wrapper + agenda (mobile fallback) ---------- */
 
 .timetable-scroll { overflow-x: auto; }
+.timetable-scroll:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: -2px; }
 .timetable-grid { min-width: 640px; }
 .timetable-agenda { display: none; }
 .timetable-agenda__day { margin-top: 14px; }
@@ -1627,3 +1688,8 @@ input::placeholder, textarea::placeholder { color: var(--text-muted); }
   z-index: 80;
   max-width: min(320px, calc(100vw - 32px));
 }
+
+/* Contact totals remain visible without relying on a hover tooltip or bar height. */
+.contact-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin-top: 5px; }
+.contact-days > div { display: grid; grid-template-rows: 10px auto; align-items: end; font-size: 10px; text-align: center; }
+.contact-bar { background: var(--accent-primary); border-radius: 2px; }

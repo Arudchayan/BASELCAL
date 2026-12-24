@@ -16,7 +16,7 @@ const plan: PlanState = {s1: [course], s2: [course], s3: [course], s4: [course]}
 describe('start term', () => {
   it('retains existing cohort labels and flips the season by start term', () => {
     expect(semestersFor().map(term => term.title)).toEqual([
-      'Sem 1 · Fall 2026', 'Sem 2 · Spring 2027 · provisional', 'Sem 3 · Fall 2027 · provisional', 'Sem 4 · provisional (Inc. Thesis)',
+      'Sem 1 · Fall 2026', 'Sem 2 · Spring 2027', 'Sem 3 · Fall 2027 · provisional', 'Sem 4 · provisional (Inc. Thesis)',
     ]);
     expect(semestersFor('spring-2027').map(term => term.season)).toEqual(['spring', 'fall', 'spring', 'fall']);
     expect(getPlacementWarnings(course, 's1')).toEqual([]);

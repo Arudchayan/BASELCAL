@@ -85,14 +85,17 @@ function minutesLabel(minutes: number): string {
 
 function FitRoute({ points }: { points: CampusPlace[] }) {
   const map = useMap();
+  // Render-only changes (e.g. arming the home pin) should not reset manual zoom.
+  const fitKey = JSON.stringify(points.map(({ lat, lng }) => [lat, lng]));
   useEffect(() => {
-    if (!points.length) return;
-    if (points.length === 1) {
-      map.setView([points[0].lat, points[0].lng], 16);
+    const coordinates = JSON.parse(fitKey) as [number, number][];
+    if (!coordinates.length) return;
+    if (coordinates.length === 1) {
+      map.setView(coordinates[0], 16);
       return;
     }
-    map.fitBounds(points.map((point) => [point.lat, point.lng]), { padding: [28, 28] });
-  }, [map, points]);
+    map.fitBounds(coordinates, { padding: [28, 28] });
+  }, [map, fitKey]);
   return null;
 }
 
@@ -149,6 +152,10 @@ export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses:
   ) as Record<string, RouteSession[]>;
 
   const availableDays = DAYS.filter((day) => dailySessions[day].length > 0);
+  // An empty week removes the map but leaves this planner mounted.
+  useEffect(() => {
+    if (!availableDays.length) setIsSettingHome(false);
+  }, [availableDays.length]);
   const [selectedDay, setSelectedDay] = useState(availableDays[0] ?? 'Monday');
   const activeDay = availableDays.includes(selectedDay) ? selectedDay : (availableDays[0] ?? 'Monday');
   const sessions = dailySessions[activeDay] ?? [];
@@ -226,15 +233,22 @@ export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses:
             type="button"
             className="home-pin-button"
             aria-expanded={mapVisible}
-            aria-controls="campus-route-map"
-            onClick={() => setMapVisible((current) => !current)}
+            aria-controls={mapVisible ? 'campus-route-map' : undefined}
+            onClick={() => {
+              setIsSettingHome(false);
+              setMapVisible(!mapVisible);
+            }}
           >
             <MapPinned size={14} /> {mapVisible ? 'Hide map' : 'Show map'}
           </button>
           <button
             type="button"
             className={isSettingHome ? 'home-pin-button is-active' : 'home-pin-button'}
-            onClick={() => setIsSettingHome((current) => !current)}
+            aria-pressed={isSettingHome}
+            onClick={() => {
+              if (!isSettingHome) setMapVisible(true);
+              setIsSettingHome(!isSettingHome);
+            }}
           >
             <MapPin size={14} /> {homePlace ? 'Move home pin' : 'Set home pin'}
           </button>
@@ -243,13 +257,14 @@ export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses:
 
       <div className={isSettingHome ? 'home-privacy is-active' : 'home-privacy'}>
         <Home size={14} />
-        {isSettingHome
-          ? 'Click your home location on the map. The pin stays only in this browser.'
+        {(isSettingHome
+          ? 'Click your home location on the map, or press the pin button again to cancel. The saved pin stays in this browser.'
           : !homePlace
-            ? 'Home is optional. Set a pin to include walking time at the start and end of each route. Stored only in this browser.'
+            ? 'Home is optional. Set a pin to include walking time at the start and end of each route. The saved pin stays in this browser.'
             : isConfigHome
               ? 'A home pin from your local student config is included at the start and end of every route. Moving it creates a browser-only override.'
-              : 'A custom browser-only home pin is included at the start and end of every route.'}
+              : 'A custom browser-only home pin is included at the start and end of every route.') +
+          ' The map loads OpenStreetMap tiles. Opening Directions shares the route endpoints with OpenStreetMap.'}
       </div>
 
       {(unmappedSessions.length > 0 || hasOverlaps) && (
@@ -269,20 +284,46 @@ export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses:
       )}
 
       <div className="campus-route__days" role="tablist" aria-label="Route day">
-        {availableDays.map((day) => (
+        {availableDays.map((day, index) => (
           <button
             key={day}
+            type="button"
+            id={`route-tab-${day}`}
             role="tab"
+            aria-label={day}
             aria-selected={activeDay === day}
+            aria-controls={`route-panel-${day}`}
+            tabIndex={activeDay === day ? 0 : -1}
             className={activeDay === day ? 'is-active' : undefined}
             onClick={() => setSelectedDay(day)}
+            onKeyDown={(event) => {
+              const count = availableDays.length;
+              const next = event.key === 'ArrowRight' ? (index + 1) % count
+                : event.key === 'ArrowLeft' ? (index + count - 1) % count
+                : event.key === 'Home' ? 0
+                : event.key === 'End' ? count - 1 : -1;
+              if (next < 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+              event.preventDefault();
+              const target = availableDays[next];
+              setSelectedDay(target);
+              event.currentTarget.ownerDocument.getElementById(`route-tab-${target}`)?.focus();
+            }}
           >
             {day.slice(0, 3)}
           </button>
         ))}
       </div>
 
-      <div className="campus-route__layout">
+      {availableDays.filter(day => day !== activeDay).map(day => (
+        <div key={day} id={`route-panel-${day}`} role="tabpanel" aria-labelledby={`route-tab-${day}`} hidden />
+      ))}
+      <div
+        className="campus-route__layout"
+        id={`route-panel-${activeDay}`}
+        role="tabpanel"
+        aria-labelledby={`route-tab-${activeDay}`}
+        tabIndex={0}
+      >
         {mapVisible && (
         <div
           id="campus-route-map"
@@ -294,6 +335,8 @@ export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses:
             center={[47.5598, 7.5848]}
             zoom={15}
             scrollWheelZoom={false}
+            // Leaflet 1.9's animated-zoom callback can outlive a hidden map.
+            zoomAnimation={false}
             style={isNarrowMap ? { height: 240, minHeight: 240 } : undefined}
           >
             <TileLayer

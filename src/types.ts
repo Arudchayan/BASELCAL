@@ -3,10 +3,22 @@ import type { PracticalChoice } from './sectionChoices';
 import type { COURSES } from './courses';
 import examplePlan from './examplePlan.json';
 
+export type SessionKind =
+  | 'lecture'
+  | 'main-lecture'
+  | 'practical'
+  | 'seminar'
+  | 'lecture-practical'
+  | 'colloquium'
+  | 'internship'
+  | 'lecture-internship';
+
 export type ScheduleSession = {
   day: string;
   time: string;
   room: string;
+  /** Official VV teaching format key for this meeting, when known. */
+  kind?: string;
   /** First meeting date (ISO YYYY-MM-DD), when known from VV/UniCal. */
   from?: string;
   /** Last meeting date (ISO YYYY-MM-DD), when known from VV/UniCal. */
@@ -26,7 +38,7 @@ export const COURSE_MODULES = [
 
 export type CourseModule = (typeof COURSE_MODULES)[number];
 
-export type Course = Omit<(typeof COURSES)[0], 'scheduleStatus'> & {
+export type Course = Omit<(typeof COURSES)[0], 'scheduleStatus' | 'schedule'> & {
   description?: string;
   prerequisites?: string;
   exam?: string;
@@ -39,6 +51,8 @@ export type Course = Omit<(typeof COURSES)[0], 'scheduleStatus'> & {
   verifiedAt?: string;
   /** Verification date for published teaching slots only, not assessment or course details. */
   timetableVerifiedAt?: string;
+  /** Prior official VV IDs that still resolve to this one course in a UniCal link. */
+  historicalVvIds?: readonly string[];
   /** Official modules in which this course may be credited. `module` remains the default. */
   eligibleModules?: readonly CourseModule[];
   /** The student's selected credit allocation; present only on a planned course. */

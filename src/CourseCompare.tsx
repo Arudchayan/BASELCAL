@@ -61,21 +61,34 @@ export function CourseCompare({ courses, plan, initialSemester, onClose, onAdd, 
         </select>
       </label>
       <p>Rows marked “Differs” vary between these courses.</p>
-      <div className="course-compare-columns" style={{ '--course-columns': courses.length } as CSSProperties}>
-        {courses.map((course, column) => <section key={course.id} className="course-compare-card" aria-label={course.title}>
-          <h3>{course.title} <span className="pill">{course.code}</span></h3>
-          <dl>{comparison[column].map(([label, value], row) => {
-            const differs = comparison.some(items => items[row][1] !== value);
-            return <div key={label} className={differs ? 'course-compare-differs' : undefined}>
-              <dt>{label}{differs && <small>Differs</small>}</dt>
-              <dd>{value}</dd>
-            </div>;
-          })}</dl>
-          <button type="button" className="btn btn--ghost" aria-disabled={!canAdd(course)}
-            onClick={() => { if (canAdd(course)) onAdd(course, sem); }}>
-            {canAdd(course) ? `Add to ${semesterLabel}` : 'Already planned or variant planned'}
-          </button>
-        </section>)}
+      <div className="course-compare-results" role="region" aria-label="Comparison details" tabIndex={0}>
+        <div className="course-compare-columns" style={{ '--course-columns': courses.length } as CSSProperties}>
+          {courses.map((course, column) => {
+            const canAddCourse = canAdd(course);
+            const planned = !canAddCourse && semesters.find(({ id }) => plan[id].some(item => item.id === course.id));
+            const variant = !canAddCourse && !planned && course.projectVariantGroup &&
+              semesters.find(({ id }) => plan[id].some(item => item.projectVariantGroup === course.projectVariantGroup));
+            const actionLabel = canAddCourse ? `Add to ${semesterLabel}`
+              : planned ? `Already planned in ${planned.title.split('·')[0].trim()}`
+              : variant ? `Variant already planned in ${variant.title.split('·')[0].trim()}`
+              : 'Already planned or variant planned';
+            return <section key={course.id} className="course-compare-card" aria-label={course.title}>
+              <h3>{course.title} <span className="pill">{course.code}</span></h3>
+              <dl>{comparison[column].map(([label, value], row) => {
+                const differs = comparison.some(items => items[row][1] !== value);
+                return <div key={label} className={differs ? 'course-compare-differs' : undefined}>
+                  <dt>{label}{differs && <small>Differs</small>}</dt>
+                  <dd>{value}</dd>
+                </div>;
+              })}</dl>
+              <button type="button" className="btn btn--ghost" aria-disabled={!canAddCourse}
+                aria-label={`${actionLabel}: ${course.title} (${course.code})`}
+                onClick={() => { if (canAddCourse) onAdd(course, sem); }}>
+                {actionLabel}
+              </button>
+            </section>;
+          })}
+        </div>
       </div>
     </div>
   </div>;

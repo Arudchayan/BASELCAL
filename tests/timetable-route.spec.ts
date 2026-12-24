@@ -55,8 +55,10 @@ test.describe('timetable and campus route consistency', () => {
   });
 
   test('keeps an unmapped room visible and does not invent a walking route', async ({ page }) => {
-    await openTimetableWithPlan(page, { s2: ['AD-62061'] });
-    await page.locator('.segmented').getByRole('button', { name: 'Sem 2' }).click();
+    await openTimetableWithPlan(page, { s1: ['AD-62061'] });
+    await page.getByRole('combobox', { name: 'Start term' }).selectOption('spring-2027');
+    await page.getByLabel('Timetable week date').fill('2027-02-24');
+    await page.locator('.campus-route__days').getByRole('tab', { name: 'Wed' }).click();
 
     const timeline = page.locator('.campus-route__timeline');
     await expect(timeline).toContainText('Algorithms and Data Structures');

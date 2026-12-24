@@ -3,7 +3,7 @@ import { parseIsoDate } from './scheduleDates';
 import { parseClockRange } from './time';
 import type { SemesterId } from './types';
 
-type AssessmentSlot = { date: string; time: string };
+type AssessmentSlot = { date: string; time: string; room?: string };
 type Assessment = { label: string } & (
   | { certainty: 'confirmed' | 'expected'; slots: readonly [AssessmentSlot] }
   | { certainty: 'window'; slots: readonly AssessmentSlot[] }
@@ -11,6 +11,7 @@ type Assessment = { label: string } & (
 );
 type AssessmentListing = {
   sourceUrl?: string;
+  registrationUrl?: string;
   entries: readonly Assessment[];
 };
 
@@ -33,6 +34,11 @@ const vvUrl = (offering: number) =>
 // Verified against the term-specific VV listings on 2026-12-11. Keep this
 // separate from recurring teaching sessions and free-text catalogue exam notes.
 const spring2027: Record<string, AssessmentListing> = {
+  'AD-10906': {
+    sourceUrl: vvUrl(306363),
+    registrationUrl: 'https://philnat.unibas.ch/de/examen/',
+    entries: [{ label: 'Written exam', certainty: 'unconfirmed', note: '9 June 2027, Biozentrum U1.101 and U1.131. Time not published. Register for the exam separately in University of Basel Services.' }],
+  },
   'S-17164': {
     sourceUrl: vvUrl(306389),
     entries: [
@@ -48,11 +54,43 @@ const spring2027: Record<string, AssessmentListing> = {
       },
     ],
   },
+  'ML-13548': {
+    sourceUrl: vvUrl(306384),
+    entries: [{ label: 'Written exam', certainty: 'expected', slots: [{ date: '2027-06-23', time: '14:00–16:00' }] }],
+  },
+  'ML-77778': {
+    sourceUrl: vvUrl(306367),
+    entries: [{ label: 'Written exam', certainty: 'unconfirmed', note: 'Spring 2027 date, time and room unconfirmed (VV cites 2026). Course registration also registers the exam; no separate retake.' }],
+  },
+  'ML-78174': {
+    sourceUrl: vvUrl(306380),
+    entries: [{ ...unconfirmed, label: 'Written exam', note: 'The current listing still refers to the 2026 exam. Spring 2027 date, time, and room are not confirmed.' }],
+  },
   'ML-17165': {
     sourceUrl: vvUrl(306398),
     entries: [
-      { label: 'Written exam', certainty: 'expected', slots: [{ date: '2027-06-15', time: '14:00–16:00' }] },
+      { label: 'Written exam', certainty: 'expected', slots: [{ date: '2027-06-15', time: '14:00–16:00', room: 'Biozentrum, M.E. Müller Saal U1.111' }] },
     ],
+  },
+  'S-15729': {
+    sourceUrl: vvUrl(306382),
+    entries: [{
+      label: 'Final exam',
+      certainty: 'unconfirmed',
+      note: 'Expected dates: June 23–25, 2027. Time and room are not published.',
+    }],
+  },
+  'E-44811': {
+    sourceUrl: vvUrl(297651),
+    entries: [{ label: 'Written exam', certainty: 'unconfirmed', note: 'Final teaching week; exact date, time, and room are not published.' }],
+  },
+  'E-28420': {
+    sourceUrl: vvUrl(306697),
+    entries: [{ label: 'Multiple-choice exam', certainty: 'unconfirmed', note: 'Date, time, and room are not published. Course registration also registers you for the exam. One retake; the better result counts.' }],
+  },
+  'E-74535': {
+    sourceUrl: vvUrl(305442),
+    entries: [{ label: 'Written exam', certainty: 'unconfirmed', note: 'Date, time, and room are not published.' }],
   },
   'S-67924': {
     sourceUrl: vvUrl(306387),
@@ -68,6 +106,7 @@ export function assessmentsFor(courseId: string, semester: SemesterId, startTerm
 
   return {
     sourceUrl: listing.sourceUrl,
+    ...(listing.registrationUrl ? { registrationUrl: listing.registrationUrl } : {}),
     entries: listing.entries.map((entry) => {
       if (entry.certainty === 'unconfirmed') return entry;
       const datesVerified = entry.slots.length > 0 && entry.slots.every(({ date, time }) =>

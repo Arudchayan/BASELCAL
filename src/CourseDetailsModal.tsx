@@ -9,7 +9,7 @@ import { isStaleWatch } from './coveragePolicy';
 import { isMandatoryAttendance, WEEKEND_DAYS } from './conflicts';
 import { parseOffering } from './offering';
 import { creditModule, eligibleModulesFor, type Course, type SemesterId } from './types';
-import { academicPrerequisitesFor, hasArchivedRegistrationLink, registrationNoteFor } from './registrationNotes';
+import { academicPrerequisitesFor, registrationListingTerm, registrationNoteFor } from './registrationNotes';
 import { useFocusTrap } from './useFocusTrap';
 import { useMotionPrefs } from './useMotionPrefs';
 
@@ -34,8 +34,8 @@ export function CourseDetailsModal({ course, plannedSemester, onClose, timetable
   const prerequisites = academicPrerequisitesFor(course);
   const registration = registrationNoteFor(course, plannedSemester, startTerm);
   const officialHref = registration?.url ?? course.url;
-  const officialLabel = !registration && hasArchivedRegistrationLink(course)
-    ? 'Open archived Spring 2026 listing' : 'Open official course page';
+  const listing = !registration && registrationListingTerm(course);
+  const officialLabel = listing ? `Open ${listing} listing` : 'Open official course page';
   const discrepancy = getModuleDiscrepancy(course.id);
   const offering = parseOffering(course.when);
   const missingField = 'Not specified — verify VV';
@@ -169,7 +169,7 @@ export function CourseDetailsModal({ course, plannedSemester, onClose, timetable
                     lineHeight: 1.45,
                   }}
                 >
-                  Stale/irregular offering — VV semester not HS/FS 2026 (when: {course.when || missingField}) — verify
+                  Stale/irregular offering — VV semester not HS 2026 / FS 2027 (when: {course.when || missingField}) — verify
                   current VV before enrolling.
                 </div>
               )}
@@ -198,6 +198,9 @@ export function CourseDetailsModal({ course, plannedSemester, onClose, timetable
 
           <div
             className="details-body"
+            role="region"
+            aria-label="Course information"
+            tabIndex={0}
             style={{
               flex: 1,
               overflowY: 'auto',
@@ -377,7 +380,7 @@ export function CourseDetailsModal({ course, plannedSemester, onClose, timetable
                   padding: '4px 8px',
                   borderRadius: '12px',
                   background: mandatoryAttendance ? 'var(--accent-glow)' : 'var(--bg-tertiary)',
-                  color: mandatoryAttendance ? 'var(--accent-primary)' : 'var(--text-secondary)',
+                  color: mandatoryAttendance ? 'var(--text-primary)' : 'var(--text-secondary)',
                   border: mandatoryAttendance ? '1px solid var(--accent-primary)' : '1px solid transparent',
                 }}
               >
@@ -430,7 +433,12 @@ export function CourseDetailsModal({ course, plannedSemester, onClose, timetable
                       >
                         <div style={{ fontWeight: 600, width: '90px' }}>{sess.day}</div>
                         <div className="num" style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--accent-primary)' }}>{sess.time}</div>
-                        <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{sess.room}</div>
+                        <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                          {sess.room}
+                          {sess.from && sess.until && (
+                            <div className="num">{sess.from === sess.until ? sess.from : `${sess.from} – ${sess.until}`}</div>
+                          )}
+                        </div>
                       </li>
                     ))}
                   </ul>
@@ -444,7 +452,7 @@ export function CourseDetailsModal({ course, plannedSemester, onClose, timetable
             {onToggleCompleted && (
             <button type="button" className="btn btn--ghost" aria-pressed={completed}
               aria-label={`Completed: ${course.title}`} onClick={onToggleCompleted}>
-              {completed ? '✓ Completed' : 'Mark completed'}
+              {completed && <span aria-hidden="true">✓ </span>}Completed
             </button>
           )}
           {timetableChanges}
@@ -524,9 +532,8 @@ export function CourseDetailsModal({ course, plannedSemester, onClose, timetable
               <section aria-label="Registration note" style={{ padding: '16px', border: '1px solid var(--border-subtle)', borderRadius: 10 }}>
                 <strong>Registration note</strong>
                 <p style={{ marginBottom: 0 }}>
-                  {registration.section} · {registration.term}: {registration.cap} places, first come with preference for master’s students.
-                  To confirm registration, attend the first meeting on <time dateTime={registration.firstMeeting}>{registration.firstMeetingLabel}</time>.
-                  The official listing explains what to do if you cannot attend for an urgent reason.
+                  {registration.section} · {registration.term}: {registration.cap} places, {registration.allocation}.
+                  {'firstMeeting' in registration && <> To confirm registration, attend the first meeting on <time dateTime={registration.firstMeeting}>{registration.firstMeetingLabel}</time>. The official listing explains what to do if you cannot attend for an urgent reason.</>}{' '}
                   Planning this course does not register you or show whether places are available.
                 </p>
               </section>

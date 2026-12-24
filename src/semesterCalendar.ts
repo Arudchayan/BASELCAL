@@ -32,9 +32,9 @@ export function semesterPeriod(sem: SemesterId, start: StartTerm = DEFAULT_START
   };
 }
 
-// Preserve the existing cohort's labels: "provisional" here refers to the
-// bundled course plan, not whether the university published lecture dates.
-const defaultLabels = ['Sem 1 · Fall 2026', 'Sem 2 · Spring 2027 · provisional',
+// Preserve the existing cohort labels: Semester 2 uses the published Spring 2027 VV;
+// "provisional" here refers to later bundled course plans, not whether the university published lecture dates.
+const defaultLabels = ['Sem 1 · Fall 2026', 'Sem 2 · Spring 2027',
   'Sem 3 · Fall 2027 · provisional', 'Sem 4 · provisional (Inc. Thesis)'];
 
 export function semestersFor(start: StartTerm = DEFAULT_START_TERM) {

@@ -103,6 +103,8 @@ const expectedCrossListings = {
   '67343': ['Machine Learning Foundations', 'Electives in Data Science'],
   '15731': ['Systems Foundations', 'Electives in Data Science'],
   '67924': ['Systems Foundations', 'Electives in Data Science'],
+  '80946': ['Machine Learning Foundations', 'Electives in Data Science'],
+  '80986': ['Machine Learning Foundations', 'Electives in Data Science'],
 };
 
 const EXAMPLE_ADMISSION = examplePlan.admissionTarget ?? 0;
@@ -113,7 +115,7 @@ for (const [code, modules] of Object.entries(expectedCrossListings)) {
     fail(`${code} eligibleModules does not match the validated cross-listing`);
   }
 }
-if (!issues.some((i) => i.includes('eligibleModules'))) pass('All 9 validated cross-listings expose both eligible modules');
+if (!issues.some((i) => i.includes('eligibleModules'))) pass(`All ${Object.keys(expectedCrossListings).length} validated cross-listings expose both eligible modules`);
 
 for (const prefix of ['ML', 'S', 'E']) {
   const variants = [courses.find((c) => c.id === `${prefix}-PROJ6`), courses.find((c) => c.id === `${prefix}-PROJ12`)];
@@ -497,22 +499,23 @@ if (fs.existsSync('coverage_policy.json')) {
 
 if (fs.existsSync('vv_module_manifest.json')) {
   const manifest = JSON.parse(fs.readFileSync('vv_module_manifest.json', 'utf8'));
+  const manifestLabel = manifest.periodLabel || manifest.period || 'current term';
   const entries = Object.entries(manifest.modules || {}).flatMap(([moduleName, moduleEntries]) =>
     moduleEntries.filter((entry) => entry.code).map((entry) => ({ ...entry, moduleName })),
   );
   const uniqueCodes = [...new Set(entries.map((entry) => entry.code))];
   const catalogByCode = new Map(courses.map((course) => [course.code, course]));
   const missingCodes = uniqueCodes.filter((code) => !catalogByCode.has(code));
-  if (missingCodes.length) fail(`Fall 2026 module manifest courses missing from catalog: ${missingCodes.join(', ')}`);
-  else pass(`Fall 2026 manifest covers ${uniqueCodes.length} unique courses (${entries.length} module entries)`);
+  if (missingCodes.length) fail(`${manifestLabel} module manifest courses missing from catalog: ${missingCodes.join(', ')}`);
+  else pass(`${manifestLabel} manifest covers ${uniqueCodes.length} unique courses (${entries.length} module entries)`);
 
   const wrongModules = uniqueCodes.filter((code) => {
     const local = catalogByCode.get(code);
     const liveModules = entries.filter((entry) => entry.code === code).map((entry) => entry.moduleName);
     return local && !liveModules.includes(local.module);
   });
-  if (wrongModules.length) fail(`Catalog module not present in live Fall 2026 cross-listings: ${wrongModules.join(', ')}`);
-  else pass('All Fall 2026 catalog module assignments occur in the live module tree');
+  if (wrongModules.length) fail(`Catalog module not present in live ${manifestLabel} cross-listings: ${wrongModules.join(', ')}`);
+  else pass(`All ${manifestLabel} catalog module assignments occur in the live module tree`);
 
   const fieldMismatches = uniqueCodes.filter((code) => {
     const local = catalogByCode.get(code);
@@ -520,12 +523,13 @@ if (fs.existsSync('vv_module_manifest.json')) {
       || entries.find((entry) => entry.code === code);
     return local && live && (local.title !== live.title || local.cp !== live.cp);
   });
-  if (fieldMismatches.length) fail(`Fall 2026 title/CP mismatch: ${fieldMismatches.join(', ')}`);
-  else pass('Fall 2026 titles and CP match the live module manifest');
+  if (fieldMismatches.length) fail(`${manifestLabel} title/CP mismatch: ${fieldMismatches.join(', ')}`);
+  else pass(`${manifestLabel} titles and CP match the live module manifest`);
 
   const manifestDate = String(manifest.fetchedAt || '').slice(0, 10);
-  if (manifest.period !== coveragePolicy.academicPeriod?.fall) {
-    fail(`Manifest period ${manifest.period} does not match coverage policy ${coveragePolicy.academicPeriod?.fall}`);
+  const knownPeriods = [coveragePolicy.academicPeriod?.fall, coveragePolicy.academicPeriod?.spring];
+  if (!knownPeriods.includes(manifest.period)) {
+    fail(`Manifest period ${manifest.period} does not match a coverage policy academic period (${knownPeriods.join(', ')})`);
   }
   if (manifestDate !== coveragePolicy.lastVerified?.date) {
     warn(`Manifest date ${manifestDate || '?'} differs from policy stamp ${coveragePolicy.lastVerified?.date || '?'}`);

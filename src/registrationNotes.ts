@@ -7,15 +7,24 @@ const currentOffering = Object.freeze({
   term: 'Spring 2027',
   url: 'https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306356',
   cap: 24,
+  allocation: 'first come with preference for master’s students',
   firstMeeting: '2027-02-22T10:15:00+01:00',
   firstMeetingLabel: '22 February 2027 at 10:15 Basel time',
+});
+const bayesianReasoning = Object.freeze({
+  section: '80946-01',
+  term: 'Spring 2027',
+  url: 'https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306931',
+  cap: 20,
+  allocation: 'allocated by registration date, with priority for Mathematics and Computer Science bachelor’s and master’s students',
 });
 const isMachineIntelligence = (course: Section) => course.id === 'ML-45366' && course.code === '45366';
 
 export function registrationNoteFor(course: Section, semester?: SemesterId, startTerm?: StartTerm) {
-  if (!semester || !isMachineIntelligence(course)) return undefined;
-  // The board's ordinal is reusable; the published note is not.
-  return semesterPeriod(semester, startTerm).term === 'spring-2027' ? currentOffering : undefined;
+  // The board's ordinal is reusable; the published notes are not.
+  if (!semester || semesterPeriod(semester, startTerm).term !== 'spring-2027') return undefined;
+  if (isMachineIntelligence(course)) return currentOffering;
+  if (course.id === 'ML-80946' && course.code === '80946' && course.url === bayesianReasoning.url) return bayesianReasoning;
 }
 
 export function academicPrerequisitesFor(course: Section) {
@@ -27,6 +36,8 @@ export function academicPrerequisitesFor(course: Section) {
     : original;
 }
 
-export function hasArchivedRegistrationLink(course: Pick<Section, 'id' | 'url'>) {
-  return course.id === 'ML-45366' && /[?&]id=297695(?:[&#]|$)/.test(course.url ?? '');
+export function registrationListingTerm(course: Pick<Section, 'id' | 'url'>) {
+  if (course.id !== 'ML-45366') return undefined;
+  if (course.url === currentOffering.url) return currentOffering.term;
+  if (/[?&]id=297695(?:[&#]|$)/.test(course.url ?? '')) return 'archived Spring 2026';
 }

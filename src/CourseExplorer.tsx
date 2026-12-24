@@ -1,6 +1,6 @@
 import { useStartTerm } from './startTermContext';
 import { semestersFor } from './semesterCalendar';
-import { useState, useMemo, useRef } from 'react';
+import { useState, useMemo, useRef, useLayoutEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AlertCircle, Calendar, Star, ShieldAlert, X, ChevronRight, Info, Target, GraduationCap } from 'lucide-react';
 import { COURSES } from './courses';
@@ -96,10 +96,6 @@ function bucketsFor(admissionTarget: number, packRules: PackRules): BucketDef[] 
   });
 }
 
-function moduleColor(moduleName: string, packRules: PackRules): string {
-  return bucketsFor(0, packRules).find((b) => b.module === moduleName)?.color ?? 'var(--text-secondary)';
-}
-
 export const CourseExplorer = ({
   shortlist,
   toggleShortlist,
@@ -124,6 +120,7 @@ export const CourseExplorer = ({
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const explorerRef = useRef<HTMLDivElement>(null);
   const nestedDialogRef = useRef<HTMLDivElement>(null);
+  const detailsOpener = useRef<HTMLButtonElement | null>(null);
   const motionPrefs = useMotionPrefs();
   useFocusTrap(explorerRef, {
     active: !selectedCourse,
@@ -133,6 +130,15 @@ export const CourseExplorer = ({
     active: !!selectedCourse,
     onEscape: () => setSelectedCourse(null),
   });
+
+  // The roadmap trap reactivates after closing the nested dialog. Restore the
+  // initiating card after that trap has selected its default focus target.
+  useLayoutEffect(() => {
+    if (selectedCourse) return;
+    const opener = detailsOpener.current;
+    detailsOpener.current = null;
+    if (opener?.isConnected) opener.focus();
+  }, [selectedCourse]);
 
   const coursesByBucket = useMemo(() => {
     const grouped: Record<string, Course[]> = {};
@@ -254,7 +260,7 @@ export const CourseExplorer = ({
         </motion.button>
       </div>
 
-      <div className="explorer-scroll" style={{ flex: 1, overflowY: 'auto', padding: '32px', background: 'var(--bg-primary)' }}>
+      <div className="explorer-scroll" role="region" aria-label="Roadmap courses" tabIndex={0} style={{ flex: 1, overflowY: 'auto', padding: '32px', background: 'var(--bg-primary)' }}>
         <div style={{ maxWidth: '1400px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '48px' }}>
           {BUCKETS.map((bucket) => {
             const rule = rules[bucket.statsKey];
@@ -303,7 +309,7 @@ export const CourseExplorer = ({
                   </div>
 
                   <div style={{ width: '200px', textAlign: 'right' }}>
-                    <div className="num" style={{ fontSize: '13px', fontWeight: 'bold', marginBottom: '6px', color: barColor, fontFamily: 'var(--font-mono)' }}>
+                    <div className="num" style={{ fontSize: '13px', fontWeight: 'bold', marginBottom: '6px', color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}>
                       <span className="num">{currentCp}</span> / <span className="num">{rule.target}</span> CP
                       {status === 'overshoot' ? ' (over)' : status === 'met' ? ' ✓' : ''}
                     </div>
@@ -370,7 +376,8 @@ export const CourseExplorer = ({
                               e.stopPropagation();
                               toggleShortlist(course.id);
                             }}
-                            aria-label={isSelected ? 'Remove from wishlist' : 'Add to wishlist'}
+                            aria-label={`Wishlist: ${course.title} (${course.code})`}
+                            aria-pressed={isSelected}
                             style={{
                               position: 'absolute',
                               top: '12px',
@@ -432,7 +439,10 @@ export const CourseExplorer = ({
                             whileHover={{ x: 3 }}
                             type="button"
                             className="explorer-details-link"
-                            onClick={() => setSelectedCourse(course)}
+                            onClick={(event) => {
+                              detailsOpener.current = event.currentTarget;
+                              setSelectedCourse(course);
+                            }}
                             style={{
                               background: 'transparent',
                               border: 'none',
@@ -521,12 +531,7 @@ export const CourseExplorer = ({
               >
                 <div>
                   <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '8px' }}>
-                    <span
-                      className="micro-label"
-                      style={{
-                        color: moduleColor(selectedCourse.module, packRules),
-                      }}
-                    >
+                    <span className="micro-label">
                       {selectedCourse.module}
                     </span>
                   </div>
@@ -557,7 +562,7 @@ export const CourseExplorer = ({
                 </motion.button>
               </div>
 
-              <div style={{ flex: 1, overflowY: 'auto', padding: '32px', display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '32px' }} className="explorer-detail-grid">
+              <div style={{ flex: 1, overflowY: 'auto', padding: '32px', display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '32px' }} className="explorer-detail-grid" role="region" aria-label="Course information" tabIndex={0}>
                 {(stale || discrepancy || placementWarnings.length > 0) && (
                   <div style={{ gridColumn: '1 / -1', display: 'flex', flexDirection: 'column', gap: '12px' }}>
                     {stale && (
