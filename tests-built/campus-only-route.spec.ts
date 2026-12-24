@@ -1,22 +1,20 @@
 import { expect, test, type Page } from '@playwright/test';
-import { loadExampleOutline } from '../tests/helpers';
 
 const HOME = 'baselcal-home-v1';
 const pin = { lat: 47.545, lng: 7.56 }; // synthetic coordinate; never use a personal address
-async function openPlanner(page: Page, load = false) {
+async function openPlanner(page: Page) {
   await page.goto('/');
-  if (load) await loadExampleOutline(page);
   await page.getByRole('button',{name:'Timetable view'}).click();
-  await page.getByLabel('Timetable week date').fill('2026-09-21');
+  await page.getByLabel('Timetable week date').fill('2026-09-14');
   await page.getByRole('button',{name:'Show campus map and route'}).click();
   await expect(page.locator('.campus-route')).toBeVisible();
 }
 async function chooseMappedDay(page: Page) {
-  const tabs = page.getByRole('tablist', { name: 'Route day' }).getByRole('tab');
-  for (let i=0;i<await tabs.count();i++) {
-    await tabs.nth(i).click();
-    if (await page.locator('.home-route-leg').count() === 2 && await page.locator('.route-stop a').count() > 0) return;
-  }
+  // The stock timetable-route Friday fixture has four mapped, non-overlapping stops.
+  await page.getByRole('tablist', { name: 'Route day' }).getByRole('tab', { name: 'Fri' }).click();
+  await expect(page.locator('.campus-route__timeline .route-stop__body > strong')).toHaveText([
+    'Analysis I', 'Scientific Computing', 'Applied Mathematics and Informatics in Drug Discovery', 'Multimedia Retrieval',
+  ]);
   await expect(page.locator('.home-route-leg')).toHaveCount(2);
   expect(await page.locator('.route-stop a').count()).toBeGreaterThan(0);
 }
@@ -27,8 +25,14 @@ for (const width of [390,1280]) test(`explicit campus-only routes survive reload
     body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jqLgAAAAASUVORK5CYII=','base64'),
   }));
   await page.goto('/');
-  await page.evaluate(([key,value]) => localStorage.setItem(key,JSON.stringify(value)),[HOME,pin] as const);
-  await openPlanner(page,true);
+  await page.evaluate(([key,value]) => {
+    localStorage.setItem('basel-active-programme-v1', 'data-science');
+    localStorage.setItem('basel-plan-v7:data-science', JSON.stringify({
+      s1: ['AD-10489-1', 'S-15731', 'E-55662', 'AD-62060'],
+    }));
+    localStorage.setItem(key,JSON.stringify(value));
+  },[HOME,pin] as const);
+  await openPlanner(page);
   await chooseMappedDay(page);
   const homeLegs=page.locator('.home-route-leg');
   await expect(page.locator('.leaflet-overlay-pane path[fill="#d04b75"]')).toHaveCount(1);
