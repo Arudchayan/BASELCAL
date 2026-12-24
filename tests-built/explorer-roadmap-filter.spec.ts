@@ -1,13 +1,18 @@
 import { createRequire } from 'node:module';
 import { expect, test } from '@playwright/test';
 import { COURSES } from '../src/courses';
-import { COURSE_MODULES, eligibleModulesFor, type Course } from '../src/types';
+import type { Course } from '../src/types';
 
 const axePath = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
 const catalog = COURSES as Course[];
-const rendered = catalog.filter(course => eligibleModulesFor(course).some(module => COURSE_MODULES.includes(module)));
+// Independent catalogue membership oracle; no runtime import of types.ts,
+// which loads examplePlan.json in the app bundler, not in the Node test runner.
+const modules = new Set(['Admission requirement', 'Mathematical Foundations', 'Machine Learning Foundations',
+  'Systems Foundations', 'Electives in Data Science', 'Thesis']);
+const eligible = (course: Course) => course.eligibleModules?.length ? course.eligibleModules : [course.module];
+const rendered = catalog.filter(course => eligible(course).some(module => modules.has(module)));
 const unique = new Set(rendered.map(course => course.id)).size;
-const appearances = rendered.reduce((total, course) => total + eligibleModulesFor(course).filter(module => COURSE_MODULES.includes(module)).length, 0);
+const appearances = rendered.reduce((total, course) => total + eligible(course).filter(module => modules.has(module)).length, 0);
 const title = (id: string) => catalog.find(course => course.id === id)!.title;
 for (const width of [390, 1280]) {
   test(`roadmap combines search/wishlist without changing credit totals or plan (${width}px)`, async ({ page }) => {
