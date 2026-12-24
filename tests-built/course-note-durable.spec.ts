@@ -56,6 +56,22 @@ for (const width of [390, 1280]) {
     expect(await page.evaluate(({ otherKey, course }) => JSON.parse(localStorage.getItem(otherKey) || '{}')[course], { otherKey, course })).toBe('Other programme note');
   });
 
+  test(`clean blur never overwrites a newer note saved by another tab (${width})`, async ({ page, context }) => {
+    await seed(page, width);
+    const other = await context.newPage();
+    await other.goto('/');
+    await expect(editor(other)).toHaveValue('Original synthetic note');
+    await editor(other).fill('Newer synthetic note');
+    await editor(other).evaluate(el => el.blur());
+    expect(await stored(other)).toBe('Newer synthetic note');
+    await expect(editor(page)).toHaveValue('Original synthetic note');
+    await editor(page).focus();
+    await expect(editor(page)).toBeFocused();
+    await editor(page).evaluate(el => el.blur());
+    expect(await stored(other)).toBe('Newer synthetic note');
+    await other.close();
+  });
+
   test(`denied storage keeps the draft and a keyboard retry saves it (${width})`, async ({ page }) => {
     await seed(page, width);
     const note = editor(page);

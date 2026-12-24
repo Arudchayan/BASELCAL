@@ -120,14 +120,14 @@ function CourseCardInner({
     if (noteText) setNoteOpen(true);
   }, [noteText, course.id, programmeId]);
 
-  const flushNote = useCallback(() => {
+  const flushNote = useCallback((retry = false) => {
     if (!onNoteChange) return;
     if (flushTimer.current !== null) {
       window.clearTimeout(flushTimer.current);
       flushTimer.current = null;
     }
-    onNoteChange(draftRef.current);
-  }, [onNoteChange]);
+    if (retry || draftRef.current !== (noteText || '')) onNoteChange(draftRef.current);
+  }, [onNoteChange, noteText]);
 
   const scheduleFlush = useCallback(
     (value: string) => {
@@ -481,11 +481,11 @@ function CourseCardInner({
                 <textarea
                   value={draftNote}
                   onChange={(e) => scheduleFlush(e.target.value)}
-                  onBlur={flushNote}
+                  onBlur={() => flushNote()}
                   onKeyDown={(e) => {
                     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
                       e.preventDefault();
-                      flushNote();
+                      flushNote(true);
                     }
                   }}
                   aria-label={`Personal note for ${courseFullLabel(course)}`}
