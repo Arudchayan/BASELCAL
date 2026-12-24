@@ -12,7 +12,6 @@ import './course-compare.css';
 import { TimetableChanges } from './TimetableChanges';
 import { registrationNoteFor } from './registrationNotes';
 import { QuickTips } from './QuickTips';
-import { LoginModal } from './LoginModal';
 import { courseById } from './planStorage';
 import type { Course } from './types';
 import './index.css';
@@ -22,6 +21,7 @@ import { PlannerHeader } from './PlannerHeader';
 import { SemesterBoard } from './SemesterBoard';
 import { ConfirmDialog } from './ConfirmDialog';
 
+const LoginModal = lazy(() => import('./LoginModal').then(m => ({ default: m.LoginModal })));
 const OfflineStatus = lazy(() => import('./OfflineStatus'));
 const CourseExplorer = lazy(() =>
   import('./CourseExplorer').then((m) => ({ default: m.CourseExplorer })),
@@ -172,7 +172,9 @@ function App() {
 
       <AnimatePresence>
         {showLogin && (
-          <LoginModal onClose={() => setShowLogin(false)} onUnlocked={applyOwnerConfig} />
+          <OptionalPanel name="Owner login" onClose={() => setShowLogin(false)}>
+            <LoginModal onClose={() => setShowLogin(false)} onUnlocked={applyOwnerConfig} />
+          </OptionalPanel>
         )}
       </AnimatePresence>
 

@@ -270,6 +270,26 @@ test.describe('BASELCAL App Main Functionality', () => {
     expect(calendar).not.toContain('· S4 ·');
   });
 
+  test('loads the example on its Fall 2026 start and Undo restores the previous term and plan', async ({ page }) => {
+    await page.evaluate(() => {
+      localStorage.setItem('basel-plan-v7:data-science', JSON.stringify({ s1: ['ML-17165'], s2: [], s3: [], s4: [] }));
+      localStorage.setItem('basel-start-term-v1:data-science', 'spring-2027');
+    });
+    await page.reload();
+    const start = page.getByLabel('Start term');
+    await expect(start).toHaveValue('spring-2027');
+    await loadExampleOutline(page);
+    await expect(start).toHaveValue('fall-2026');
+    await expect(page.getByText(/All degree buckets satisfied \(120 CP\)/i)).toBeVisible();
+    await page.getByRole('button', { name: 'Export timetable to calendar (.ics)' }).click();
+    const preview = page.getByRole('dialog', { name: 'Calendar export preview' });
+    await expect(preview).toContainText('175 events');
+    await preview.getByRole('button', { name: 'Close' }).click();
+    await page.keyboard.press('Control+z');
+    await expect(start).toHaveValue('spring-2027');
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('basel-plan-v7:data-science')!))).toEqual({ s1: ['ML-17165'], s2: [], s3: [], s4: [] });
+  });
+
   test('retains a two-meeting UniCal import through reload and every reviewed calendar scope', async ({ page }) => {
     await page.route('**/api/unical-resolve', route => route.fulfill({ json: {
       ok: true, events: [{ vvId: '302021', schedule: [{

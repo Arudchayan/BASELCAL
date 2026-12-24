@@ -394,7 +394,7 @@ export function usePlannerController() {
     setConfirmRequest({
       title: `Load ${EXAMPLE_PLAN_NAME}?`,
       message:
-        'This replaces your current board.\n\n' +
+        'This replaces your board and uses the Fall 2026 start.\n\n' +
         'This is a sample outline, not an official University of Basel recommendation.\n' +
         `• It is built to meet the official ${manifest.totalCp} CP MSc rules\n` +
         admissionLine +
@@ -405,7 +405,7 @@ export function usePlannerController() {
         setAdmissionTarget(EXAMPLE_PLAN_ADMISSION_TARGET);
         writeAdmissionTarget(EXAMPLE_PLAN_ADMISSION_TARGET);
         const preset = buildPresetPlan(EXAMPLE_PLAN_IDS);
-        updatePlan(() => preset, {});
+        updatePlan(() => preset, {}, false, DEFAULT_START_TERM);
         openSemestersWithCourses(preset);
       },
     });
