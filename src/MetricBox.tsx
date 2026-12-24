@@ -4,6 +4,7 @@ export function MetricBox({
   label,
   value,
   target,
+  earned,
   color,
   kind,
   status,
@@ -11,6 +12,7 @@ export function MetricBox({
   label: string;
   value: number;
   target: number;
+  earned?: number;
   color: string;
   kind: RuleKind;
   status: BucketStatus;
@@ -47,6 +49,9 @@ export function MetricBox({
         </span>
         <span className="metric-target">/ {target}</span>
       </div>
+      {earned !== undefined && (
+        <div className="metric-note">{earned} CP completed / {value} CP planned</div>
+      )}
       <div className="metric-bar">
         <div className="metric-bar-fill" style={{ width: `${pct}%`, background: barColor }} />
       </div>

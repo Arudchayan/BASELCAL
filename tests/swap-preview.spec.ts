@@ -17,9 +17,11 @@ test('preview and cancel do not write; Apply persists and one Undo restores the 
   await dialog.getByLabel('Replace or change section for').selectOption('ML-13548');
   await dialog.getByLabel('Alternative').selectOption('13548-03');
   await expect(dialog.getByText(/Official Spring 2027 comparison/)).toBeVisible();
-  await expect(dialog.getByText('Removed (14)', { exact: true })).toBeVisible();
-  await expect(dialog.getByText('Remaining (14)', { exact: true })).toBeVisible();
-  await expect(dialog.getByText('Introduced (0)', { exact: true })).toBeVisible();
+  const friday = dialog.getByRole('list', { name: 'Dated conflict comparisons' })
+    .locator(':scope > li').filter({ hasText: 'Friday AI practical' });
+  await expect(friday.getByText('Removed (14)', { exact: true })).toBeVisible();
+  await expect(friday.getByText('Remaining (14)', { exact: true })).toBeVisible();
+  await expect(friday.getByText('Introduced (0)', { exact: true })).toBeVisible();
   await expect(dialog.getByText('Credit change: 0 CP.')).toBeVisible();
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   await expect(dialog).toHaveCount(0);
@@ -52,14 +54,15 @@ for (const mode of ['Move to', 'drag-and-drop'] as const) {
         await page.getByLabel(/Move Foundations of Artificial Intelligence .*another semester/i).selectOption('s3');
       } else {
         const card = page.locator('[data-rfd-draggable-id="ML-13548_planned"]');
+        const handle = card.getByRole('button', { name: /^Drag Foundations of Artificial Intelligence/ });
         const target = page.locator('[data-rfd-droppable-id="s3"]');
-        await card.scrollIntoViewIfNeeded();
+        await handle.scrollIntoViewIfNeeded();
         await target.scrollIntoViewIfNeeded();
-        const from = await card.boundingBox();
+        const from = await handle.boundingBox();
         const to = await target.boundingBox();
         expect(from).not.toBeNull();
         expect(to).not.toBeNull();
-        const edge = { x: from!.x + 4, y: from!.y + from!.height / 2 };
+        const edge = { x: from!.x + from!.width / 2, y: from!.y + from!.height / 2 };
         await page.mouse.move(edge.x, edge.y);
         await page.mouse.down();
         await page.mouse.move(edge.x + 8, edge.y + 15, { steps: 4 });

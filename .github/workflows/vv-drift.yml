@@ -1,0 +1,83 @@
+name: Weekly VV drift
+
+on:
+  schedule:
+    - cron: '23 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vv-drift-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    outputs:
+      status: ${{ steps.audit.outputs.status }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - id: audit
+        run: |
+          rc=0
+          npm run validate:details:live -- --report vv-drift.json || rc=$?
+          status=$(node -p "require('./vv-drift.json').status")
+          case "$rc:$status" in
+            0:clean|0:inconclusive|1:drift) ;;
+            *) exit 1 ;;
+          esac
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+      - if: steps.audit.outputs.status == 'drift' || steps.audit.outputs.status == 'inconclusive'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: vv-drift
+          path: vv-drift.json
+          retention-days: 7
+
+  report:
+    needs: audit
+    if: needs.audit.outputs.status == 'drift' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: vv-drift
+      - name: Open or refresh one drift issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import { execFileSync } from 'node:child_process';
+
+          const title = 'vv-drift';
+          const report = JSON.parse(fs.readFileSync('vv-drift.json', 'utf8'));
+          if (report.status !== 'drift' || !report.changes.length) process.exit(1);
+          const summary = report.changes.slice(0, 100)
+            .map(line => '    ' + line.replace(/[\r\n]/g, ' ').slice(0, 350)).join('\n');
+          const rest = report.changes.length - Math.min(report.changes.length, 100);
+          const run = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`;
+          const body = `Recurring timetable mismatch after checking ${report.checked} VV listings. Verify the official listing before editing the catalogue; dates and holidays are not checked.\n\n${summary}${rest ? `\n\n${rest} more entries in the report artifact.` : ''}\n\n[Latest audit run](${run})`;
+          const endpoint = `repos/${process.env.GITHUB_REPOSITORY}/issues`;
+          const gh = (...args) => execFileSync('gh', ['api', ...args], { encoding: 'utf8' });
+          const pages = JSON.parse(gh('--paginate', '--slurp', `${endpoint}?state=open&per_page=100`));
+          const issue = pages.flat().find(item => !item.pull_request && item.title === title);
+          const args = issue
+            ? ['-X', 'PATCH', `${endpoint}/${issue.number}`, '-f', `body=${body}`]
+            : ['-X', 'POST', endpoint, '-f', `title=${title}`, '-f', `body=${body}`];
+          console.log(JSON.parse(gh(...args)).html_url);
+          JS

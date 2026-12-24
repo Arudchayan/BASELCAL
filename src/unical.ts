@@ -168,12 +168,16 @@ export function pickPreferredCourse(candidates: Course[]): Course | null {
 
 export function coursesByVvId(): Map<string, Course[]> {
   const map = new Map<string, Course[]>();
-  for (const course of COURSES) {
-    const vvId = extractVvIdFromCourseUrl(course.url);
-    if (!vvId) continue;
-    const list = map.get(vvId) || [];
-    list.push(course as Course);
-    map.set(vvId, list);
+  for (const course of COURSES as readonly Course[]) {
+    const ids = new Set([extractVvIdFromCourseUrl(course.url), ...(course.historicalVvIds ?? [])]);
+    for (const id of ids) {
+      if (!id) continue;
+      const vvId = normalizeEventId(id);
+      if (!vvId) continue;
+      const list = map.get(vvId) || [];
+      list.push(course);
+      map.set(vvId, list);
+    }
   }
   return map;
 }
@@ -242,81 +246,4 @@ export function parseUnicalEventModalHtml(html: string): UnicalResolvedSession[]
     schedule.push({ day, time, room: '', from, until });
   }
   return schedule;
-}
-
-/** Merge resolved from/until onto catalog sessions (match by day+time); keep catalog rooms. */
-export function mergeResolvedSchedule(
-  catalog: ScheduleSession[] | undefined,
-  resolved: UnicalResolvedSession[],
-): ScheduleSession[] {
-  const base = (catalog || []).map((s) => ({ ...s }));
-  if (resolved.length === 0) return base;
-
-  const normTime = (t: string) => t.replace(/\s*[-–—]\s*/g, '-').replace(/\s+/g, '');
-
-  for (const res of resolved) {
-    const hit = base.find(
-      (s) => s.day === res.day && normTime(s.time) === normTime(res.time),
-    );
-    if (hit) {
-      hit.from = res.from;
-      hit.until = res.until;
-      if (!hit.room && res.room) hit.room = res.room;
-    } else {
-      base.push({
-        day: res.day,
-        time: res.time,
-        room: res.room || 'TBA',
-        from: res.from,
-        until: res.until,
-      });
-    }
-  }
-  return base;
-}
-
-export async function resolveUnicalEvents(
-  eventIds: string[],
-): Promise<{ events: UnicalResolvedEvent[]; error?: string; datesEnriched: boolean }> {
-  try {
-    const res = await fetch('/api/unical-resolve', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ eventIds }),
-    });
-    if (!res.ok) {
-      const body = await res.json().catch(() => ({}));
-      return {
-        events: [],
-        datesEnriched: false,
-        error: typeof body.error === 'string' ? body.error : `Resolve failed (${res.status})`,
-      };
-    }
-    const data = await res.json();
-    const events = Array.isArray(data.events) ? (data.events as UnicalResolvedEvent[]) : [];
-    return { events, datesEnriched: events.some((e) => e.schedule?.length > 0) };
-  } catch {
-    return {
-      events: [],
-      datesEnriched: false,
-      error: 'Could not reach UniCal resolve API — using catalog times without live date ranges.',
-    };
-  }
-}
-
-export function applyResolvedSchedules(
-  courses: Course[],
-  events: UnicalResolvedEvent[],
-): Course[] {
-  const byVv = new Map(events.map((e) => [normalizeEventId(e.vvId), e]));
-  return courses.map((course) => {
-    const vvId = extractVvIdFromCourseUrl(course.url);
-    if (!vvId) return course;
-    const resolved = byVv.get(vvId);
-    if (!resolved?.schedule?.length) return course;
-    return {
-      ...course,
-      schedule: mergeResolvedSchedule(course.schedule, resolved.schedule),
-    };
-  });
 }

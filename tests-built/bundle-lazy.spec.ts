@@ -1,0 +1,75 @@
+import { readFileSync } from 'node:fs';
+import { expect, test, type Page } from '@playwright/test';
+import { loadExampleOutline } from '../tests/helpers';
+
+type Chunk = { file: string; css?: string[] };
+const manifest: Record<string, Chunk> = JSON.parse(
+  readFileSync(new URL('../dist/.vite/manifest.json', import.meta.url), 'utf8'),
+);
+
+function requestPaths(page: Page) {
+  const paths = new Set<string>();
+  page.on('request', (request) => paths.add(new URL(request.url()).pathname.slice(1)));
+  return paths;
+}
+
+test('does not fetch map JavaScript or Leaflet CSS until the campus map is opened', async ({ page }) => {
+  // No external tile server is needed to check startup requests or map mounting.
+  await page.route(/https:\/\/.*\.openstreetmap\.org\//, (route) => route.abort());
+  const chunk = manifest['src/CampusRoutePlanner.tsx'];
+  expect(chunk?.file).toBeTruthy();
+  expect(chunk.css?.length).toBeGreaterThan(0);
+  const mapAssets = [chunk.file, ...(chunk.css ?? [])];
+  const paths = requestPaths(page);
+  await page.goto('/');
+  await loadExampleOutline(page);
+  const timetable = page.getByRole('button', { name: 'Timetable view' });
+  await expect(timetable).toBeVisible();
+  const mapRequests = () => mapAssets.filter((file) => paths.has(file));
+  expect(mapRequests()).toEqual([]);
+
+  await timetable.click();
+  const show = page.getByRole('button', { name: 'Show campus map and route' });
+  await expect(show).toHaveAttribute('aria-expanded', 'false');
+  await page.getByLabel('Timetable week date').fill('2026-09-21');
+  await expect(page.locator('.leaflet-container')).toHaveCount(0);
+  expect(mapRequests()).toEqual([]);
+
+  await show.click();
+  await expect(page.locator('.leaflet-container')).toBeVisible();
+  expect(mapRequests()).toEqual(mapAssets);
+  await page.getByRole('button', { name: 'Hide campus map and route' }).click();
+  await expect(page.locator('.leaflet-container')).toHaveCount(0);
+  await expect(show).toBeFocused();
+});
+
+test('explains an empty campus route without contacting the tile provider', async ({ page }) => {
+  let tileRequests = 0;
+  await page.route(/https:\/\/.*\.openstreetmap\.org\//, (route) => {
+    tileRequests += 1;
+    return route.abort();
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Timetable view' }).click();
+  await page.getByRole('button', { name: 'Show campus map and route' }).click();
+  await expect(page.getByText('No scheduled weekday classes for this week.')).toBeVisible();
+  await expect(page.locator('.leaflet-container')).toHaveCount(0);
+  expect(tileRequests).toBe(0);
+});
+
+test('loads QR code only for a share link that can be encoded', async ({ page }) => {
+  const qr = Object.entries(manifest).find(([id]) => id.startsWith('node_modules/qrcode.react/'))?.[1];
+  expect(qr?.file).toBeTruthy();
+  const paths = requestPaths(page);
+
+  await page.goto(`/?${'q'.repeat(2400)}`);
+  await loadExampleOutline(page);
+  await page.getByRole('button', { name: 'Share plan' }).click();
+  await expect(page.getByRole('button', { name: 'Download plan JSON' })).toBeVisible();
+  expect(paths.has(qr!.file)).toBe(false);
+
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Share plan' }).click();
+  await expect(page.getByLabel('QR code for the share link')).toBeVisible();
+  expect(paths.has(qr!.file)).toBe(true);
+});

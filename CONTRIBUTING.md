@@ -9,6 +9,13 @@ npm run dev
 
 Do not put personal plans, home addresses, or admission letters in `src/`. Use `config/student.local.json` (gitignored) or the `STUDENT_CONFIG` env var. See `.env.example`.
 
+## Reporting an issue or opening a PR
+
+- Use the [bug report](https://github.com/Arudchayan/BASELCAL/issues/new?template=bug_report.yml) with reproduction steps, browser details, and an optional synthetic plan export.
+- For catalogue mistakes, use the [course data correction form](https://github.com/Arudchayan/BASELCAL/issues/new?template=data_error.yml) and link the exact official VV offering.
+- Use the [pull request template](.github/PULL_REQUEST_TEMPLATE.md). Record the commands and results, add screenshots for UI changes or official URLs for data changes, and wait for an independent exact-head PASS comment before merging.
+- [Dependabot](.github/dependabot.yml) checks npm weekly and GitHub Actions monthly. npm minor and patch updates are grouped separately for development and runtime packages; major updates remain separate.
+
 ## Checks before a PR
 
 ```bash
@@ -34,4 +41,4 @@ npm test
 
 - Keep validation honest. No fake AI branding.
 - Export JSON must include the unofficial-planner disclaimer.
-- Spring 2027 and later offerings are provisional until the live VV is published.
+- Spring 2027 catalog data is reconciled against the published VV; Fall 2027 and later offerings are provisional.

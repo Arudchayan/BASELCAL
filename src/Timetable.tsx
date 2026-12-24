@@ -1,6 +1,8 @@
-import { SwapPreview } from './SwapPreview';
+import { OptionalPanel } from './OptionalPanel';
+import { useStartTerm } from './startTermContext';
+import { DEFAULT_START_TERM, semesterPeriod, semestersFor } from './semesterCalendar';
 import type { SwapChoice } from './planSwap';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, useEffect, useRef, useState } from 'react';
 import { BookOpen, Calendar, AlertTriangle, ChevronLeft, ChevronRight, Download } from 'lucide-react';
 import {
   WEEKDAYS,
@@ -13,9 +15,11 @@ import {
   sessionMeetsInWeek,
 } from './conflicts';
 import type { Course, PlanState, SemesterId } from './types';
-import { creditModule, SEMESTERS } from './types';
+import { creditModule } from './types';
+import { sessionKindLabel } from './sessionKind';
 import { courseFullLabel, displayCode } from './courseLabel';
 import { getModuleColor } from './moduleColor';
+import { findTightTransfers, sameTransferSession, TRANSFER_WALKING_KMH } from './transfers';
 import { AssessmentsPanel } from './AssessmentsPanel';
 import { addDays, mondayOfWeek, toIsoDate } from './scheduleDates';
 import { defaultTimetableWeek, formatWeekLabel, weekInputValue } from './ics';
@@ -25,6 +29,8 @@ import { defaultTimetableWeek, formatWeekLabel, weekInputValue } from './ics';
 const CampusRoutePlanner = lazy(() =>
   import('./CampusRoutePlanner').then((m) => ({ default: m.CampusRoutePlanner })),
 );
+
+const SwapPreview = lazy(() => import('./SwapPreview').then(m => ({ default: m.SwapPreview })));
 
 /**
  * Agenda list is the ≤720px fallback for the grid. It is only mounted on narrow
@@ -67,36 +73,58 @@ export function Timetable({
   shortlist: Course[];
   onApplySwap: (sem: SemesterId, id: string, choice: SwapChoice) => void;
 }) {
+  const startTerm = useStartTerm();
   const HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
   const HOUR_HEIGHT = 60;
 
+  const period = semesterPeriod(activeSem, startTerm);
   const plannedCourses = plan[activeSem] || [];
   const isNarrow = useNarrowViewport();
-  const [weekMonday, setWeekMonday] = useState(() => defaultTimetableWeek(activeSem));
-  const weekendDays = WEEKEND_DAYS.filter((day) => collectDaySessions(plannedCourses, day, weekMonday, activeSem).length > 0);
+  const [weekMonday, setWeekMonday] = useState(() => defaultTimetableWeek(activeSem, undefined, startTerm));
+  const weekendDays = WEEKEND_DAYS.filter((day) => collectDaySessions(plannedCourses, day, weekMonday, activeSem, startTerm).length > 0);
   const days = [...WEEKDAYS, ...weekendDays];
+  const agendaDays = isNarrow ? days.map(day => ({
+    day, sessions: collectDaySessions(plannedCourses, day, weekMonday, activeSem, startTerm),
+  })).filter(({ sessions }) => sessions.length > 0) : [];
   const weekendGridWidth = weekendDays.length ? 640 + weekendDays.length * 116 : undefined;
-  const isBelowGridWidth = useNarrowViewport(`(max-width: ${860 + weekendDays.length * 116}px)`);
-  const showGridScrollHint = !isNarrow && isBelowGridWidth;
-  const conflicts = findConflicts(plannedCourses, activeSem, weekMonday);
+  const gridScrollRef = useRef<HTMLDivElement>(null);
+  const [gridOverflows, setGridOverflows] = useState(false);
+  useEffect(() => {
+    const scroller = gridScrollRef.current;
+    const grid = scroller?.firstElementChild;
+    if (!scroller || !grid) return;
+    const measure = () => setGridOverflows(scroller.scrollWidth > scroller.clientWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(scroller);
+    observer.observe(grid);
+    return () => observer.disconnect();
+  }, [period.provisional]);
+  const gridCanScroll = !isNarrow && gridOverflows;
+  const conflicts = findConflicts(plannedCourses, activeSem, weekMonday, false, startTerm);
+  const transfers = findTightTransfers(plannedCourses, weekMonday, activeSem, startTerm);
+  const hasTightTransfer = (session: Parameters<typeof sameTransferSession>[0]) =>
+    transfers.some(({ to }) => sameTransferSession(to, session));
+
+  const [showCampusRoute, setShowCampusRoute] = useState(false);
   const [swap, setSwap] = useState<Course[] | null>(null);
 
   useEffect(() => {
     setSwap(null);
-    setWeekMonday(defaultTimetableWeek(activeSem));
-  }, [activeSem]);
+    setWeekMonday(defaultTimetableWeek(activeSem, undefined, startTerm));
+  }, [activeSem, startTerm]);
 
   const unscheduledCourses = plannedCourses.filter((course) => !course.schedule || course.schedule.length === 0);
   const offThisWeek = plannedCourses.filter((course) => {
     if (!course.schedule || course.schedule.length === 0) return false;
-    return !course.schedule.some((sess) => sessionMeetsInWeek(sess, weekMonday, activeSem));
+    return !course.schedule.some((sess) => sessionMeetsInWeek(sess, weekMonday, activeSem, startTerm));
   });
 
   const totalCp = plannedCourses.reduce((sum, c) => sum + c.cp, 0);
   let rawHours = 0;
   for (const d of days) {
     const seen = new Set<string>();
-    for (const sess of collectDaySessions(plannedCourses, d, weekMonday, activeSem)) {
+    for (const sess of collectDaySessions(plannedCourses, d, weekMonday, activeSem, startTerm)) {
       const key = `${sess.course.id}|${sess.time}`;
       if (seen.has(key)) continue;
       seen.add(key);
@@ -116,17 +144,17 @@ export function Timetable({
         </h2>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
-            <span className="micro-label">≈ {contactHours}h contact / week · {totalCp} CP</span>
+            <span className="micro-label">{period.provisional ? 'Dates unpublished' : `≈ ${contactHours}h contact / week`} · {totalCp} CP</span>
           </div>
           <div className="segmented" role="group" aria-label="Timetable semester">
-            {SEMESTERS.map((s) => (
+            {semestersFor(startTerm).map((s) => (
               <button
                 key={s.id}
                 onClick={() => setActiveSem(s.id as SemesterId)}
                 aria-pressed={activeSem === s.id}
                 className={activeSem === s.id ? 'is-active' : undefined}
               >
-                {s.title.split('·')[0].trim() || s.id.toUpperCase()}
+                {startTerm === DEFAULT_START_TERM ? s.title.split('·')[0].trim() : s.title}
               </button>
             ))}
           </div>
@@ -144,7 +172,7 @@ export function Timetable({
             type="button"
             className="btn btn--ghost"
             onClick={onExportSemester}
-            disabled={plannedCourses.length === 0}
+            disabled={plannedCourses.length === 0 || period.provisional}
             title="Download this semester only as a calendar file"
           >
             Export Sem {activeSem.slice(1)} (.ics)
@@ -152,6 +180,7 @@ export function Timetable({
         </div>
       </div>
 
+      {period.provisional ? <p role="note">Provisional term: teaching dates are unpublished. The weekly grid and semester calendar are unavailable.</p> : <>
       <AssessmentsPanel courses={plannedCourses} semester={activeSem} />
 
       <div className="timetable-weeknav" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
@@ -174,7 +203,7 @@ export function Timetable({
           <ChevronRight size={15} />
         </button>
         <span className="micro" style={{ margin: 0 }}>{formatWeekLabel(weekMonday)}</span>
-        <button type="button" className="btn btn--ghost" onClick={() => setWeekMonday(defaultTimetableWeek(activeSem))}>
+        <button type="button" className="btn btn--ghost" onClick={() => setWeekMonday(defaultTimetableWeek(activeSem, undefined, startTerm))}>
           Reset week
         </button>
       </div>
@@ -243,11 +272,29 @@ export function Timetable({
         </div>
       )}
 
-      {swap && <SwapPreview plan={plan} sem={activeSem} participants={swap} shortlist={shortlist}
+      {transfers.length > 0 && (
+        <section aria-labelledby="timetable-transfers-title" style={{
+          marginBottom: 16, padding: '12px 16px', border: '1px dashed var(--warn)', borderRadius: 10,
+        }}>
+          <h3 id="timetable-transfers-title">Tight campus transfers</h3>
+          <p className="micro">Estimated straight-line walking time at {TRANSFER_WALKING_KMH} km/h.
+            Actual routes may take longer. These are not timetable clashes.</p>
+          <ul style={{ margin: 0, paddingLeft: 18 }}>
+            {transfers.map(({ day, from, to, gapMinutes, walkingMinutes }, i) => (
+              <li key={i}><strong>{day}</strong>: {from.course.title} ({from.room}) → {to.course.title} ({to.room}).
+                {' '}{gapMinutes} min between classes; estimated walk {walkingMinutes} min.</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {swap && <OptionalPanel name="Swap preview" onClose={() => setSwap(null)} allowOffline>
+        <SwapPreview plan={plan} sem={activeSem} participants={swap} shortlist={shortlist}
         onClose={() => setSwap(null)} onApply={(id, choice) => {
           onApplySwap(activeSem, id, choice);
           setSwap(null);
-        }} />}
+        }} />
+      </OptionalPanel>}
 
       <div style={{ display: 'flex', gap: '16px', marginBottom: '16px', flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -278,30 +325,46 @@ export function Timetable({
         </div>
       </div>
 
-      {activeSem !== 's1' && (
+      {(activeSem !== 's1' || startTerm !== DEFAULT_START_TERM) && (
         <div style={{ marginBottom: 16, padding: '12px 14px', borderRadius: 10, background: 'var(--warn-bg)', borderLeft: '3px solid var(--warn)', color: 'var(--text-secondary)', fontSize: 12.5, lineHeight: 1.5 }}>
-          <strong style={{ color: 'var(--warn)' }}>Provisional timetable.</strong> Spring 2027 and later offerings and
-          meeting times have not yet been audited against the live VV semester. Treat this as a planning sketch and
-          recheck it before enrollment.
+          <strong style={{ color: 'var(--warn)' }}>Provisional timetable.</strong>{' '}
+          {startTerm === DEFAULT_START_TERM
+            ? 'Fall 2027 and later offerings and meeting times have not yet been audited against the live VV semester. Treat this as a planning sketch and recheck it before enrollment.'
+            : 'The course catalogue can contain archived schedules. Confirm course meetings for your selected term in the official listing.'}
         </div>
       )}
 
-      <Suspense
-        fallback={
-          <div className="campus-route" aria-label="Loading campus map">
-            <p className="micro" style={{ margin: 0 }}>Loading campus map…</p>
-          </div>
-        }
-      >
-        <CampusRoutePlanner courses={plannedCourses} weekMonday={weekMonday} semester={activeSem} />
-      </Suspense>
+      <div style={{ marginBottom: 12 }}>
+        <button
+          type="button"
+          className="btn btn--ghost"
+          aria-expanded={showCampusRoute}
+          aria-controls="campus-route-panel"
+          onClick={() => setShowCampusRoute((open) => !open)}
+        >
+          {showCampusRoute ? 'Hide campus map and route' : 'Show campus map and route'}
+        </button>
+      </div>
+      <div id="campus-route-panel" hidden={!showCampusRoute}>
+        {showCampusRoute && (
+          <OptionalPanel name="Campus map">
+            <CampusRoutePlanner courses={plannedCourses} weekMonday={weekMonday} semester={activeSem} />
+          </OptionalPanel>
+        )}
+      </div>
 
-      {showGridScrollHint && (
+      {gridCanScroll && (
         <p className="micro-label" aria-hidden="true" style={{ margin: '0 0 6px', textAlign: 'right' }}>
           scroll →
         </p>
       )}
-      <div className="timetable-scroll">
+      <div
+        ref={gridScrollRef}
+        className="timetable-scroll"
+        role={gridCanScroll ? 'region' : undefined}
+        aria-label={gridCanScroll ? 'Weekly timetable grid' : undefined}
+        tabIndex={gridCanScroll ? 0 : undefined}
+      >
       <div className="timetable-grid" style={{ display: 'grid', gridTemplateColumns: `60px repeat(${days.length}, 1fr)`, minWidth: weekendGridWidth, background: 'var(--border-subtle)', border: '1px solid var(--border-subtle)', borderRadius: '12px', overflow: 'hidden' }}>
         <div style={{ background: 'var(--bg-secondary)', padding: '12px' }} />
         {days.map((d) => (
@@ -323,7 +386,7 @@ export function Timetable({
         </div>
 
         {days.map((d) => {
-          const sessions = collectDaySessions(plannedCourses, d, weekMonday, activeSem);
+          const sessions = collectDaySessions(plannedCourses, d, weekMonday, activeSem, startTerm);
           const columns = assignColumns(sessions);
 
           return (
@@ -359,6 +422,7 @@ export function Timetable({
                 const width = widthPercent - (colCount > 1 ? 2 : 0);
                 const isConflict = colCount > 1;
                 const mandatory = isMandatoryAttendance(sess.course);
+                const kindLabel = sessionKindLabel(sess.kind);
 
                 // Clamp visual position into grid but still show off-hours with a hint
                 const visualTop = Math.max(-4, Math.min(top, (HOURS.length - 2) * HOUR_HEIGHT));
@@ -367,7 +431,7 @@ export function Timetable({
                 return (
                   <div
                     key={`${sess.course.id}-${i}`}
-                    title={`${courseFullLabel(sess.course)}\n${sess.time}\n${sess.room}\n${mandatory ? 'MANDATORY' : 'FLEXIBLE'}`}
+                    title={`${courseFullLabel(sess.course)}\n${kindLabel ? `${kindLabel}\n` : ''}${sess.time}\n${sess.room}\n${mandatory ? 'MANDATORY' : 'FLEXIBLE'}`}
                     className={'tt-session' + (isConflict ? ' tt-session--conflict' : '')}
                     style={{
                       top: visualTop + 'px',
@@ -375,25 +439,38 @@ export function Timetable({
                       width: width + '%',
                       height: visualHeight + 'px',
                       borderStyle: mandatory ? 'solid' : 'dashed',
+                      outline: hasTightTransfer(sess) ? '2px dashed var(--warn)' : undefined,
+                      outlineOffset: hasTightTransfer(sess) ? '-2px' : undefined,
                       boxSizing: 'border-box',
                       opacity: sess.start < 8 || sess.end > 19 ? 0.85 : 1,
                     }}
                   >
+                    {onShowDetails && (
+                      <button
+                        type="button"
+                        className="tt-session__details"
+                        aria-label={`Details for ${courseFullLabel(sess.course)}, ${d} ${sess.time}`}
+                        onClick={() => onShowDetails(sess.course)}
+                      />
+                    )}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div
-                          className="mono"
-                          style={{
-                            fontSize: 10,
-                            fontWeight: 700,
-                            color: 'var(--accent-primary)',
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            lineHeight: 1.2,
-                          }}
-                        >
-                          {displayCode(sess.course)}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 4, minWidth: 0 }}>
+                          <div
+                            className="mono"
+                            style={{
+                              fontSize: 10,
+                              fontWeight: 700,
+                              color: 'var(--accent-primary)',
+                              whiteSpace: 'nowrap',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              lineHeight: 1.2,
+                            }}
+                          >
+                            {displayCode(sess.course)}
+                          </div>
+                          {kindLabel && <span className="tt-kind">{kindLabel}</span>}
                         </div>
                         <strong
                           style={{
@@ -457,11 +534,9 @@ export function Timetable({
       </div>
       </div>
 
-      {isNarrow && (
-      <div className="timetable-agenda" aria-label="Day-by-day agenda view">
-        {days.map((d) => {
-          const sessions = collectDaySessions(plannedCourses, d, weekMonday, activeSem);
-          if (sessions.length === 0) return null;
+      {agendaDays.length > 0 && (
+      <section className="timetable-agenda" aria-label="Day-by-day agenda view">
+        {agendaDays.map(({ day: d, sessions }) => {
           return (
             <section key={d} className="timetable-agenda__day">
               <h4 className="timetable-agenda__heading">{d}</h4>
@@ -470,7 +545,11 @@ export function Timetable({
                   <li
                     key={`${sess.course.id}-${i}`}
                     className="timetable-agenda__item"
-                    style={{ borderLeftColor: getModuleColor(creditModule(sess.course)) }}
+                    style={{
+                      borderLeftColor: getModuleColor(creditModule(sess.course)),
+                      outline: hasTightTransfer(sess) ? '2px dashed var(--warn)' : undefined,
+                      outlineOffset: hasTightTransfer(sess) ? '-2px' : undefined,
+                    }}
                   >
                     <div className="timetable-agenda__row">
                       <div className="mono timetable-agenda__time">{sess.time}</div>
@@ -492,13 +571,21 @@ export function Timetable({
                         aria-label={`Details for ${courseFullLabel(sess.course)}`}
                       >
                         <span className="timetable-agenda__code">{displayCode(sess.course)}</span>
+                        {sessionKindLabel(sess.kind) && (
+                          <span className="tt-kind">{sessionKindLabel(sess.kind)}</span>
+                        )}
                         <span className="timetable-agenda__title">{sess.course.title}</span>
                         <span className="timetable-agenda__room">{sess.room}</span>
                         <span className="timetable-agenda__hint">Tap for details</span>
                       </button>
                     ) : (
                       <>
-                        <div className="timetable-agenda__code">{displayCode(sess.course)}</div>
+                        <div className="timetable-agenda__code">
+                          {displayCode(sess.course)}
+                          {sessionKindLabel(sess.kind) && (
+                            <span className="tt-kind">{sessionKindLabel(sess.kind)}</span>
+                          )}
+                        </div>
                         <div className="timetable-agenda__title">{sess.course.title}</div>
                         <div className="timetable-agenda__room">{sess.room}</div>
                       </>
@@ -509,7 +596,7 @@ export function Timetable({
             </section>
           );
         })}
-      </div>
+      </section>
       )}
 
       {(() => {
@@ -564,6 +651,7 @@ export function Timetable({
         </div>
         );
       })()}
+      </>}
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import { useStartTerm } from './startTermContext';
+import { DEFAULT_START_TERM, semestersFor } from './semesterCalendar';
 import { useId, useState } from 'react';
 import { motion } from 'framer-motion';
 import { AlertCircle, BookOpen, CheckCircle2, Info } from 'lucide-react';
@@ -7,13 +9,16 @@ import { getPackRules } from './degrees/registry';
 import { useProgramme } from './programmeContext';
 import { findConflicts, isHardClash } from './conflicts';
 import { getPlacementWarnings } from './offering';
-import { allPlannedCourses } from './planStorage';
+import { allPlannedCourses, type CompletedCourses } from './planStorage';
 import { COVERAGE_POLICY, isStaleWatch, getModuleDiscrepancy } from './coveragePolicy';
 import type { Course, PlanState, SemesterId } from './types';
 import { creditModule, SEMESTER_IDS } from './types';
 import { SEM_LOAD_MAX } from './types';
 import { bucketColor } from './moduleColor';
 import { useMotionPrefs } from './useMotionPrefs';
+import { ContactHours } from './WeeklyContactSummary';
+import { weeklyContactHours } from './contactHours';
+import { mondayOfWeek, parseIsoDate, toIsoDate } from './scheduleDates';
 
 type ConflictPair = {
   sem: SemesterId;
@@ -44,11 +49,9 @@ function ConflictRow({ pair }: { pair: ConflictPair }) {
       >
         {summary}
       </button>
-      {expanded && (
-        <div id={detailId} className="conflict-suggest" role="region" aria-label="Conflict details">
-          {detail}
-        </div>
-      )}
+      <div id={detailId} className="conflict-suggest" role="region" aria-label="Conflict details" hidden={!expanded}>
+        {detail}
+      </div>
     </li>
   );
 }
@@ -59,11 +62,18 @@ export function ProgressPanel({
   plan,
   courses: providedCourses,
   admissionTarget,
+  completed,
+  contactWeeks,
+  onContactWeekChange,
 }: {
   plan: PlanState;
   courses?: Course[];
   admissionTarget: number;
+  completed: CompletedCourses;
+  contactWeeks: Record<SemesterId, Date>;
+  onContactWeekChange: (sem: SemesterId, date: Date) => void;
 }) {
+  const startTerm = useStartTerm();
   const { programmeId, manifest } = useProgramme();
   const packRules = getPackRules(programmeId);
   const motionPrefs = useMotionPrefs();
@@ -74,6 +84,7 @@ export function ProgressPanel({
     packRules,
     admissionTarget,
   );
+  const earned = evaluatePack(courses.filter(({ id }) => completed[id] === true), packRules, admissionTarget).stats;
   const mscTarget = rules.mscTotal.target;
   const grandTarget = rules.grandTotal.target;
 
@@ -85,7 +96,7 @@ export function ProgressPanel({
   const placementIssues: string[] = [];
   for (const sem of SEMESTER_IDS) {
     for (const c of plan[sem]) {
-      const warns = getPlacementWarnings(c, sem as SemesterId).filter((w) => w.level === 'error');
+      const warns = getPlacementWarnings(c, sem, startTerm).filter((w) => w.level === 'error');
       for (const w of warns) {
         placementIssues.push(`${c.title} (${sem}): ${w.message}`);
       }
@@ -93,7 +104,7 @@ export function ProgressPanel({
   }
 
   const allConflicts = SEMESTER_IDS.flatMap((sem) =>
-    findConflicts(plan[sem]).map((pair) => {
+    findConflicts(plan[sem], startTerm === DEFAULT_START_TERM ? undefined : sem, undefined, false, startTerm).map((pair) => {
       return {
         sem,
         ...pair,
@@ -135,13 +146,13 @@ export function ProgressPanel({
       !(c.when || '').toLowerCase().includes('learning contract') &&
       (!c.schedule || c.schedule.length === 0),
   );
-  const hasProvisionalRl = courses.some((c) => c.id === 'ML-78174');
   const hasProvisionalRandomizedAlgorithms = courses.some((c) => c.id === 'M-77777');
   const taughtCourseCp = (semesterCourses: Course[]) => semesterCourses
     .filter((c) => c.type !== 'Admission' && c.module !== 'Thesis')
     .reduce((sum, c) => sum + c.cp, 0);
   const taughtBeforeS4 = (['s1', 's2', 's3'] as SemesterId[])
     .reduce((sum, sem) => sum + taughtCourseCp(plan[sem]), 0);
+  const markedTaught = taughtCourseCp(courses.filter(({ id }) => completed[id] === true));
   const remainingTaughtInS4 = taughtCourseCp(plan.s4);
   const hasThesisInS4 = plan.s4.some((c) => c.id === 'T-THESIS');
 
@@ -166,17 +177,16 @@ export function ProgressPanel({
       </p>
 
       <div style={{ marginBottom: 16, padding: '10px 12px', borderRadius: 8, background: 'var(--warn-bg)', color: 'var(--text-secondary)', fontSize: 12, lineHeight: 1.5 }}>
-        <strong style={{ color: 'var(--warn)' }}>Provisional from Spring 2027 onward.</strong>{' '}
-        Future offerings and timetable slots have not been audited against their live VV semesters. Recheck before
+        <strong style={{ color: 'var(--warn)' }}>Provisional from Fall 2027 onward.</strong>{' '}
+        Offerings and timetable slots from Fall 2027 onward have not been audited against their live VV semesters. Recheck before
         enrollment.
-        {hasProvisionalRl && ' ML-78174 Reinforcement Learning is irregular and must be confirmed.'}
-        {hasProvisionalRandomizedAlgorithms && ' M-77777 Randomized Algorithms is irregular and must be confirmed.'}
+        {hasProvisionalRandomizedAlgorithms && ' M-77777 Randomized Algorithms has no Spring 2027 VV listing; confirm before planning.'}
       </div>
 
       {hasThesisInS4 && (
         <div style={{ marginBottom: 16, padding: '10px 12px', borderRadius: 8, background: 'var(--accent-glow)', color: 'var(--text-secondary)', fontSize: 12, lineHeight: 1.5 }}>
-          <strong style={{ color: 'var(--accent-primary)' }}>Thesis gate:</strong>{' '}
-          {taughtBeforeS4} taught-module CP are complete before Semester 4 (76 CP required to start).
+          <strong>Thesis gate:</strong>{' '}
+          {taughtBeforeS4} taught-module CP are planned before Semester 4. You’ve marked {markedTaught} taught-module CP completed. Starting requires 76 earned taught-module CP and completed Master’s Thesis Prep. Check eligibility with the University.
           {remainingTaughtInS4 > 0
             ? ` Semester 4 contains the remaining ${remainingTaughtInS4} taught-module CP; complete them before the thesis presentation, reaching ${taughtBeforeS4 + remainingTaughtInS4} CP.`
             : ' All taught-module CP are placed before the thesis semester.'}
@@ -189,6 +199,7 @@ export function ProgressPanel({
             key={b.key}
             label={b.label}
             value={b.value}
+            earned={Math.min(earned[b.key] ?? 0, b.kind === 'exact' ? b.target : b.value)}
             target={b.target}
             color={bucketColor(b.key)}
             kind={b.kind}
@@ -196,6 +207,27 @@ export function ProgressPanel({
           />
         ))}
       </div>
+
+      <details style={{ marginTop: 16 }}>
+        <summary>Weekly contact hours</summary>
+        <p className="micro">Scheduled lecture and practical time. Excludes self-study and sessions without times.
+          Undated weekly slots are estimates; overlapping classes both count.</p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+          {semestersFor(startTerm).map(({ id, title, provisional }) => (
+            <section key={id} aria-label={`${title} contact hours`}>
+              {provisional ? <p>{title}: teaching dates unpublished.</p> : <>
+              <label>{title} · Week{' '}
+                <input type="date" value={toIsoDate(contactWeeks[id])} onChange={event => {
+                  const date = parseIsoDate(event.target.value);
+                  if (date) onContactWeekChange(id, mondayOfWeek(date));
+                }} />
+              </label>
+              <ContactHours week={contactWeeks[id]} load={weeklyContactHours(plan[id], contactWeeks[id], id, startTerm)} />
+              </>}
+            </section>
+          ))}
+        </div>
+      </details>
 
       <details style={{ marginTop: '16px', borderTop: '1px solid var(--border-subtle)', paddingTop: '12px' }}>
         <summary
@@ -418,7 +450,7 @@ export function ProgressPanel({
           <strong>Verify VV offering before enrolling</strong>
           <p>
             {staleInPlan.length} course(s) in your plan have VV semester metadata older than{' '}
-            {COVERAGE_POLICY.lastVerified?.date ? 'HS/FS 2026' : 'the current audit window'} (irregular or biennial).
+            {COVERAGE_POLICY.lastVerified?.date ? 'HS 2026 / FS 2027' : 'the current audit window'} (irregular or biennial).
             CP counts still apply; confirm the course runs in your target semester.
           </p>
           <ul>

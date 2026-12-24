@@ -1,0 +1,17 @@
+.course-compare-picker { margin-top: 12px; border: 1px solid var(--border-subtle); border-radius: 8px; padding: 8px; }
+.course-compare-options { display: grid; gap: 4px; max-height: 10rem; overflow-y: auto; margin-bottom: 8px; }
+.course-compare-options label { display: flex; align-items: baseline; gap: 6px; }
+.course-compare-overlay { position: fixed; inset: 0; z-index: 1001; display: grid; place-items: center; padding: 12px; background: rgb(20 12 10 / 60%); }
+.course-compare-dialog { width: min(100%, 66rem); max-height: calc(100dvh - 24px); overflow: auto; display: flex; flex-direction: column; padding: clamp(12px, 3vw, 24px); background: var(--bg-primary); color: var(--text-primary); }
+.course-compare-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.course-compare-dialog select { max-width: 100%; }
+.course-compare-results { min-height: 0; overflow: auto; padding: 2px; scroll-padding-block: 4px; }
+.course-compare-results:focus-visible { outline-offset: -2px; }
+.course-compare-columns { display: grid; grid-template-columns: repeat(var(--course-columns), minmax(0, 1fr)); gap: 12px; }
+.course-compare-card { min-width: 0; border: 1px solid var(--border-strong); border-radius: 10px; padding: 10px; overflow-wrap: anywhere; }
+.course-compare-card dl > div { padding: 6px; border-block-start: 1px solid var(--border-subtle); }
+.course-compare-card dd { margin: 0; white-space: pre-line; }
+.course-compare-card dt { font-weight: 700; }
+.course-compare-card dt small { margin-inline-start: 8px; font-weight: 400; }
+.course-compare-differs { background: var(--glass-hover-bg); }
+@media (max-width: 719px) { .course-compare-columns { grid-template-columns: 1fr; } }

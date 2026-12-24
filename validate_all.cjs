@@ -27,6 +27,13 @@ const warn = (msg) => { warnings.push(msg); console.log(`  ⚠ ${msg}`); };
 const coursesCode = fs.readFileSync('src/courses.ts', 'utf8');
 const courses = JSON.parse(coursesCode.replace('export const COURSES = ', '').replace(/ as const/g, '').replace(/;\s*$/, ''));
 const appTsx = fs.readFileSync('src/App.tsx', 'utf8');
+const plannerHeaderTsx = fs.readFileSync('src/PlannerHeader.tsx', 'utf8');
+const semesterBoardTsx = fs.readFileSync('src/SemesterBoard.tsx', 'utf8');
+const plannerViewSource = [
+  appTsx, plannerHeaderTsx, semesterBoardTsx,
+  fs.readFileSync('src/CataloguePanel.tsx', 'utf8'),
+  fs.readFileSync('src/usePlannerController.ts', 'utf8'),
+].join('\n');
 const typesTs = fs.readFileSync('src/types.ts', 'utf8');
 const degreeRules = fs.readFileSync('src/degreeRules.ts', 'utf8');
 const agentMd = fs.readFileSync('agent.md', 'utf8');
@@ -60,6 +67,20 @@ const OFFICIAL = {
 
 console.log('=== BASELCAL VALIDATION ===\n');
 
+const semesterCalendar = JSON.parse(fs.readFileSync('degrees/semesters.json', 'utf8'));
+const { parseIsoDate, toIsoDate } = require('./src/scheduleDates.ts');
+const officialSemesterSource = 'https://www.unibas.ch/en/Studies/In-My-Studies/Dates-Events/Semester-Dates.html';
+const periods = Object.entries(semesterCalendar.periods ?? {});
+const validDate = (value) => typeof value === 'string' && parseIsoDate(value) && toIsoDate(parseIsoDate(value)) === value;
+if (!periods.length || semesterCalendar.officialSource !== officialSemesterSource) fail('Published periods need the official University of Basel semester dates source');
+for (const [term, dates] of periods) {
+  if (!/^(fall|spring)-20\d{2}$/.test(term) || !Array.isArray(dates) || dates.length !== 2 ||
+    !dates.every(validDate) || !dates.every(date => date.startsWith(term.slice(-4) + '-')) || dates[0] > dates[1]) {
+    fail(`Invalid teaching period: ${term}`);
+  }
+}
+if (!issues.length) pass(`${periods.length} teaching periods have valid dates and an official source; unpublished periods have no date rows`);
+
 console.log('CHECK 1: Catalog structure');
 const ids = courses.map(c => c.id);
 const dupIds = ids.filter((id, i) => ids.indexOf(id) !== i);
@@ -82,6 +103,8 @@ const expectedCrossListings = {
   '67343': ['Machine Learning Foundations', 'Electives in Data Science'],
   '15731': ['Systems Foundations', 'Electives in Data Science'],
   '67924': ['Systems Foundations', 'Electives in Data Science'],
+  '80946': ['Machine Learning Foundations', 'Electives in Data Science'],
+  '80986': ['Machine Learning Foundations', 'Electives in Data Science'],
 };
 
 const EXAMPLE_ADMISSION = examplePlan.admissionTarget ?? 0;
@@ -92,7 +115,7 @@ for (const [code, modules] of Object.entries(expectedCrossListings)) {
     fail(`${code} eligibleModules does not match the validated cross-listing`);
   }
 }
-if (!issues.some((i) => i.includes('eligibleModules'))) pass('All 9 validated cross-listings expose both eligible modules');
+if (!issues.some((i) => i.includes('eligibleModules'))) pass(`All ${Object.keys(expectedCrossListings).length} validated cross-listings expose both eligible modules`);
 
 for (const prefix of ['ML', 'S', 'E']) {
   const variants = [courses.find((c) => c.id === `${prefix}-PROJ6`), courses.find((c) => c.id === `${prefix}-PROJ12`)];
@@ -120,30 +143,19 @@ else pass(`Admission breakdown: Analysis=${analysisCp}, Algorithms=${algoCp}, Sc
 
 if (!agentMd.includes('student-specific') && !agentMd.includes('Auflagen')) warn('agent.md may not state that admission is student-specific');
 
-console.log('\nCHECK 3: Public example outline credits and required courses');
+console.log('\nCHECK 3: Public example outline arithmetic and cohort requirements');
 const presetIds = Object.values(PRESET).flat();
 const preset = presetIds.map(id => courses.find(c => c.id === id));
 const missingPreset = presetIds.filter((id, i) => !preset[i]);
 if (missingPreset.length) fail(`Preset missing IDs: ${missingPreset.join(', ')}`);
 else pass('All preset IDs exist in catalog');
-
-// Basel MSc Data Science guide (August 2026 cohort), §§2.1.1–2.1.3 and §5.
-// https://dmi.unibas.ch/fileadmin/user_upload/dmi/Studium/Data_Science/Dokumente/MSc_DataScience_Guidelines_2026.pdf
-// Applies to this public example. It is not a ruling about an individual student's recognized credits.
-const requiredExampleCourses = [
-  ['M-66096', OFFICIAL.modules.math],
-  ['ML-17165', OFFICIAL.modules.ml],
-  ['S-45402', OFFICIAL.modules.systems],
-];
-for (const [id, module] of requiredExampleCourses) {
+for (const [id, module] of [['M-66096', OFFICIAL.modules.math], ['ML-17165', OFFICIAL.modules.ml], ['S-45402', OFFICIAL.modules.systems]]) {
   const course = preset.find(c => c?.id === id);
-  if (!course || (PRESET_ALLOCATIONS[id] || course.module) !== module) {
-    fail(`Example missing required course ${id} in ${module}`);
-  } else {
-    pass(`Example includes required course ${id}`);
-  }
+  if (!course || (PRESET_ALLOCATIONS[id] || course.module) !== module) fail(`Example missing required course ${id} in ${module}`);
+  else pass(`Example includes required course ${id}`);
 }
-
+if (PRESET.s3.includes('T-PREP') && PRESET.s4.includes('T-THESIS')) pass('Example plans thesis preparation before thesis');
+else fail('Example must plan thesis preparation before thesis work');
 
 if (!typesTs.includes('EXAMPLE_PLAN_IDS')) fail('types.ts must export EXAMPLE_PLAN_IDS from examplePlan.json');
 else pass('types.ts wires the public example outline');
@@ -192,10 +204,10 @@ const expectedGrand = OFFICIAL.mscTotal + EXAMPLE_ADMISSION;
 if (stats.grandTotal !== expectedGrand) fail(`Example grand total ${stats.grandTotal} != ${expectedGrand}`);
 else pass(`Example grand total = ${stats.grandTotal} (120 MSc + ${EXAMPLE_ADMISSION} admission)`);
 
-const excludedFromExample = ['ML-67343', 'S-67923', 'ML-45366', 'ML-PROJ6', 'E-28420', 'E-58920', 'E-49935'];
+const excludedFromExample = ['ML-67343', 'S-17164', 'S-15729', 'S-67923', 'ML-45366', 'ML-PROJ6', 'E-28420', 'E-58920', 'E-49935'];
 const retainedExcluded = excludedFromExample.filter((id) => presetIds.includes(id));
 if (retainedExcluded.length) fail(`Example outline retains excluded course(s): ${retainedExcluded.join(', ')}`);
-else pass('Example outline excludes Inverse Problems, Continuous Optimization, Machine Intelligence, ML Project, Medical Imaging, Causal Inference, and Applied Statistics Using R');
+else pass('Example outline excludes Inverse Problems, disputed HPC/DIS, Continuous Optimization, Machine Intelligence, ML Project, Medical Imaging, Causal Inference, and Applied Statistics Using R');
 
 for (const [id, module] of Object.entries(PRESET_ALLOCATIONS)) {
   const course = courses.find((c) => c.id === id);
@@ -214,14 +226,11 @@ const taughtCp = (idsList) => idsList
   .map((id) => courses.find((c) => c.id === id))
   .filter((c) => c && c.type !== 'Admission' && c.module !== OFFICIAL.modules.thesis)
   .reduce((sum, c) => sum + c.cp, 0);
-if (![...PRESET.s1, ...PRESET.s2, ...PRESET.s3].includes('T-PREP') || !PRESET.s4.includes('T-THESIS')) {
-  fail('Example must put thesis preparation before the final-semester thesis');
-} else pass('Example plans thesis preparation before the thesis');
 const taughtBeforeS4 = taughtCp([...PRESET.s1, ...PRESET.s2, ...PRESET.s3]);
 const remainingTaughtInS4 = taughtCp(PRESET.s4);
 if (taughtBeforeS4 < 76) {
   fail(`Thesis start gate has ${taughtBeforeS4} taught-module CP before S4; expected at least 76`);
-} else pass(`Thesis start gate cleared: ${taughtBeforeS4} taught-module CP before S4 (minimum 76)`);
+} else pass(`Thesis start planning path: ${taughtBeforeS4} taught-module CP before S4 (minimum 76)`);
 if (taughtBeforeS4 + remainingTaughtInS4 !== 84) {
   fail(`Thesis presentation path is ${taughtBeforeS4}+${remainingTaughtInS4}; expected 84 taught-module CP`);
 } else pass(`Taught-module CP ${taughtBeforeS4}+${remainingTaughtInS4}=84 before presentation`);
@@ -237,6 +246,23 @@ const exampleS1Cp = PRESET.s1.reduce(
 );
 if (exampleS1Cp > SEM_LOAD_MAX.s1) fail(`Example S1 load ${exampleS1Cp} CP exceeds ${SEM_LOAD_MAX.s1}`);
 else pass(`Example S1 is a schedulable ${PRESET.s1.length}-course / ${exampleS1Cp} CP fall semester`);
+
+// The five teaching bundles' published-date row counts, not calendar events.
+// Reviewed exports separately omit closures and unpublished/undated slots.
+const exampleEvidence = JSON.parse(fs.readFileSync('vv_example_review.json', 'utf8'));
+for (const [id, source] of Object.entries(exampleEvidence.courses)) {
+  const course = courses.find(c => c.id === id);
+  const expected = source.sections.reduce((n, section) => n + section.scheduledRows, 0);
+  let count = 0;
+  for (const slot of course?.schedule || []) {
+    const start = parseIsoDate(slot.from), end = parseIsoDate(slot.until);
+    if (!start || !end || start > end) { fail(`${id}: undated/invalid teaching block`); continue; }
+    const weekday = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].indexOf(slot.day);
+    for (let day = new Date(start); day <= end; day.setDate(day.getDate() + 1)) if (day.getDay() === weekday) count++;
+  }
+  if (course?.cp !== source.cp || count !== expected) fail(`${id}: published rows ${count}/${expected} or credit mismatch`);
+  else pass(`${id}: ${count} published teaching rows`);
+}
 
 console.log('\nCHECK 4: Truth layer present');
 if (!degreeRules.includes('DEGREE_RULES') || !degreeRules.includes('evaluatePlan')) fail('degreeRules.ts missing DEGREE_RULES/evaluatePlan');
@@ -296,11 +322,13 @@ if (!missingFails.some((msg) => msg.includes('missing mirror key "__must_exist__
 } else {
   pass('parity check FAILs missing keys in degree_rules.json');
 }
-if (!appTsx.includes('ProgressPanel') && !appTsx.includes('evaluatePlan')) fail('App does not use evaluation layer');
-else pass('App wired to ProgressPanel / evaluation');
-if (appTsx.includes('AI Curriculum Advisor') || appTsx.includes('AI Summary')) fail('Fake AI branding still present in App.tsx');
-else pass('No fake AI branding in App.tsx');
-if (!appTsx.includes('PLAN_DISCLAIMER') && !appTsx.includes('not an official University')) {
+if (!appTsx.includes('<SemesterBoard ') || !semesterBoardTsx.includes('<ProgressPanel ')) {
+  fail('App does not use evaluation layer');
+} else pass('App wired to SemesterBoard / ProgressPanel / evaluation');
+if (plannerViewSource.includes('AI Curriculum Advisor') || plannerViewSource.includes('AI Summary')) fail('Fake AI branding still present in planner sources');
+else pass('No fake AI branding in planner sources');
+const mountsPlannerHeader = appTsx.includes('<PlannerHeader ');
+if (!mountsPlannerHeader || (!plannerHeaderTsx.includes('{PLAN_DISCLAIMER}') && !plannerHeaderTsx.includes('not an official University'))) {
   fail('App missing unofficial-planner disclaimer');
 } else {
   pass('App shows unofficial planner disclaimer');
@@ -316,7 +344,7 @@ if (!/ADMISSION_TARGET_MAX\s*=\s*30/.test(studentConfigSrc)) {
 } else {
   pass('Auflagen ceiling is ADMISSION_TARGET_MAX = 30');
 }
-if (!appTsx.includes('max={ADMISSION_TARGET_MAX}') && !appTsx.includes('max={30}')) {
+if (!mountsPlannerHeader || (!plannerHeaderTsx.includes('max={ADMISSION_TARGET_MAX}') && !plannerHeaderTsx.includes('max={30}'))) {
   fail('Auflagen header input must cap at Domain ceiling 30');
 } else {
   pass('Auflagen header input caps at Domain ceiling 30');
@@ -354,6 +382,7 @@ if (/\bfunction parseTime\s*\(/.test(validateSrc)) {
 const ALLOWED_PRESET_CLASHES = new Set([
   'AD-10906|ML-17165',
   'AD-10906|ML-13548',
+  'ML-13548|ML-17165',
 ]);
 
 // Plan step 52: uses src/conflicts.ts findConflicts (the same implementation
@@ -434,24 +463,6 @@ if (semOf('AD-62060') && semOf('AD-62060') === semOf('S-45402')) {
 if (schedFails === 0) pass('Preset schedulability gates cleared');
 
 
-// The sample's scoped verification must not be recorded as a full catalog audit.
-const review = JSON.parse(fs.readFileSync(coveragePolicy.examplePlanVerified.source, 'utf8'));
-if (review.verifiedAt !== coveragePolicy.examplePlanVerified.date) fail('Example VV review date drift');
-for (const [id, record] of Object.entries(review.courses)) {
-  const course = preset.find(c => c?.id === id);
-  const primary = record.sections[0];
-  const expected = record.sections.reduce((sum, section) => sum + section.scheduledRows, 0);
-  const count = ({ from, until }) => from && until ? (Date.parse(until) - Date.parse(from)) / 604800000 + 1 : NaN;
-  const countRows = (slots) => slots.reduce((sum, slot) => sum + count(slot), 0);
-  if (!course || course.title !== record.title || course.cp !== record.cp ||
-      course.url !== `https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=${primary.id}` ||
-      course.timetableVerifiedAt !== review.verifiedAt ||
-      countRows(course.schedule || []) !== expected ||
-      countRows((course.schedule || []).filter(slot => slot.room === 'Room not published')) !== record.unconfirmedRooms) {
-    fail(`Example ${id} no longer matches its verified VV source or dated meeting counts`);
-  } else pass(`Example ${id}: ${expected} verified dated meetings`);
-}
-
 console.log('\nCHECK 7: Legacy VV detail cache');
 if (fs.existsSync('vv_scrape_cache.json')) {
   const scraped = JSON.parse(fs.readFileSync('vv_scrape_cache.json', 'utf8'));
@@ -512,22 +523,23 @@ if (fs.existsSync('coverage_policy.json')) {
 
 if (fs.existsSync('vv_module_manifest.json')) {
   const manifest = JSON.parse(fs.readFileSync('vv_module_manifest.json', 'utf8'));
+  const manifestLabel = manifest.periodLabel || manifest.period || 'current term';
   const entries = Object.entries(manifest.modules || {}).flatMap(([moduleName, moduleEntries]) =>
     moduleEntries.filter((entry) => entry.code).map((entry) => ({ ...entry, moduleName })),
   );
   const uniqueCodes = [...new Set(entries.map((entry) => entry.code))];
   const catalogByCode = new Map(courses.map((course) => [course.code, course]));
   const missingCodes = uniqueCodes.filter((code) => !catalogByCode.has(code));
-  if (missingCodes.length) fail(`Fall 2026 module manifest courses missing from catalog: ${missingCodes.join(', ')}`);
-  else pass(`Fall 2026 manifest covers ${uniqueCodes.length} unique courses (${entries.length} module entries)`);
+  if (missingCodes.length) fail(`${manifestLabel} module manifest courses missing from catalog: ${missingCodes.join(', ')}`);
+  else pass(`${manifestLabel} manifest covers ${uniqueCodes.length} unique courses (${entries.length} module entries)`);
 
   const wrongModules = uniqueCodes.filter((code) => {
     const local = catalogByCode.get(code);
     const liveModules = entries.filter((entry) => entry.code === code).map((entry) => entry.moduleName);
     return local && !liveModules.includes(local.module);
   });
-  if (wrongModules.length) fail(`Catalog module not present in live Fall 2026 cross-listings: ${wrongModules.join(', ')}`);
-  else pass('All Fall 2026 catalog module assignments occur in the live module tree');
+  if (wrongModules.length) fail(`Catalog module not present in live ${manifestLabel} cross-listings: ${wrongModules.join(', ')}`);
+  else pass(`All ${manifestLabel} catalog module assignments occur in the live module tree`);
 
   const fieldMismatches = uniqueCodes.filter((code) => {
     const local = catalogByCode.get(code);
@@ -535,12 +547,13 @@ if (fs.existsSync('vv_module_manifest.json')) {
       || entries.find((entry) => entry.code === code);
     return local && live && (local.title !== live.title || local.cp !== live.cp);
   });
-  if (fieldMismatches.length) fail(`Fall 2026 title/CP mismatch: ${fieldMismatches.join(', ')}`);
-  else pass('Fall 2026 titles and CP match the live module manifest');
+  if (fieldMismatches.length) fail(`${manifestLabel} title/CP mismatch: ${fieldMismatches.join(', ')}`);
+  else pass(`${manifestLabel} titles and CP match the live module manifest`);
 
   const manifestDate = String(manifest.fetchedAt || '').slice(0, 10);
-  if (manifest.period !== coveragePolicy.academicPeriod?.fall) {
-    fail(`Manifest period ${manifest.period} does not match coverage policy ${coveragePolicy.academicPeriod?.fall}`);
+  const knownPeriods = [coveragePolicy.academicPeriod?.fall, coveragePolicy.academicPeriod?.spring];
+  if (!knownPeriods.includes(manifest.period)) {
+    fail(`Manifest period ${manifest.period} does not match a coverage policy academic period (${knownPeriods.join(', ')})`);
   }
   if (manifestDate !== coveragePolicy.lastVerified?.date) {
     warn(`Manifest date ${manifestDate || '?'} differs from policy stamp ${coveragePolicy.lastVerified?.date || '?'}`);

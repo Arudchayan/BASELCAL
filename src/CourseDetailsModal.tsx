@@ -1,3 +1,6 @@
+import { useStartTerm } from './startTermContext';
+import { PrerequisiteHints } from './PrerequisiteHints';
+import type { PrerequisiteHint } from './prerequisites';
 import { useRef, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AlertCircle, BookOpen, Calendar, CheckCircle2, Maximize2, X, Zap } from 'lucide-react';
@@ -5,15 +8,22 @@ import { getModuleDiscrepancy } from './coveragePolicy';
 import { isStaleWatch } from './coveragePolicy';
 import { isMandatoryAttendance, WEEKEND_DAYS } from './conflicts';
 import { parseOffering } from './offering';
-import { creditModule, eligibleModulesFor, type Course } from './types';
+import { creditModule, eligibleModulesFor, type Course, type SemesterId } from './types';
+import { academicPrerequisitesFor, registrationListingTerm, registrationNoteFor } from './registrationNotes';
 import { useFocusTrap } from './useFocusTrap';
 import { useMotionPrefs } from './useMotionPrefs';
 
-export function CourseDetailsModal({ course, onClose, timetableChanges }: {
+export function CourseDetailsModal({ course, plannedSemester, onClose, timetableChanges, completed, onToggleCompleted, prerequisiteHints, onDismissPrerequisites }: {
   course: Course;
+  plannedSemester?: SemesterId;
   onClose: () => void;
   timetableChanges?: ReactNode;
+  completed?: boolean;
+  prerequisiteHints?: PrerequisiteHint[];
+  onDismissPrerequisites?: () => void;
+  onToggleCompleted?: () => void;
 }) {
+  const startTerm = useStartTerm();
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const motionPrefs = useMotionPrefs();
@@ -21,6 +31,11 @@ export function CourseDetailsModal({ course, onClose, timetableChanges }: {
 
   if (!course) return null;
 
+  const prerequisites = academicPrerequisitesFor(course);
+  const registration = registrationNoteFor(course, plannedSemester, startTerm);
+  const officialHref = registration?.url ?? course.url;
+  const listing = !registration && registrationListingTerm(course);
+  const officialLabel = listing ? `Open ${listing} listing` : 'Open official course page';
   const discrepancy = getModuleDiscrepancy(course.id);
   const offering = parseOffering(course.when);
   const missingField = 'Not specified — verify VV';
@@ -154,7 +169,7 @@ export function CourseDetailsModal({ course, onClose, timetableChanges }: {
                     lineHeight: 1.45,
                   }}
                 >
-                  Stale/irregular offering — VV semester not HS/FS 2026 (when: {course.when || missingField}) — verify
+                  Stale/irregular offering — VV semester not HS 2026 / FS 2027 (when: {course.when || missingField}) — verify
                   current VV before enrolling.
                 </div>
               )}
@@ -183,6 +198,9 @@ export function CourseDetailsModal({ course, onClose, timetableChanges }: {
 
           <div
             className="details-body"
+            role="region"
+            aria-label="Course information"
+            tabIndex={0}
             style={{
               flex: 1,
               overflowY: 'auto',
@@ -362,7 +380,7 @@ export function CourseDetailsModal({ course, onClose, timetableChanges }: {
                   padding: '4px 8px',
                   borderRadius: '12px',
                   background: mandatoryAttendance ? 'var(--accent-glow)' : 'var(--bg-tertiary)',
-                  color: mandatoryAttendance ? 'var(--accent-primary)' : 'var(--text-secondary)',
+                  color: mandatoryAttendance ? 'var(--text-primary)' : 'var(--text-secondary)',
                   border: mandatoryAttendance ? '1px solid var(--accent-primary)' : '1px solid transparent',
                 }}
               >
@@ -415,7 +433,12 @@ export function CourseDetailsModal({ course, onClose, timetableChanges }: {
                       >
                         <div style={{ fontWeight: 600, width: '90px' }}>{sess.day}</div>
                         <div className="num" style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--accent-primary)' }}>{sess.time}</div>
-                        <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{sess.room}</div>
+                        <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                          {sess.room}
+                          {sess.from && sess.until && (
+                            <div className="num">{sess.from === sess.until ? sess.from : `${sess.from} – ${sess.until}`}</div>
+                          )}
+                        </div>
                       </li>
                     ))}
                   </ul>
@@ -426,7 +449,13 @@ export function CourseDetailsModal({ course, onClose, timetableChanges }: {
                 )}
             </div>
 
-            {timetableChanges}
+            {onToggleCompleted && (
+            <button type="button" className="btn btn--ghost" aria-pressed={completed}
+              aria-label={`Completed: ${course.title}`} onClick={onToggleCompleted}>
+              {completed && <span aria-hidden="true">✓ </span>}Completed
+            </button>
+          )}
+          {timetableChanges}
 
             <div>
                 <strong
@@ -465,15 +494,15 @@ export function CourseDetailsModal({ course, onClose, timetableChanges }: {
 
             <div
               style={{
-                background: course.prerequisites ? 'var(--bad-bg)' : 'transparent',
-                border: course.prerequisites ? '1px solid var(--bad)' : '1px solid var(--border-subtle)',
+                background: prerequisites ? 'var(--bad-bg)' : 'transparent',
+                border: prerequisites ? '1px solid var(--bad)' : '1px solid var(--border-subtle)',
                 padding: '16px',
                 borderRadius: '10px',
               }}
             >
               <strong
                 style={{
-                  color: course.prerequisites ? 'var(--bad)' : 'var(--text-muted)',
+                  color: prerequisites ? 'var(--bad)' : 'var(--text-muted)',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '6px',
@@ -484,23 +513,35 @@ export function CourseDetailsModal({ course, onClose, timetableChanges }: {
                   letterSpacing: '0.08em',
                 }}
               >
-                <AlertCircle size={13} color={course.prerequisites ? 'var(--bad)' : 'var(--text-muted)'} /> Prerequisites
+                <AlertCircle size={13} color={prerequisites ? 'var(--bad)' : 'var(--text-muted)'} /> Prerequisites
               </strong>
               <div
                 style={{
                   fontSize: '14px',
-                  color: course.prerequisites ? 'var(--text-secondary)' : 'var(--text-muted)',
+                  color: prerequisites ? 'var(--text-secondary)' : 'var(--text-muted)',
                   lineHeight: 1.6,
-                  fontStyle: course.prerequisites ? 'normal' : 'italic',
+                  fontStyle: prerequisites ? 'normal' : 'italic',
                 }}
               >
-                {course.prerequisites || missingField}
+                {prerequisites || missingField}
               </div>
+              <PrerequisiteHints hints={prerequisiteHints} onDismiss={onDismissPrerequisites} />
             </div>
 
-            {course.url ? (
+            {registration && (
+              <section aria-label="Registration note" style={{ padding: '16px', border: '1px solid var(--border-subtle)', borderRadius: 10 }}>
+                <strong>Registration note</strong>
+                <p style={{ marginBottom: 0 }}>
+                  {registration.section} · {registration.term}: {registration.cap} places, {registration.allocation}.
+                  {'firstMeeting' in registration && <> To confirm registration, attend the first meeting on <time dateTime={registration.firstMeeting}>{registration.firstMeetingLabel}</time>. The official listing explains what to do if you cannot attend for an urgent reason.</>}{' '}
+                  Planning this course does not register you or show whether places are available.
+                </p>
+              </section>
+            )}
+
+            {officialHref ? (
               <a
-                href={course.url}
+                href={officialHref}
                 target="_blank"
                 rel="noreferrer"
                 style={{
@@ -513,7 +554,7 @@ export function CourseDetailsModal({ course, onClose, timetableChanges }: {
                   fontWeight: 'bold',
                 }}
               >
-                Open official course page <Maximize2 size={16} />
+                {officialLabel} <Maximize2 size={16} />
               </a>
             ) : (
               <div style={{ marginTop: 'auto', fontSize: '14px', color: 'var(--text-muted)', fontStyle: 'italic' }}>

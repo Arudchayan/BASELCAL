@@ -18,7 +18,18 @@
           "id": "302803",
           "section": "79161-02",
           "scheduledRows": 13,
-          "undated": false
+          "undated": false,
+          "source": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=302803",
+          "schedule": [
+            {
+              "day": "Monday",
+              "time": "14:15 - 16:00",
+              "room": "Kollegienhaus, Seminarraum 212",
+              "from": "2026-09-21",
+              "until": "2026-12-14",
+              "kind": "practical"
+            }
+          ]
         }
       ],
       "unconfirmedRooms": 0
@@ -58,7 +69,34 @@
           "id": "306403",
           "section": "15728-02",
           "scheduledRows": 13,
-          "undated": false
+          "undated": false,
+          "source": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306403",
+          "schedule": [
+            {
+              "day": "Monday",
+              "time": "14:15 - 15:00",
+              "room": "Spiegelgasse 1, Seminarraum U1.001",
+              "from": "2027-02-22",
+              "until": "2027-03-22",
+              "kind": "practical"
+            },
+            {
+              "day": "Monday",
+              "time": "14:15 - 15:00",
+              "room": "Spiegelgasse 1, Seminarraum U1.001",
+              "from": "2027-04-05",
+              "until": "2027-05-10",
+              "kind": "practical"
+            },
+            {
+              "day": "Monday",
+              "time": "14:15 - 15:00",
+              "room": "Spiegelgasse 1, Seminarraum U1.001",
+              "from": "2027-05-24",
+              "until": "2027-05-31",
+              "kind": "practical"
+            }
+          ]
         }
       ],
       "unconfirmedRooms": 0
@@ -92,10 +130,22 @@
           "id": "305500",
           "section": "45402-02",
           "scheduledRows": 14,
-          "undated": false
+          "undated": false,
+          "source": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=305500",
+          "schedule": [
+            {
+              "day": "Tuesday",
+              "time": "10:15 - 12:00",
+              "room": "Pharmazentrum, Seminarraum U1075",
+              "from": "2026-09-15",
+              "until": "2026-12-15",
+              "kind": "practical"
+            }
+          ]
         }
       ],
       "unconfirmedRooms": 0
     }
-  }
+  },
+  "note": "Published row counts originally verified 2026-12-12; linked practicals rechecked by independent reviewer 2026-12-24, Networks and Multimedia public VV cross-check. Scoped evidence is not a refreshed full catalog scrape."
 }

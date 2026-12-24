@@ -1,8 +1,6 @@
 # BaselCal — maintainer notes
 
-Last verified: 2026-09-08
-
-Public outline and cohort requirements checked: 2026-12-12.
+Last verified: 2026-12-21
 
 BaselCal is a React + Vite + TypeScript app for planning and **validating** University of Basel MSc curricula against official credit rules. **Phase 1** adds a multi-degree pack foundation; only **Data Science** is fully enabled. The header switcher lists Computer Science and Mathematics as **Coming soon**.
 
@@ -40,9 +38,8 @@ Admission courses in the catalog (Analysis, Algorithms & Data Structures, Scient
 Master’s-only mix (no AD-* Auflagen courses) with schedulability gates (`npm run validate` CHECK 6):
 
 - Public sample is **not** a personal enrollment. Admission target is **0**.
-- The August 2026 cohort outline includes Mathematics of Data Science (`M-66096`), Machine Learning (`ML-17165`), and Foundations of Distributed Systems (`S-45402`). Thesis preparation precedes thesis work; 80 CP are planned before S4, not presumed earned.
-- Planned credits and published slots are not enrolment or thesis eligibility. Fall 2027, Spring 2028, and learning contracts must still be confirmed.
-- The example does not rely on HPC (17164) or Distributed Information Systems (15729): the 2027 VV lists 6 CP each, while the August 2026 programme guide lists 4. Confirm degree credit before using either in an actual plan.
+- The August 2026 cohort outline includes M-66096, ML-17165 and S-45402. The 31/24/31/34 CP placement plans 80 taught CP before S4; thesis preparation, earned credits and approved contracts remain separate requirements.
+- Uses Multimedia Retrieval and Computer Networks rather than HPC 17164 and DIS 15729 (the guide and VV disagree on those credits). Fall 2027 onward and irregular offerings remain unconfirmed; reviewed calendar previews omit unconfirmed dates.
 
 ## Domain rules
 
@@ -61,7 +58,7 @@ vv_scrape_cache.json  →  scrape_and_apply_vv.cjs  →  src/courses.ts
                                                npm run validate
 ```
 
-See [DATA.md](DATA.md). Fall 2026 module tree is reconciled; Spring 2027 is not published until 2026-11-30.
+See [DATA.md](DATA.md). Spring 2027 module tree and catalogue rows are reconciled (2026-12-21); Fall 2027 onward remains provisional.
 
 ## Commands
 

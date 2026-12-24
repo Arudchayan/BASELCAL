@@ -114,16 +114,17 @@ export function useFocusTrap(
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
       const activeEl = document.activeElement;
+      const outsideTabOrder = activeEl === container || !container.contains(activeEl);
 
       if (event.shiftKey) {
-        if (activeEl === first || !container.contains(activeEl)) {
+        if (activeEl === first || outsideTabOrder) {
           event.preventDefault();
           last.focus();
         }
         return;
       }
 
-      if (activeEl === last || !container.contains(activeEl)) {
+      if (activeEl === last || outsideTabOrder) {
         event.preventDefault();
         first.focus();
       }

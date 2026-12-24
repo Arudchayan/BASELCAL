@@ -11,6 +11,9 @@ const fs = require('fs');
 const path = require('path');
 // Same parser the timetable, clash detection and ICS export use.
 const { parseClockRange } = require('./src/time.ts');
+const { campusPlaceForRoom } = require('./src/campusLocations.ts');
+
+const { createPrerequisiteMatcher } = require('./src/prerequisites.ts');
 
 const LIVE = process.argv.includes('--live');
 const PLAN_ONLY = process.argv.includes('--plan');
@@ -94,22 +97,32 @@ function loadPlanIds() {
   return ids;
 }
 
+// Some planner rows represent one credit-bearing lecture plus its linked practical.
+const linkedVvSessions = new Map([
+  ['306384', ['306385']],
+  ['306398', ['306399']],
+  ['302802', ['302803']],
+  ['301991', ['305500']],
+  ['306402', ['306403']],
+  ['306983', ['306984']],
+  ['306915', ['306916']],
+]);
+
 function collectOfficialSessions(code, vvId, manifest) {
   const entries = Object.values(manifest.modules || {})
     .flat()
     .filter((entry) => entry.code === code || entry.vvId === vvId);
   const sessions = [];
   const seen = new Set();
-  for (const entry of entries) {
-    for (const session of manifest.details?.[entry.vvId]?.schedule || []) {
+  // A refreshed catalogue entry can link a newer published offering than the
+  // term represented by the module index. Check both source records if stored.
+  for (const id of new Set([...entries.map((entry) => entry.vvId), vvId, ...(linkedVvSessions.get(vvId) || [])].filter(Boolean))) {
+    for (const session of manifest.details?.[id]?.schedule || []) {
       const key = sessionKey(session);
       if (seen.has(key)) continue;
       seen.add(key);
       sessions.push(session);
     }
-  }
-  if (!sessions.length && vvId && manifest.details?.[vvId]?.schedule) {
-    return manifest.details[vvId].schedule;
   }
   return sessions;
 }
@@ -154,12 +167,27 @@ async function fetchLiveDetails(vvIds) {
   }
 
   const manifest = JSON.parse(fs.readFileSync('vv_module_manifest.json', 'utf8'));
+  const manifestLabel = manifest.periodLabel || manifest.period || 'current term';
   if (fs.existsSync('vv_catalog_details.json')) {
     const catalogSnap = JSON.parse(fs.readFileSync('vv_catalog_details.json', 'utf8'));
     manifest.details = { ...(catalogSnap.details || {}), ...(manifest.details || {}) };
     pass(`Catalog detail snapshot ${String(catalogSnap.fetchedAt || '').slice(0, 10)} (${catalogSnap.ok || 0} pages)`);
   }
+  // Supplemental section-specific timetable evidence for the public example.
+  // Do not alter the broad module/detail snapshot's coverage stamp.
+  const exampleEvidence = JSON.parse(fs.readFileSync('vv_example_review.json', 'utf8'));
+  for (const course of Object.values(exampleEvidence.courses)) {
+    for (const section of course.sections) {
+      if (section.schedule && !manifest.details?.[section.id]) {
+        manifest.details = { ...manifest.details, [section.id]: { schedule: section.schedule } };
+      }
+    }
+  }
   const courses = loadCourses();
+  const matchPrerequisites = createPrerequisiteMatcher(courses);
+  const withText = courses.filter(course => course.prerequisites?.trim());
+  const unmatched = withText.filter(course => matchPrerequisites(course).length === 0);
+  console.log(`  Prerequisite coverage (informational): ${unmatched.length}/${withText.length} texts contain no unambiguous catalogue reference.`);
 
   // Every catalogue session time must parse with the shared clock-range
   // parser, or the app would silently drop it from the timetable, clash
@@ -178,11 +206,14 @@ async function fetchLiveDetails(vvIds) {
     return true;
   });
 
-  pass(`Manifest ${manifest.periodLabel || manifest.period} fetched ${String(manifest.fetchedAt || '').slice(0, 10)}`);
+  pass(`Manifest ${manifestLabel} fetched ${String(manifest.fetchedAt || '').slice(0, 10)}`);
   console.log(`  Checking ${targets.length} catalog courses${PLAN_ONLY ? ' (plan/example only)' : ''}${LIVE ? ' against live VV' : ' against saved manifest'}`);
 
   if (LIVE) {
-    const vvIds = [...new Set(targets.map((course) => vvIdFromUrl(course.url)).filter(Boolean))];
+    const vvIds = [...new Set(targets.flatMap((course) => {
+      const id = vvIdFromUrl(course.url);
+      return id ? [id, ...(linkedVvSessions.get(id) || [])] : [];
+    }))];
     const live = await fetchLiveDetails(vvIds);
     manifest.details = { ...manifest.details, ...live };
   }
@@ -196,7 +227,7 @@ async function fetchLiveDetails(vvIds) {
     if (!official.primary && !official.detail) {
       noOfficial += 1;
       if (PLAN_ONLY && !staleWatch.has(course.id) && course.type !== 'Admission') {
-        warn(`${course.id}: planned course has no Fall 2026 VV snapshot — treat times/rooms as provisional`);
+        warn(`${course.id}: planned course has no ${manifestLabel} VV snapshot - treat times/rooms as provisional`);
       }
       continue;
     }
@@ -247,10 +278,14 @@ async function fetchLiveDetails(vvIds) {
 
   pass(`Compared ${compared} courses with official VV snapshots`);
   pass(`${scheduled} of those have catalog timetable slots`);
+  const unmapped = targets.flatMap(course => course.schedule || [])
+    .filter(session => !campusPlaceForRoom(session.room ?? '')).length;
+  console.log(`  ${unmapped} catalog schedule slots have no mapped campus coordinates (no transfer estimate).`);
+
   if (noOfficial && PLAN_ONLY) {
-    warn(`${noOfficial} planned courses have no Fall 2026 module-tree snapshot`);
+    warn(`${noOfficial} planned courses have no ${manifestLabel} module-tree snapshot`);
   } else if (noOfficial) {
-    pass(`${noOfficial} other catalog courses are outside the current Fall 2026 module tree (spring/irregular/admission)`);
+    pass(`${noOfficial} other catalog courses are outside the current ${manifestLabel} module tree (spring/irregular/admission)`);
   }
 
   const fallCodes = new Set(
@@ -258,8 +293,8 @@ async function fetchLiveDetails(vvIds) {
   );
   const catalogCodes = new Set(courses.map((course) => course.code));
   const missingCodes = [...fallCodes].filter((code) => !catalogCodes.has(code));
-  if (missingCodes.length) fail(`Fall 2026 module-tree codes missing from catalog: ${missingCodes.join(', ')}`);
-  else pass(`All ${fallCodes.size} Fall 2026 module-tree course codes are in the catalog`);
+  if (missingCodes.length) fail(`${manifestLabel} module-tree codes missing from catalog: ${missingCodes.join(', ')}`);
+  else pass(`All ${fallCodes.size} ${manifestLabel} module-tree course codes are in the catalog`);
 
   console.log('\n=== SUMMARY ===');
   console.log(`Errors: ${issues.length}`);

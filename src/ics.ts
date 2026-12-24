@@ -1,8 +1,9 @@
+import { DEFAULT_START_TERM, semesterPeriod, type StartTerm } from './semesterCalendar';
 import type { PlanState, SemesterId } from './types';
 import { SEMESTER_IDS } from './types';
-import { addDays, mondayOfWeek, parseIsoDate, semesterRange, sessionExportRange, toIsoDate } from './scheduleDates';
+import { addDays, mondayOfWeek, semesterRange, sessionExportRange, toIsoDate, parseIsoDate, teachingBreakOn } from './scheduleDates';
 import { parseClockRange } from './time';
-export { SEMESTER_RANGES, semesterRange, sessionExportRange } from './scheduleDates';
+export { semesterRange, sessionExportRange } from './scheduleDates';
 
 const DAY_TO_VEVENT: Record<string, string> = {
   Monday: 'MO',
@@ -97,23 +98,35 @@ function icsEscape(text: string): string {
 
 export type BuildIcsOptions = {
   sems?: SemesterId[];
+  startTerm?: StartTerm;
   /** When set, only emit events for these planned course ids. */
   courseIds?: readonly string[];
 };
 
-export function buildIcs(
+type PreviewCourse = { id: string; label: string; dates: string[]; estimated: boolean };
+type OmittedSlot = { label: string; reason: string };
+export type CalendarPreview = {
+  ics: string;
+  courses: PreviewCourse[];
+  omitted: OmittedSlot[];
+  breaks: string[];
+  count: number;
+  first?: string;
+  last?: string;
+};
+
+function renderCalendar(
   plan: PlanState,
   disclaimer: string,
-  semsOrOptions: SemesterId[] | BuildIcsOptions = SEMESTER_IDS,
-): string {
-  return calendarFor(plan, disclaimer, semsOrOptions).content;
-}
-
-function calendarFor(plan: PlanState, disclaimer: string, semsOrOptions: SemesterId[] | BuildIcsOptions) {
+  semsOrOptions: SemesterId[] | BuildIcsOptions,
+  reviewed: boolean,
+): CalendarPreview {
   const options: BuildIcsOptions = Array.isArray(semsOrOptions)
     ? { sems: semsOrOptions }
     : semsOrOptions;
   const sems = options.sems ?? SEMESTER_IDS;
+  const startTerm = options.startTerm ?? DEFAULT_START_TERM;
+  const provisional = sems.filter(sem => semesterPeriod(sem, startTerm).provisional);
   const courseIdFilter = options.courseIds?.length ? new Set(options.courseIds) : null;
   const now = new Date();
   const lines: string[] = [
@@ -123,45 +136,79 @@ function calendarFor(plan: PlanState, disclaimer: string, semsOrOptions: Semeste
     'CALSCALE:GREGORIAN',
     `X-WR-CALNAME:UniBasel DS Planner`,
     `X-WR-TIMEZONE:${TZID}`,
+    ...(startTerm === DEFAULT_START_TERM ? [] : [
+      `X-BASELCAL-START-TERM:${startTerm}`,
+      'X-BASELCAL-SCHEDULE:Planning estimate; verify course meetings with the official listing',
+    ]),
+    ...(provisional.length ? [`X-BASELCAL-PROVISIONAL:${provisional.map(sem => semesterPeriod(sem, startTerm).term).join(',')}; unpublished periods omitted`] : []),
     ...VTIMEZONE,
   ];
   const uidSeen = new Map<string, number>();
-  let events = 0;
-  let omitted = 0;
+  const courses: PreviewCourse[] = [];
+  const omitted: OmittedSlot[] = [];
+  const breaks = new Set<string>();
 
   for (const sem of sems) {
-    const courses = plan[sem];
-    if (courses.length === 0) continue;
+    const scheduledCourses = plan[sem];
+    if (scheduledCourses.length === 0) continue;
 
-    for (const course of courses) {
+    const period = semesterPeriod(sem, startTerm);
+    for (const course of scheduledCourses) {
       if (courseIdFilter && !courseIdFilter.has(course.id)) continue;
-      if (!course.schedule) continue;
-      for (const session of course.schedule) {
+      const label = course.code === 'Learning contract' ? course.title : `${course.code} — ${course.title}`;
+      const entry: PreviewCourse = { id: `${sem}-${course.id}`, label, dates: [], estimated: false };
+      if (reviewed && !course.schedule?.length) omitted.push({ label, reason: 'No dated timetable slots' });
+      for (const session of course.schedule ?? []) {
+        const omit = (reason: string) => {
+          if (reviewed) omitted.push({ label: `${label} · ${session.day} ${session.time}`, reason });
+        };
         const times = parseClockRange(session.time);
         const byDay = DAY_TO_VEVENT[session.day];
-        if (!times || !byDay) continue;
-        // Unlike the planning grid, a downloadable calendar must not turn an
-        // undated (often historical) weekly slot into confirmed meetings.
-        const range = parseIsoDate(session.from) && parseIsoDate(session.until) && sessionExportRange(session, sem);
-        if (!range) { omitted++; continue; }
+        if (!times || !byDay) { omit('Invalid weekday or time'); continue; }
+        const from = parseIsoDate(session.from);
+        const until = parseIsoDate(session.until);
+        if (reviewed && (!from || !until)) { omit('Meeting date range is not confirmed'); continue; }
+        const oneOff = from && session.from === session.until ? from : null;
+        const range = sessionExportRange(session, sem, startTerm);
+        if (!range) {
+          omit(period.provisional ? 'Semester dates are unpublished' : 'Outside the selected semester');
+          continue;
+        }
         const first = firstDateOnDay(range.start, session.day);
-        if (!first || first > range.until) continue;
-        const uidKey = `${course.id}-${byDay}-${times.from.replace(':', '')}-${times.to.replace(':', '')}`;
+        if (!first || first > range.until) { omit('No meeting in the selected semester'); continue; }
+        const included: string[] = [];
+        const excluded: Date[] = [];
+        if (reviewed || oneOff) {
+          for (let day = first; day <= range.until; day = addDays(day, 7)) {
+            const iso = toIsoDate(day);
+            const closure = teachingBreakOn(iso);
+            if (closure) {
+              excluded.push(day);
+              breaks.add(`${iso} · ${closure}`);
+            } else included.push(iso);
+          }
+          if (!included.length) { omit('All meetings fall in a teaching break'); continue; }
+          if (reviewed) {
+            entry.dates.push(...included);
+            entry.estimated ||= !oneOff;
+          }
+        }
+        const uidKey = `${startTerm === DEFAULT_START_TERM ? '' : startTerm + '-'}${course.id}-${byDay}-${times.from.replace(':', '')}-${times.to.replace(':', '')}`;
         const occurrence = (uidSeen.get(uidKey) ?? 0) + 1;
         uidSeen.set(uidKey, occurrence);
-        events++;
-        const summary = course.code === 'Learning contract' ? course.title : `${course.code} — ${course.title}`;
+        const summary = label;
         lines.push(
           'BEGIN:VEVENT',
           `UID:baselcal-${uidKey}${occurrence > 1 ? `-${occurrence}` : ''}@baselcal.local`,
           `DTSTAMP:${icsStampUTC(now)}`,
           `DTSTART;TZID=${TZID}:${icsDate(first, times.from)}`,
           `DTEND;TZID=${TZID}:${icsDate(first, times.to)}`,
-          `RRULE:FREQ=WEEKLY;BYDAY=${byDay};UNTIL=${icsUntilUTC(range.until, '23:59')}`,
+          ...(oneOff ? [] : [`RRULE:FREQ=WEEKLY;BYDAY=${byDay};UNTIL=${icsUntilUTC(range.until, '23:59')}`]),
+          ...(excluded.length ? [`EXDATE;TZID=${TZID}:${excluded.map(day => icsDate(day, times.from)).join(',')}`] : []),
           'SEQUENCE:0',
           `SUMMARY:${icsEscape(summary)}`,
           `LOCATION:${icsEscape(session.room || '')}`,
-          `DESCRIPTION:${icsEscape(`${course.code} · ${course.cp} CP · ${sem.toUpperCase()} · ${course.module}\n${disclaimer}`)}`,
+          `DESCRIPTION:${icsEscape(`${course.code} · ${course.cp} CP · ${sem.toUpperCase()} · ${course.module}\n${disclaimer}${startTerm === DEFAULT_START_TERM ? '' : '\nPlanning estimate; confirm this course meeting in the official listing.'}`)}`,
           'BEGIN:VALARM',
           'TRIGGER:-PT10M',
           'ACTION:DISPLAY',
@@ -170,26 +217,35 @@ function calendarFor(plan: PlanState, disclaimer: string, semsOrOptions: Semeste
           'END:VEVENT',
         );
       }
+      if (entry.dates.length) courses.push({ ...entry, dates: entry.dates.sort() });
     }
   }
 
   lines.push('END:VCALENDAR');
-  return { content: lines.join('\r\n'), events, omitted };
+  const dates = courses.flatMap(course => course.dates).sort();
+  return { ics: lines.join('\r\n'), courses, omitted, breaks: [...breaks].sort(),
+    count: dates.length, first: dates[0], last: dates.at(-1) };
+}
+
+/** Legacy serializer for existing callers. Interactive exports use the reviewed snapshot below. */
+export function buildIcs(plan: PlanState, disclaimer: string, options: SemesterId[] | BuildIcsOptions = SEMESTER_IDS): string {
+  return renderCalendar(plan, disclaimer, options, false).ics;
+}
+
+export function previewCalendar(plan: PlanState, disclaimer: string, options: BuildIcsOptions): CalendarPreview {
+  return renderCalendar(plan, disclaimer, options, true);
 }
 
 export function downloadIcs(
-  plan: PlanState,
-  disclaimer: string,
+  ics: string,
   programmeId = 'plan',
   semsOrOptions?: SemesterId[] | BuildIcsOptions,
-): { events: number; omitted: number } {
+): void {
   const options: BuildIcsOptions = Array.isArray(semsOrOptions)
     ? { sems: semsOrOptions }
     : (semsOrOptions ?? {});
   const sems = options.sems ?? SEMESTER_IDS;
-  const { content, events, omitted } = calendarFor(plan, disclaimer, { ...options, sems });
-  if (events === 0) return { events, omitted };
-  const blob = new Blob([content], {
+  const blob = new Blob([ics], {
     type: 'text/calendar;charset=utf-8',
   });
   const url = URL.createObjectURL(blob);
@@ -205,12 +261,13 @@ export function downloadIcs(
   a.download = `baselcal-${programmeId}-timetable${scope}${courseScope}-${new Date().toISOString().slice(0, 10)}.ics`;
   a.click();
   URL.revokeObjectURL(url);
-  return { events, omitted };
 }
 
 /** Default timetable week: today if inside the semester, otherwise semester start Monday. */
-export function defaultTimetableWeek(sem: SemesterId, today = new Date()): Date {
-  const { start, until } = semesterRange(sem);
+export function defaultTimetableWeek(sem: SemesterId, today = new Date(), startTerm?: StartTerm): Date {
+  const period = semesterRange(sem, startTerm);
+  if (!period) return mondayOfWeek(today);
+  const { start, until } = period;
   const day = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   if (day >= start && day <= until) return mondayOfWeek(day);
   return mondayOfWeek(start);

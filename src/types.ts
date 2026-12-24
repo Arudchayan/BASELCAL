@@ -1,11 +1,24 @@
+import { semestersFor, type StartTerm } from './semesterCalendar';
 import type { PracticalChoice } from './sectionChoices';
 import type { COURSES } from './courses';
 import examplePlan from './examplePlan.json';
+
+export type SessionKind =
+  | 'lecture'
+  | 'main-lecture'
+  | 'practical'
+  | 'seminar'
+  | 'lecture-practical'
+  | 'colloquium'
+  | 'internship'
+  | 'lecture-internship';
 
 export type ScheduleSession = {
   day: string;
   time: string;
   room: string;
+  /** Official VV teaching format key for this meeting, when known. */
+  kind?: string;
   /** First meeting date (ISO YYYY-MM-DD), when known from VV/UniCal. */
   from?: string;
   /** Last meeting date (ISO YYYY-MM-DD), when known from VV/UniCal. */
@@ -25,7 +38,7 @@ export const COURSE_MODULES = [
 
 export type CourseModule = (typeof COURSE_MODULES)[number];
 
-export type Course = Omit<(typeof COURSES)[0], 'scheduleStatus'> & {
+export type Course = Omit<(typeof COURSES)[0], 'scheduleStatus' | 'schedule'> & {
   description?: string;
   prerequisites?: string;
   exam?: string;
@@ -34,10 +47,14 @@ export type Course = Omit<(typeof COURSES)[0], 'scheduleStatus'> & {
   schedule?: ScheduleSession[];
   scheduleStatus?: ScheduleStatus;
   practicalChoice?: PracticalChoice;
+  /** Browser-local date evidence from the exact UniCal section; never in portable refs. */
+  importedTimetable?: { section: string; term?: StartTerm };
   provenance?: { lastVerified?: string; source?: string; stale?: boolean };
   verifiedAt?: string;
   /** Verification date for published teaching slots only, not assessment or course details. */
   timetableVerifiedAt?: string;
+  /** Prior official VV IDs that still resolve to this one course in a UniCal link. */
+  historicalVvIds?: readonly string[];
   /** Official modules in which this course may be credited. `module` remains the default. */
   eligibleModules?: readonly CourseModule[];
   /** The student's selected credit allocation; present only on a planned course. */
@@ -71,12 +88,8 @@ export type SemesterId = keyof PlanState;
 
 export const SEMESTER_IDS: SemesterId[] = ['s1', 's2', 's3', 's4'];
 
-export const SEMESTERS = [
-  { id: 's1' as const, title: 'Sem 1 · Fall 2026' },
-  { id: 's2' as const, title: 'Sem 2 · Spring 2027 · provisional' },
-  { id: 's3' as const, title: 'Sem 3 · Fall 2027 · provisional' },
-  { id: 's4' as const, title: 'Sem 4 · provisional (Inc. Thesis)' },
-];
+export const SEMESTERS = semestersFor();
+
 
 /**
  * Single source for honest per-semester load caps (plan step 47).

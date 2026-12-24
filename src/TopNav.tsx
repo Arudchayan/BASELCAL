@@ -19,6 +19,8 @@ import {
   Zap,
 } from 'lucide-react';
 import type { RefObject } from 'react';
+import { useMotionPrefs } from './useMotionPrefs';
+import { useFocusTrap } from './useFocusTrap';
 import type { DegreeManifest, ProgrammeId } from './degrees/types';
 
 export type ViewMode = 'board' | 'timetable';
@@ -66,7 +68,7 @@ export function TopNav({
   onShowLogin: () => void;
   undoCount: number;
   onUndo: () => void;
-  onExport: () => void;
+  onExport: (includeCompletion: boolean) => void;
   fileInputRef: RefObject<HTMLInputElement | null>;
   onImportFile: (file: File) => void;
   onImportUnical: () => void;
@@ -75,47 +77,44 @@ export function TopNav({
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
 }) {
+  const { reduceMotion } = useMotionPrefs();
   const [moreOpen, setMoreOpen] = useState(false);
+  const [includeCompletion, setIncludeCompletion] = useState(true);
   const moreButtonRef = useRef<HTMLButtonElement | null>(null);
+  const sheetCloseRef = useRef<HTMLButtonElement>(null);
+  const discoveryRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
 
   const dismissThen = (fn: () => void) => () => {
+    // A dialog launched here must return to More, not a hidden sheet item.
+    if (moreOpen) moreButtonRef.current?.focus({ preventScroll: true });
     setMoreOpen(false);
     fn();
   };
 
-  // Close the overflow sheet on Escape and return focus to the toggle.
-  useEffect(() => {
-    if (!moreOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        setMoreOpen(false);
-        moreButtonRef.current?.focus();
-      }
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [moreOpen]);
+  const closeMore = () => {
+    setMoreOpen(false);
+    moreButtonRef.current?.focus({ preventScroll: true });
+  };
+  useFocusTrap(panelRef, { active: moreOpen, onEscape: closeMore });
 
   // If the viewport grows back to desktop, dismiss the mobile sheet.
   useEffect(() => {
     const onResize = () => {
-      if (window.innerWidth > 720) setMoreOpen(false);
+      if (window.innerWidth <= 720) return;
+      // Move focus only when the mobile-only control is about to disappear.
+      const active = document.activeElement;
+      if (active === moreButtonRef.current || active === sheetCloseRef.current) discoveryRef.current?.focus();
+      setMoreOpen(false);
     };
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  // Move focus into the sheet when it opens so keyboard users land on actions.
-  useEffect(() => {
-    if (moreOpen) panelRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
-  }, [moreOpen]);
-
   return (
     <>
     <motion.header
-      initial={{ y: -12, opacity: 0 }}
+      initial={reduceMotion ? false : { y: -12, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
       className="glass-panel topnav"
@@ -150,6 +149,7 @@ export function TopNav({
       </div>
       <div className="topnav-actions no-print">
         <button
+          ref={discoveryRef}
           className="btn btn--primary topnav-keep"
           onClick={onOpenExplorer}
         >
@@ -191,6 +191,7 @@ export function TopNav({
           className={`topnav-overflow${moreOpen ? ' is-open' : ''}`}
           role={moreOpen ? 'dialog' : undefined}
           aria-label={moreOpen ? 'More actions' : undefined}
+          aria-modal={moreOpen || undefined}
         >
           <button className="btn btn--ghost topnav-overflow-item" onClick={dismissThen(onLoadPreset)}>
             <Zap size={15} /> Load example outline
@@ -225,7 +226,11 @@ export function TopNav({
               <span className="icon-btn__count topnav-overflow-count" aria-hidden="true">{undoCount}</span>
             )}
           </button>
-          <button className="icon-btn topnav-overflow-item" onClick={dismissThen(onExport)} aria-label="Export plan JSON" title="Export JSON">
+          <label className="topnav-overflow-item micro-label" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <input type="checkbox" checked={includeCompletion} onChange={(event) => setIncludeCompletion(event.target.checked)} />
+            Include completion in JSON
+          </label>
+          <button className="icon-btn topnav-overflow-item" onClick={dismissThen(() => onExport(includeCompletion))} aria-label="Export plan JSON" title="Export JSON">
             <Download size={15} />
             <span className="topnav-overflow-text">Export plan</span>
           </button>
@@ -254,6 +259,11 @@ export function TopNav({
             {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
             <span className="topnav-overflow-text">{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
           </button>
+          {moreOpen && (
+            <button ref={sheetCloseRef} className="btn btn--ghost topnav-overflow-item" type="button" onClick={closeMore}>
+              Close actions
+            </button>
+          )}
         </div>
         <input
           ref={fileInputRef}
@@ -273,10 +283,8 @@ export function TopNav({
         type="button"
         className="topnav-sheet-backdrop"
         aria-label="Close more actions"
-        onClick={() => {
-          setMoreOpen(false);
-          moreButtonRef.current?.focus();
-        }}
+        tabIndex={-1}
+        onClick={closeMore}
       />
     )}
     </>

@@ -32,13 +32,13 @@
     "code": "10489",
     "id": "AD-10489-2",
     "status": "ok",
-    "vvId": "299326",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=299326",
+    "vvId": "306169",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306169",
     "title": "Analysis II",
-    "cp": 8,
-    "semester": "2025005ss 2026",
+    "cp": 0,
+    "semester": "2026005ss 2027",
     "format": "Main lecture",
-    "lecturers": "Enno Lenzmann",
+    "lecturers": "Gianluca Crippa",
     "description": "Topologische Grundbegriffe. Mehrdimensionale Differentialrechnung. Approximation von Funktionen. Gewöhnliche Differentialgleichungen.",
     "prerequisites": "Vertrautheit mit dem Lehrstoff der Analysis I. Elementare Kenntnisse aus der Linearen Algebra.",
     "exam": "exam — Mündliches Examen, 30 Min., gemeinsam mit Analysis I.",
@@ -48,12 +48,44 @@
       {
         "day": "Thursday",
         "time": "08:15 - 10:00",
-        "room": "Alte Universität, Hörsaal  -101"
+        "room": "Alte Universität, Hörsaal -101",
+        "from": "2027-02-25",
+        "until": "2027-03-18"
+      },
+      {
+        "day": "Thursday",
+        "time": "08:15 - 10:00",
+        "room": "Alte Universität, Hörsaal -101",
+        "from": "2027-04-08",
+        "until": "2027-04-29"
+      },
+      {
+        "day": "Thursday",
+        "time": "08:15 - 10:00",
+        "room": "Alte Universität, Hörsaal -101",
+        "from": "2027-05-13",
+        "until": "2027-06-03"
       },
       {
         "day": "Friday",
         "time": "08:15 - 10:00",
-        "room": "Alte Universität, Hörsaal  -101"
+        "room": "Alte Universität, Hörsaal -101",
+        "from": "2027-02-26",
+        "until": "2027-03-19"
+      },
+      {
+        "day": "Friday",
+        "time": "08:15 - 10:00",
+        "room": "Alte Universität, Hörsaal -101",
+        "from": "2027-04-09",
+        "until": "2027-04-30"
+      },
+      {
+        "day": "Friday",
+        "time": "08:15 - 10:00",
+        "room": "Alte Universität, Hörsaal -101",
+        "from": "2027-05-14",
+        "until": "2027-06-04"
       }
     ]
   },
@@ -85,23 +117,46 @@
     "code": "11039",
     "id": "AD-11039",
     "status": "ok",
-    "vvId": "298443",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=298443",
+    "vvId": "306110",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/de/vorlesungsverzeichnis?id=306110",
     "title": "Analysis II (Standardprogramm)",
     "cp": 2,
-    "semester": "2025005ss 2026",
+    "semester": "spring semester 2027",
     "format": "Practical course",
-    "lecturers": "Eva Ernst, Enno Lenzmann",
-    "description": "s. Vorlesung Analysis II",
-    "prerequisites": "Analysis I",
-    "exam": "continuous assessment — Die Kreditpunkte werden durch aktive Teilnahme an der Übungen, sinnvolle Bearbeitung 3/4 der Übungsserien sowie Bestehen der Klausur erworben.",
+    "lecturers": "Gianluca Crippa",
+    "description": "Exercises accompanying Analysis II.",
+    "prerequisites": "",
+    "exam": "2 CP only after passing the end-of-semester written exam. Exercise sheets and tutorials are optional but recommended. No exam date, time or room is published in this listing.",
     "lang": "German",
     "frequency": "Every spring sem.",
     "schedule": [
       {
         "day": "Tuesday",
         "time": "12:15 - 14:00",
-        "room": "Kollegienhaus, Hörsaal 119"
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-02-23",
+        "until": "2027-03-23"
+      },
+      {
+        "day": "Tuesday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-04-06",
+        "until": "2027-04-20"
+      },
+      {
+        "day": "Tuesday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-27",
+        "until": "2027-04-27"
+      },
+      {
+        "day": "Tuesday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-05-04",
+        "until": "2027-06-01"
       }
     ]
   },
@@ -162,28 +217,53 @@
     "code": "10906",
     "id": "AD-10906",
     "status": "ok",
-    "vvId": "297682",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297682",
+    "vvId": "306363",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306363",
     "title": "Algorithms and Data Structures",
     "cp": 6,
-    "semester": "2025005ss 2026",
+    "semester": "spring semester 2027",
     "format": "Main lecture",
     "lecturers": "Gabriele Röger, Patrick Schnider",
     "description": "The course covers the fundamental principles of algorithm design.\n\nTopics include:\n- Runtime analysis and Big-Oh-Notation\n- Divide-and-conquer design paradigm\n- foundational abstract data types (array, stack, queue) and their implementation with data structures\n- tree structures (heaps, search trees, red-black trees)\n- hash tables\n- sorting and graph algorithms\n\nThe language-independence of the concepts is demonstrated by the parallel usage of two programming languages, Java and Python.",
     "prerequisites": "Successful attendance of the course \"Grundlagen der Programmierung\" (VV 10890-01) or comparable programming skills.",
-    "exam": "exam — Written exam.Further information regarding exams of main lectures (Hauptvorlesungen): https://philnat.unibas.ch/de/examenExam: 10 June, 2026, Biozentrum U1.101 and U1.131",
+    "exam": "Written exam: 9 June 2027, Biozentrum U1.101 and U1.131. Time not published. Register for the exam separately in University of Basel Services.",
     "lang": "English",
     "frequency": "Every spring sem.",
     "schedule": [
       {
         "day": "Wednesday",
         "time": "14:15 - 16:00",
-        "room": "Biozentrum, Hörsaal U1.131"
+        "room": "Biozentrum, Hörsaal U1.131",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "14:15 - 16:00",
+        "room": "Biozentrum, Hörsaal U1.131",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
       },
       {
         "day": "Thursday",
         "time": "14:15 - 16:00",
-        "room": "Alte Universität, Hörsaal  -101"
+        "room": "Alte Universität, Hörsaal -101",
+        "from": "2027-02-25",
+        "until": "2027-03-18"
+      },
+      {
+        "day": "Thursday",
+        "time": "14:15 - 16:00",
+        "room": "Alte Universität, Hörsaal -101",
+        "from": "2027-04-08",
+        "until": "2027-04-29"
+      },
+      {
+        "day": "Thursday",
+        "time": "14:15 - 16:00",
+        "room": "Alte Universität, Hörsaal -101",
+        "from": "2027-05-13",
+        "until": "2027-06-03"
       }
     ]
   },
@@ -191,23 +271,32 @@
     "code": "62061",
     "id": "AD-62061",
     "status": "ok",
-    "vvId": "297723",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297723",
+    "vvId": "306392",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306392",
     "title": "Algorithms and Data Structures",
     "cp": 2,
-    "semester": "2025005ss 2026",
+    "semester": "spring semester 2027",
     "format": "Practical course",
     "lecturers": "Gabriele Röger, Patrick Schnider",
     "description": "Accompanying exercises for the main lecture Algorithms and Data Structures. We recommend to attend the course and the exercises in parallel.",
     "prerequisites": "Cf. main course Algorithms and Data Structures (VV 10906-01)",
-    "exam": "continuous assessment — Pass/fail based on two written mid-term exams. Passing requires a  minimum accumulated number of marks from the two exams.",
+    "exam": "Continuous assessment: two written pass/fail midterms; dates not published.",
     "lang": "English",
     "frequency": "Every spring sem.",
     "schedule": [
       {
         "day": "Wednesday",
         "time": "10:15 - 12:00",
-        "room": "Pharmazentrum, Seminarraum U1075"
+        "room": "Pharmazentrum, Seminarraum U1075",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "10:15 - 12:00",
+        "room": "Pharmazentrum, Seminarraum U1075",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
       }
     ]
   },
@@ -373,28 +462,60 @@
     "code": "27334",
     "id": "M-27334",
     "status": "ok",
-    "vvId": "289256",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=289256",
+    "vvId": "306102",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306102",
     "title": "Funktionalanalysis und partielle Differentialgleichungen",
     "cp": 4,
-    "semester": "2024005ss 2025",
+    "semester": "2026005ss 2027",
     "format": "Main lecture",
-    "lecturers": "Luis Martinez Zoroa",
+    "lecturers": "Umberto Pappalettera",
     "description": "Banachräume, Hilberträume, beschränkte und kompakte Operatoren, Grundprinzipien der Funktionalanalysis, schwache Konvergenz, Dualität, Satz von Hahn-Banach, Sobolevräume, diverse Anwendungen auf partielle Differentialgleichungen.",
     "prerequisites": "Lineare Algebra I & II, Analysis I & II, Mass- und Integrationstheorie/Reelle Analysis",
-    "exam": "exam — Für die Übungen (unbenotet):- Sinnvolle Bearbeitung 3/4 der Übungsserien.- Bestehen der schriftlichen KlausurFür die Vorlesung (benotet):- Mündliches Examen (30 Minuten)",
+    "exam": "exam - Für die Übungen (unbenotet): Bestehen der schriftlichen Klausur. Für die Vorlesung (benotet): Mündliches Examen (30 Minuten).",
     "lang": "English",
     "frequency": "Every 2nd spring sem",
     "schedule": [
       {
         "day": "Thursday",
-        "time": "08:15 - 10:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002"
+        "time": "10:15 - 12:00",
+        "room": "Kollegienhaus, Hörsaal 117",
+        "from": "2027-02-25",
+        "until": "2027-03-18"
+      },
+      {
+        "day": "Thursday",
+        "time": "10:15 - 12:00",
+        "room": "Kollegienhaus, Hörsaal 117",
+        "from": "2027-04-08",
+        "until": "2027-04-29"
+      },
+      {
+        "day": "Thursday",
+        "time": "10:15 - 12:00",
+        "room": "Kollegienhaus, Hörsaal 117",
+        "from": "2027-05-13",
+        "until": "2027-06-03"
       },
       {
         "day": "Friday",
         "time": "10:15 - 12:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002"
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-02-26",
+        "until": "2027-03-19"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-04-09",
+        "until": "2027-04-30"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-05-14",
+        "until": "2027-06-04"
       }
     ]
   },
@@ -402,13 +523,13 @@
     "code": "27335",
     "id": "M-27335",
     "status": "ok",
-    "vvId": "292337",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=292337",
+    "vvId": "306105",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306105",
     "title": "Funktionalanalysis und partielle Differentialgleichungen",
     "cp": 4,
-    "semester": "2024005ss 2025",
+    "semester": "2026005ss 2027",
     "format": "Practical course",
-    "lecturers": "Riccardo Tiziano Grieco, Luis Martinez Zoroa",
+    "lecturers": "Umberto Pappalettera",
     "description": "See Lecture",
     "prerequisites": "See Lecture",
     "exam": "continuous assessment — See Lecture",
@@ -416,9 +537,18 @@
     "frequency": "Every 2nd spring sem",
     "schedule": [
       {
-        "day": "Monday",
-        "time": "16:15 - 18:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002"
+        "day": "Wednesday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
       }
     ]
   },
@@ -624,28 +754,67 @@
     "code": "13548",
     "id": "ML-13548",
     "status": "ok",
-    "vvId": "297690",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297690",
+    "vvId": "306384",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306384",
     "title": "Foundations of Artificial Intelligence",
     "cp": 8,
-    "semester": "2025005ss 2026",
+    "semester": "spring semester 2027",
     "format": "Lecture",
-    "lecturers": "Malte Helmert",
+    "lecturers": "Florian Pommerening",
     "description": "The course offers an introduction into the basic concepts, problems, methods and algorithms of artificial intelligence. Topics include: introduction and historical development of AI, rational agents and their environments, state-space search, combinatorial optimization, constraint satisfaction problems, formal logic, automated planning, and board games.",
     "prerequisites": "No formal requirements, but solid basic knowledge of foundational concepts in computer science (algorithms, complexity theory) and mathematics (formal proofs and basic concepts like sets, functions and relations) are necessary for following the lecture. Good programming skills are necessary for some of the exercises.",
-    "exam": "continuous assessment — The course includes weekly homework assignments and weekly exercise sessions. To pass the course, students need to successfully work on the homework assignments and pass the final written examination. At least 50% of the possible marks from homework assignment are needed to qualify for the final exam. The final grade for the course is based exclusively on the final exam, which will take place as a written exam.exam time and place: Wed, 24 June, 2-4 p.m., Grosser Hörsaal in der Organischen Chemie.",
+    "exam": "Expected written exam: 23 June 2027, 14:00–16:00; room not published. Submit every exercise sheet and discuss solutions in half of the exercise sessions to qualify.",
     "lang": "English",
     "frequency": "Every spring sem.",
     "schedule": [
       {
         "day": "Monday",
         "time": "16:15 - 18:00",
-        "room": "Biozentrum, Hörsaal U1.141"
+        "room": "Biozentrum, Hörsaal U1.141",
+        "from": "2027-02-22",
+        "until": "2027-03-22"
+      },
+      {
+        "day": "Monday",
+        "time": "16:15 - 18:00",
+        "room": "Biozentrum, Hörsaal U1.141",
+        "from": "2027-04-05",
+        "until": "2027-05-10"
+      },
+      {
+        "day": "Monday",
+        "time": "16:15 - 18:00",
+        "room": "Biozentrum, Hörsaal U1.141",
+        "from": "2027-05-24",
+        "until": "2027-05-31"
       },
       {
         "day": "Wednesday",
         "time": "14:15 - 16:00",
-        "room": "Biozentrum, Hörsaal U1.141"
+        "room": "Biozentrum, Hörsaal U1.141",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "14:15 - 16:00",
+        "room": "Biozentrum, Hörsaal U1.141",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
+      },
+      {
+        "day": "Wednesday",
+        "time": "16:15 - 18:00",
+        "room": "Biozentrum, Seminarraum U1.193",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "16:15 - 18:00",
+        "room": "Biozentrum, Seminarraum U1.193",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
       }
     ]
   },
@@ -653,28 +822,60 @@
     "code": "78174",
     "id": "ML-78174",
     "status": "ok",
-    "vvId": "300177",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=300177",
+    "vvId": "306380",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306380",
     "title": "Modern Reinforcement Learning: From Agents to LLMs",
     "cp": 4,
-    "semester": "2025005ss 2026",
+    "semester": "spring semester 2027",
     "format": "Lecture with practical courses",
     "lecturers": "Ilija Bogunovic",
     "description": "Transition from traditional agent-based reinforcement learning to modern applications involving Large Language Models.",
     "prerequisites": "Foundational machine learning knowledge",
-    "exam": "continuous assessment — Written exam.Expected date: Monday, July 13, 2026. 10-12 a.m. Kollegienhaus, Hörsaal 118.",
+    "exam": "Written exam: the Spring 2027 date, time, and room are not confirmed. The listing still cites the 2026 exam.",
     "lang": "English",
     "frequency": "Irregular",
     "schedule": [
       {
         "day": "Friday",
         "time": "14:15 - 16:00",
-        "room": "Spiegelgasse 1, Seminarraum  00.003"
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-02-26",
+        "until": "2027-03-19"
       },
       {
         "day": "Friday",
         "time": "16:15 - 17:00",
-        "room": "Spiegelgasse 1, Seminarraum  00.003"
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-02-26",
+        "until": "2027-03-19"
+      },
+      {
+        "day": "Friday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-09",
+        "until": "2027-04-30"
+      },
+      {
+        "day": "Friday",
+        "time": "16:15 - 17:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-09",
+        "until": "2027-04-30"
+      },
+      {
+        "day": "Friday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-05-14",
+        "until": "2027-06-04"
+      },
+      {
+        "day": "Friday",
+        "time": "16:15 - 17:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-05-14",
+        "until": "2027-06-04"
       }
     ]
   },
@@ -682,28 +883,60 @@
     "code": "17165",
     "id": "ML-17165",
     "status": "ok",
-    "vvId": "297696",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297696",
+    "vvId": "306398",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306398",
     "title": "Machine Learning",
     "cp": 8,
-    "semester": "2025005ss 2026",
+    "semester": "spring semester 2027",
     "format": "Lecture",
     "lecturers": "Volker Roth",
     "description": "Probabilities\nGenerative models for discrete data\nClassification & regression: Frequentist & Bayesian approaches, model selection, sparse models\nNeural networks: Feed-forward & recurrent topologies, encoder-decoder models, interpretability in deep learning models\nElements of statistical learning theory\nSupport Vector Machines and kernels, Gaussian processes\nMixture models, mixtures of experts\nLinear latent variable models: Factor analysis, PCA, CCA\nNon-linear latent variable models: Variational autoencoders, deep information bottlenecks, sequence-to-sequence models, large language models",
     "prerequisites": "Basic knowledge and skills regarding linear algebra, analysis, pattern recognition, numerics and statistics",
-    "exam": "continuous assessment — Written examExpected Date: June 16, 2026, 2-4 p.m., Biozentrum, Room M.E. Müller Saal U1.111Admission to the examination: submitting >70% of the online quizzes in the exercisesComposition of the grade: examination result",
+    "exam": "Expected written exam: 15 June 2027, 14:00–16:00, Biozentrum, M.E. Müller Saal U1.111. Submit more than 70% of the exercise quizzes to qualify.",
     "lang": "English",
     "frequency": "Every spring sem.",
     "schedule": [
       {
         "day": "Tuesday",
         "time": "10:15 - 12:00",
-        "room": "Physik, Neuer Hörsaal 1, Foyer EG"
+        "room": "Physik, Neuer Hörsaal 1, Foyer EG",
+        "from": "2027-02-23",
+        "until": "2027-03-23"
+      },
+      {
+        "day": "Tuesday",
+        "time": "10:15 - 12:00",
+        "room": "Physik, Neuer Hörsaal 1, Foyer EG",
+        "from": "2027-04-06",
+        "until": "2027-06-01"
       },
       {
         "day": "Wednesday",
         "time": "14:15 - 16:00",
-        "room": "Alte Universität, Hörsaal  -101"
+        "room": "Kollegienhaus, Hörsaal 120",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "14:15 - 16:00",
+        "room": "Kollegienhaus, Hörsaal 120",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
+      },
+      {
+        "day": "Wednesday",
+        "time": "16:15 - 18:00",
+        "room": "Biozentrum, Hörsaal U1.141",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "16:15 - 18:00",
+        "room": "Biozentrum, Hörsaal U1.141",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
       }
     ]
   },
@@ -711,23 +944,39 @@
     "code": "45366",
     "id": "ML-45366",
     "status": "ok",
-    "vvId": "297695",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297695",
+    "vvId": "306356",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306356",
     "title": "Machine Intelligence",
     "cp": 6,
-    "semester": "2025005ss 2026",
+    "semester": "spring semester 2027",
     "format": "Seminar",
     "lecturers": "Volker Roth",
     "description": "In this seminar we will discuss together the main concepts of reasoning under uncertainty. We will discuss questions such as:\nHow is uncertainty represented and quantified?\nHow can we use probability theory to reason under uncertainty?\nHow can we make good decisions if we have uncertain information?\nWe will also discuss different methods for learning from examples and look at strategies to learn when no examples, but only an assessment of the outcome of a situation is available (reinforcement learning). Finally, we will see these methods in application in the context of natural language processing.\n\nParticipants will be assigned a topic, which they will summarize and present during the seminar.",
-    "prerequisites": "Open to Master and PhD students with basic knowledge in probability theory and statistics, linear algebra and some first introduction to Machine Learning, as for example taught in the course pattern recognition.The number of participants is limited to 24 students (first-come-first-served policy, but with a preference for Master students).To confirm the registration, each student has to participate in the first lecture. If a participation is not possible due to urgent cases, please send an email to volker.roth@unibas.ch.",
-    "exam": "continuous assessment — The final grade of the course is composed of the grade from 2 individual parts: - A presentation about one of the topics discussed in the course book - Preparation and presentation of a poster about a (broader) topic",
+    "prerequisites": "Open to master’s and doctoral students with basic probability, statistics, linear algebra, and introductory machine learning.",
+    "exam": "Continuous assessment: a course-topic presentation and a poster presentation. No dates published.",
     "lang": "English",
     "frequency": "Every spring sem.",
     "schedule": [
       {
         "day": "Monday",
         "time": "10:15 - 12:00",
-        "room": "Spiegelgasse 1, Seminarraum  00.003"
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-02-22",
+        "until": "2027-03-22"
+      },
+      {
+        "day": "Monday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-05",
+        "until": "2027-05-10"
+      },
+      {
+        "day": "Monday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-05-24",
+        "until": "2027-05-31"
       }
     ]
   },
@@ -793,23 +1042,39 @@
     "code": "60876",
     "id": "ML-60876",
     "status": "ok",
-    "vvId": "298446",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=298446",
+    "vvId": "306164",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306164",
     "title": "Mathematical and Computational Biology in Drug Discovery",
     "cp": 2,
-    "semester": "2025005ss 2026",
+    "semester": "spring semester 2027",
     "format": "Lecture",
     "lecturers": "Jitao David Zhang",
     "description": "Mathematical and computational biology is essential to the interdisciplinary enterprise of disease understanding, target identification, and drug discovery. This introductory course will offer a practitioner's review of concepts and techniques in computational biology that are applied in drug discovery research. It is a follow-up course of the introductory course to Applied Mathematics and Informatics in Drug Discovery (AMIDD) in fall semesters. This course aims at interested students who wish to learn more about computational biology, bioinformatics, and mathematical and statistical modelling in drug discovery.",
     "prerequisites": "For students with a background other than bioinformatics and computational biology, it is recommended to finish the AMIDD course in the fall semester first before attending this course.",
-    "exam": "continuous assessment — The grade is given by offline activities (100%).",
+    "exam": "Pass/fail through course activities. No timed exam is published.",
     "lang": "English",
     "frequency": "Every spring sem.",
     "schedule": [
       {
         "day": "Friday",
         "time": "12:15 - 14:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002"
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-02-26",
+        "until": "2027-03-19"
+      },
+      {
+        "day": "Friday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-04-09",
+        "until": "2027-04-30"
+      },
+      {
+        "day": "Friday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-05-14",
+        "until": "2027-06-04"
       }
     ]
   },
@@ -870,28 +1135,53 @@
     "code": "77778",
     "id": "ML-77778",
     "status": "ok",
-    "vvId": "299235",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=299235",
+    "vvId": "306367",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306367",
     "title": "Generative Modeling with Diffusion Models and Stochastic Interpolants",
     "cp": 6,
-    "semester": "2025005ss 2026",
+    "semester": "2026005ss 2027",
     "format": "Lecture",
     "lecturers": "Ivan Dokmanić",
     "description": "Foundational mathematical toolkit for generative modeling, bridging probability theory, stochastic processes, and machine learning.",
     "prerequisites": "Comfort with calculus, linear algebra, and basic probability",
-    "exam": "continuous assessment — Written exam.Expected date: Monday, June 29, 2026. 10-12 a.m., Biozentrum, room U1.101",
+    "exam": "Written exam; the Spring 2027 date, time and room are not confirmed. The listing still cites the 2026 exam.",
     "lang": "English",
     "frequency": "Irregular",
     "schedule": [
       {
         "day": "Tuesday",
         "time": "12:15 - 14:00",
-        "room": "Spiegelgasse 1, Seminarraum  00.003"
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-02-23",
+        "until": "2027-03-23"
+      },
+      {
+        "day": "Tuesday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-06",
+        "until": "2027-06-01"
       },
       {
         "day": "Thursday",
         "time": "14:15 - 16:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.001"
+        "room": "Spiegelgasse 5, Seminarraum 05.001",
+        "from": "2027-02-25",
+        "until": "2027-03-18"
+      },
+      {
+        "day": "Thursday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.001",
+        "from": "2027-04-08",
+        "until": "2027-04-29"
+      },
+      {
+        "day": "Thursday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.001",
+        "from": "2027-05-13",
+        "until": "2027-06-03"
       }
     ]
   },
@@ -899,23 +1189,102 @@
     "code": "15728",
     "id": "S-15728",
     "status": "ok",
-    "vvId": "297693",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297693",
+    "vvId": "306402",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306402",
     "title": "Computer Networks",
     "cp": 4,
-    "semester": "2025005ss 2026",
+    "semester": "spring semester 2027",
     "format": "Lecture",
     "lecturers": "Christian Tschudin",
     "description": "In this advanced computer networks course we will revisit Internet artifacts and put them in a larger context. While past and current networks rely heavily on the concept of addresses, well suited for a circuit view of networking, modern approaches focus on names for data where the network becomes a mere tool for synchronizing named data sets. Finally we look into modern technologies like software defined networking (SDN) heavily used in data centers, and the concept of push-only networking for novelty i.e., data deltas.",
-    "prerequisites": "Foundational networking knowledge",
-    "exam": "continuous assessment — Successful completion of the exercises and oral examination.Expected Dates: June 02/03, 2026. Spiegelgasse 5, room 05.001",
+    "prerequisites": null,
+    "exam": "Spring 2027 oral examination date and room are unconfirmed; the current catalogue repeats 2026 dates. The listed assessment requires successful completion of the exercises and an oral examination.",
     "lang": "English",
     "frequency": "Every spring sem.",
     "schedule": [
       {
         "day": "Friday",
         "time": "10:15 - 12:00",
-        "room": "Spiegelgasse 1, Seminarraum  00.003"
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-02-26",
+        "until": "2027-02-26"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-03-05",
+        "until": "2027-03-05"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-03-12",
+        "until": "2027-03-12"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-03-19",
+        "until": "2027-03-19"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-09",
+        "until": "2027-04-09"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-16",
+        "until": "2027-04-16"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-23",
+        "until": "2027-04-23"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-30",
+        "until": "2027-04-30"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-05-14",
+        "until": "2027-05-14"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-05-21",
+        "until": "2027-05-21"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-05-28",
+        "until": "2027-05-28"
+      },
+      {
+        "day": "Friday",
+        "time": "10:15 - 12:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-06-04",
+        "until": "2027-06-04"
       }
     ]
   },
@@ -923,23 +1292,46 @@
     "code": "15729",
     "id": "S-15729",
     "status": "ok",
-    "vvId": "297694",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297694",
+    "vvId": "306382",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306382",
     "title": "Distributed Information Systems",
     "cp": 6,
-    "semester": "2025005ss 2026",
+    "semester": "spring semester 2027",
     "format": "Lecture",
     "lecturers": "Heiko Schuldt, Marco Vogt",
-    "description": "Many applications are more and more facing large volumes of data which need to be managed, accessed, and processed in an efficient way. From the data management point of view, this has led to a radical shift from centralized, monolithic database systems towards distributed information systems. This is especially (but not only) the case in Data Science and Data Analytics, where Distributed Data Management and Distributed Information Systems are essential and integral parts of the entire data processing pipeline. For these distributed information systems, it is of utmost importance i.) to have sophisticated mechanisms and protocols for coordinating and accessing distributed resources (e.g., distributed databases) and ii.) to be based on appropriate infrastructures which support distributed applications. The goal of this course is to understand the basic problems of distributed information systems, to become familiar with the different architecture paradigms, and to practically experiment with some selected systems. The course includes lectures, mandatory practical exercises with some of the systems and infrastructures that are discussed, and a small project.",
-    "prerequisites": "You successfully completed the following Bachelor courses or demonstrate the corresponding skills: Basics of Programming, Programming Project, Databases (or Introduction to Databases and Database Systems) and -preferably- the Master's level course Foundations of Distributed Systems.",
-    "exam": "continuous assessment — Oral examinations and project work. The oral examination will contribute 2/3, the project 1/3 to the final grade. Admission to the oral examination requires at least 2/3 of the points from all exercises.Expected dates: June 24/25/26, 2026. Spiegelgasse 5, room 05.001.",
+    "description": "Distributed data architectures including cloud and edge services, container orchestration, NoSQL, and distributed file systems. Students compare consistency and scale trade-offs and work with batch and stream processing, messaging, and transaction models.",
+    "prerequisites": "Programming basics, a programming project, and databases (or equivalent skills). Foundations of Distributed Systems is recommended.",
+    "exam": "Final examination (two-thirds) and in-semester written tests (one-third). Passing the practical assignments is required before the final. Expected exam dates: 23–25 June 2027; time and room are not published.",
     "lang": "English",
     "frequency": "Every spring sem.",
     "schedule": [
       {
         "day": "Wednesday",
         "time": "10:15 - 12:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002"
+        "room": "",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "10:15 - 12:00",
+        "room": "",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
+      },
+      {
+        "day": "Wednesday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
       }
     ]
   },
@@ -971,28 +1363,60 @@
     "code": "17164",
     "id": "S-17164",
     "status": "ok",
-    "vvId": "299489",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=299489",
+    "vvId": "306389",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306389",
     "title": "High Performance Computing",
     "cp": 6,
-    "semester": "2025005ss 2026",
+    "semester": "spring semester 2027",
     "format": "Lecture",
-    "lecturers": "Florina M. Ciorba",
-    "description": "High performance computing (HPC) enables modern scientific discovery, large-scale data analysis, and computational science. From simulating climate systems and training advanced machine-learning models to enabling real-time processing of data produced by scientific instruments, efficient parallel programs are essential to achieving breakthrough results. Achieving this performance requires a deep understanding of parallel programming models, system architectures, and the principles that influence scalable computation.\n\nIn this lecture, you will expand on the parallel programming foundations introduced in Foundations of Distributed Systems course (8 CP) and learn additional core concepts and techniques required to design, implement, and optimize high-performance applications.\n\nWe will discuss:\n* Parallel systems architectures\n* Parallel applications workloads\n* Advanced parallel programming models and languages (OpenMP, MPI, OpenACC, CUDA, and combinations thereof)\n* Fault tolerance and resilience\n* Performance engineering and performance reproducibility\n* The role of HPC in the age of AI\n* Novel/upcoming models of computation",
-    "prerequisites": "* Foundations of Distributed Systems (8 CP Master lecture offered in the fall semesters). Students who have not taken it, the lecturer can provide the list of relevant topics for independent study.* Basic knowledge of C/C++ programming.Students with reduced computer science background are still encouraged to enroll and discuss their prior knowledge with the lecturer and the course assistants.",
-    "exam": "continuous assessment — Continuous assessment.Please note: final grade of the course is the weighted average of the40% project grade (writeup and presentation)60% written exam grade.A 50% score on each homework set is required to participate in the final written exam.Expected date for written exam: Thursday, 11/06/26; 10-12 a.m. (with presence) Biozentrum, Room U1.141for project presentations: Thursday 25/06/26 and Friday 26/06/26, 09:00-16:00. Organische Chemie, Room Kleiner Hörsaal.",
+    "lecturers": "Florina M. Ciorba, Denisa-Andreea Constantinescu",
+    "description": "Parallel computing across multicore systems and clusters, with emphasis on performance analysis, heterogeneous programming, reproducibility and sustainable workloads. The course builds on Foundations of Distributed Systems and uses practical work to develop and evaluate scalable programs.",
+    "prerequisites": "Foundations of Distributed Systems (or equivalent preparation) and basic C/C++. Students without that course can ask the lecturer for independent study topics.",
+    "exam": "Written exam (60%) and project (40%); both must be passed in the same semester. The 15 April 2027 admission test is 10:15–12:00 at Spiegelgasse 5, Seminarraum 05.002. Written exam: 17 June, 10:00–12:00 (room TBD). Expected project presentations: 24–25 June, 09:00–15:00 (room TBD).",
     "lang": "English",
     "frequency": "Every spring sem.",
     "schedule": [
       {
         "day": "Thursday",
-        "time": "10:15 - 12:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002"
+        "time": "09:15 - 12:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-02-25",
+        "until": "2027-03-18"
       },
       {
         "day": "Thursday",
-        "time": "12:15 - 14:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002"
+        "time": "09:15 - 12:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-04-08",
+        "until": "2027-04-29"
+      },
+      {
+        "day": "Thursday",
+        "time": "09:15 - 12:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-05-13",
+        "until": "2027-06-03"
+      },
+      {
+        "day": "Thursday",
+        "time": "12:15 - 13:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-02-25",
+        "until": "2027-03-18"
+      },
+      {
+        "day": "Thursday",
+        "time": "12:15 - 13:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-04-08",
+        "until": "2027-04-29"
+      },
+      {
+        "day": "Thursday",
+        "time": "12:15 - 13:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-05-13",
+        "until": "2027-06-03"
       }
     ]
   },
@@ -1053,25 +1477,63 @@
     "code": "67924",
     "id": "S-67924",
     "status": "ok",
-    "vvId": "297698",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297698",
+    "vvId": "306387",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306387",
     "title": "Privacy-Preserving Methods for Data Science and Distributed Systems",
     "cp": 6,
-    "semester": "2025005ss 2026",
+    "semester": "spring semester 2027",
     "format": "Lecture",
-    "lecturers": "Isabel Wagner",
+    "lecturers": "Christopher Scherb",
     "description": "Data and systems based on data are of enormous value in our modern society: medical datasets can help develop new treatments; real-time location data can help optimize traffic flows or contain outbreaks in a pandemic; speech data can improve speech recognition systems for accessibility or convenience. However, data processing may violate the privacy rights of individuals. In this lecture, you will learn how data can be shared and analyzed in a privacy-preserving way.\n\nThe following topics will be covered:\n1. Private data sharing\n* Anonymization and de-anonymization attacks\n* k-anonymity\n* Differential privacy, local differential privacy\n* Synthetic data generation\n2. Private data analysis\n* Cryptographic approaches: secret sharing, secure multi-party computation\n* Privacy preserving machine learning (DPSGD, PATE)\n* Federated learning\n3. Censorship resistance\n4. Privacy engineering",
     "prerequisites": "Foundations of Distributed Systems (offered in the fall semester) is a prerequisite. For students who have not taken it, the lecturer can provide the list of relevant topics for independent study.Knowledge of the following topics is a plus, but not a prerequisite.* Programming in PythonStudents with reduced computer science background are encouraged to discuss their prior knowledge with the lecturer.",
-    "exam": "continuous assessment — continuous assessmentPlease note:40% project (writeup and presentation)60% written examA 50% score on each homework set is required to participate in the final exam.Expected date for written exam: July 9, 2026. Biozentrum, room U1.101for project presentations: June 19, 2026. Biozentrum, SR 02.073.",
+    "exam": "Spring 2027 dates and rooms for the final exam and project presentations are unconfirmed: the current course directory still shows 2026 dates. The listing describes a written exam (60%), a project write-up and presentation (40%), and a minimum of 50% on each homework set for exam admission.",
     "lang": "English",
     "frequency": "Irregular",
     "schedule": [
       {
         "day": "Monday",
         "time": "16:15 - 18:00",
-        "room": "Spiegelgasse 1, Seminarraum  00.003"
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-02-22",
+        "until": "2027-03-22"
+      },
+      {
+        "day": "Monday",
+        "time": "16:15 - 18:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-05",
+        "until": "2027-05-10"
+      },
+      {
+        "day": "Monday",
+        "time": "16:15 - 18:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-05-24",
+        "until": "2027-05-31"
+      },
+      {
+        "day": "Friday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-02-26",
+        "until": "2027-03-19"
+      },
+      {
+        "day": "Friday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-09",
+        "until": "2027-04-30"
+      },
+      {
+        "day": "Friday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-05-14",
+        "until": "2027-06-04"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-20"
   },
   "E-10684": {
     "code": "10684",
@@ -1215,23 +1677,32 @@
     "code": "28420",
     "id": "E-28420",
     "status": "ok",
-    "vvId": "299025",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=299025",
+    "vvId": "306697",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306697",
     "title": "Principles of Medical Imaging",
     "cp": 3,
-    "semester": "2025005ss 2026",
+    "semester": "spring semester 2027",
     "format": "Lecture",
     "lecturers": "Oliver Bieri, Philippe Claude Cattin",
     "description": "This course presents the fundamental principles of medical imaging techniques such as magnetic resonance imaging (MRI), X-ray, computed tomography (CT), ultrasound (US), positron emission tomography (PET), and single photon emission computed tomography (SPECT). For each of these imaging modalities its physical principle, the mathematical methods for image generation and reconstruction, its anatomical and physiological information content and its limitations are discussed.",
     "prerequisites": "(C15) Medical Imaging and Medical Image Processing",
-    "exam": "record of achievement — Multiple Choice Exam",
+    "exam": "Multiple-choice exam; date, time, and room not published.",
     "lang": "English",
     "frequency": "Every spring sem.",
     "schedule": [
       {
         "day": "Wednesday",
         "time": "10:15 - 12:00",
-        "room": "Hegenheimermattweg 167B, Lecture Hall 02. 097"
+        "room": "Hegenheimermattweg 167B, Lecture Hall 02. 097",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "10:15 - 12:00",
+        "room": "Hegenheimermattweg 167B, Lecture Hall 02. 097",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
       }
     ]
   },
@@ -1239,23 +1710,32 @@
     "code": "28935",
     "id": "E-28935",
     "status": "ok",
-    "vvId": "297310",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297310",
+    "vvId": "306067",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306067",
     "title": "Computer Modeling of Adverse Effects",
     "cp": 1,
-    "semester": "2025005ss 2026",
+    "semester": "2026005ss 2027",
     "format": "Lecture",
     "lecturers": "Martin Smiesko",
     "description": "With the pre-clinical toxicity being still the most prominent reason for drug attrition (doi:10.1038/nrd4609), this series of lectures and practical work focuses on our current possibilities to evaluate the toxic potential of a chemical compound (lead compound/drug candidate) using available in silico methods.\nTheoretical sessions elucidate standard concepts in modeling of various toxic phenomena (e.g. reactive toxicity, metabolites, physico-chemical aspects of toxicity) at the atomic level.\nPractical sessions are then focused on:\n• Computer simulation of molecular processes (ligand binding to off-targets, xenobiotic metabolism)\n• QSAR technologies for predicting toxicity endpoints\n• computational software: VirtualToxLab, PanScreen, Bioactivity Predictor, ToxTree, Lazar, QikProp etc.\n• Mechanistic interpretation of the predicted molecular triggering events and affected pathways\n• Endocrine (nuclear receptors) and metabolic (cytochromes P450) disruption; interference with the hERG ion channel\n\nWeek 1 + Week 2: Lectures on general aspects of toxicity and its prediction\nWeek 3 - Week 5: Computer Laboratory Section (practical work with the software for toxicity prediction)\nWeek 6 - Week 7: Student's project work presentations",
     "prerequisites": "Completed Bachelor degree",
     "exam": "continuous assessment — Active participation in the courseShort project presentation at Week 6 or 7Electronic project report about evaluation of toxic potential of a selected group of compounds",
-    "lang": "English",
+    "lang": "German",
     "frequency": "Every spring sem.",
     "schedule": [
       {
         "day": "Friday",
         "time": "13:15 - 15:00",
-        "room": "Biozentrum, Computerraum Mango 02.081"
+        "room": "Biozentrum, Computerraum Mango 02.081",
+        "from": "2027-02-26",
+        "until": "2027-03-19"
+      },
+      {
+        "day": "Friday",
+        "time": "13:15 - 15:00",
+        "room": "Biozentrum, Computerraum Mango 02.081",
+        "from": "2027-04-09",
+        "until": "2027-04-16"
       }
     ]
   },
@@ -1292,16 +1772,16 @@
     "code": "49935",
     "id": "E-49935",
     "status": "ok",
-    "vvId": "297916",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297916",
+    "vvId": "305401",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=305401",
     "title": "Applied Statistics Using R",
     "cp": 1,
-    "semester": "2025005ss 2026",
+    "semester": "2026005ss 2027",
     "format": "Lecture with internship",
     "lecturers": "Thomas Fabbro",
     "description": "3-day course on applied statistics using the open-source software environment R for statistics and graphics (www.r-project.org). Apart from being a powerful software environment for statistical analyses, you can easily produce tables and publication quality graphics with R. Using one software for statistics and graphics reduces the danger of inconsistencies. The course combines lectures and practical exercises using R. Participants should therefore bring their own laptops if possible. Detailed instructions for software installation will be provided after registration.\nOf course, we will not be able to explore the full capabilities of R in three days. After this course, however, participants should be able to continue working independently with R. The course includes an Exam on day 3.\n\nDay 1: Introduction to R\nCourse participants will be guided through their first R session or refresh their R programming skills. We will focus on the basics of the R programming language and on working with data.\nDay 2: Tables, Graphics and reproducible reports\nCourse participants will produce tables and graphics using R and learn how the use of markdown (http://rmarkdown.rstudio.com/) allows to directly embed R code and R output in text documents (keyword: reproducible research).\nDay 3: Data analysis\nCourse participants will refresh their knowledge about basic statistical tests and linear models (including ANOVA and linear regression) and learn how to apply them in R. An outlook on more complex statistical models will be given at the end of the day.",
     "prerequisites": "Please bring your own laptop!",
-    "exam": "continuous assessment",
+    "exam": "Continuous assessment (pass/fail), including an exam on day 3. Course and exam dates have not been announced.",
     "lang": "English",
     "frequency": "Every spring sem.",
     "schedule": []
@@ -1310,11 +1790,11 @@
     "code": "53822",
     "id": "E-53822",
     "status": "ok",
-    "vvId": "299034",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=299034",
+    "vvId": "307169",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=307169",
     "title": "Deep Learning for Medical Image Analysis",
     "cp": 3,
-    "semester": "2025005ss 2026",
+    "semester": "2026005ss 2027",
     "format": "Lecture",
     "lecturers": "Florentin Bieder, Philippe Claude Cattin, Alicia Durrer, Martin Styner",
     "description": "This course provides an introduction to deep learning and how this cutting-edge technology can be applied to medical image analysis with exercises using PyTorch. The course covers the following topics\n* gradient based optimization\n* backpropagation\n* multilayer perceptrons (MLPs)\n* convolutions and convolutional Neural Networks (CNNs)\n* network building blocks (activations, pooling, normalization, etc.)\n* losses and metrics for regression and classification problems\n* parameter initialization heuristics\n* data preprocessing and encoding\n* data augmentation\n* resource consumption\n* common architectures (transformers, generative adversarial models, diffusion models, etc.)",
@@ -1326,7 +1806,16 @@
       {
         "day": "Wednesday",
         "time": "15:15 - 17:00",
-        "room": "Hegenheimermattweg 167B, Lecture Hall 02. 097"
+        "room": "Hegenheimermattweg 167B, Lecture Hall 02. 097",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "15:15 - 17:00",
+        "room": "Hegenheimermattweg 167B, Lecture Hall 02. 097",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
       }
     ]
   },
@@ -1376,11 +1865,11 @@
     "code": "58492",
     "id": "E-58492",
     "status": "ok",
-    "vvId": "289773",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=289773",
+    "vvId": "305291",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=305291",
     "title": "Insurance Data Analytics",
     "cp": 4,
-    "semester": "2024005ss 2025",
+    "semester": "2026005ss 2027",
     "format": "Lecture",
     "lecturers": "Frank Weber",
     "description": "Die Lehrveranstaltung wird als Kombination aus Vorlesung des Dozenten und Beiträgen der Studierenden und Hörer/innen durchgeführt. Gegenstand sind verschiedene Verfahren des maschinellen Lernens und ihr Einsatz in der Versicherungsmathematik. Hierzu gibt der Dozent eine Einführung in die Grundlagen der behandelten Themen und die Studierenden bzw. Hörer/innen präsentieren jeweils ihren vorbereiteten Beitrag.\n\nDie Themen für die studentischen Beiträge werden in der ersten Veranstaltung vorgestellt. Für die Bearbeitung wird genügend Zeit eingeräumt. Die Präsentationen der Arbeiten werden, entsprechend der behandelten Themen, in der zweiten Hälfte des Semesters in die Veranstaltung eingeflochten.",
@@ -1391,8 +1880,24 @@
     "schedule": [
       {
         "day": "Friday",
-        "time": "10:15 - 13:00",
-        "room": "Kollegienhaus, Hörsaal 119"
+        "time": "11:15 - 13:00",
+        "room": "Kollegienhaus, Hörsaal 119",
+        "from": "2027-02-26",
+        "until": "2027-03-19"
+      },
+      {
+        "day": "Friday",
+        "time": "11:15 - 13:00",
+        "room": "Kollegienhaus, Hörsaal 119",
+        "from": "2027-04-09",
+        "until": "2027-04-30"
+      },
+      {
+        "day": "Friday",
+        "time": "11:15 - 13:00",
+        "room": "Kollegienhaus, Hörsaal 119",
+        "from": "2027-05-14",
+        "until": "2027-06-04"
       }
     ]
   },
@@ -1400,11 +1905,11 @@
     "code": "58920",
     "id": "E-58920",
     "status": "ok",
-    "vvId": "298058",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=298058",
+    "vvId": "306209",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306209",
     "title": "Causal Inference for Policy Evaluation",
     "cp": 6,
-    "semester": "2025005ss 2026",
+    "semester": "spring semester 2027",
     "format": "Colloquium",
     "lecturers": "Mario Bernasconi, Conny Wunsch",
     "description": "Does welfare spending reduce poverty? Does a minimum wage destroy jobs? Does trade liberalisation increase inequality? Does development aid really help poor countries? Do longer sentences reduce crime? Do workers and consumers respond to tax incentives? Do open-plan offices harm worker productivity? Policy makers, firms and economists around the globe are confronted with such questions on a daily basis and effective measures can only be designed with good answers. Measuring and understanding the causal effect of policies and other measures economic agents use is now more important than ever in any field, from development to labour, from finance to education and beyond. This course offers students a comprehensive understanding of the state-of-the-art techniques for causal analysis and how they should be applied in practice.\n\nQuantifying causal effects in a credible way is very challenging and the econometric methods for causal analysis provide the necessary toolkit. This course covers the main methods for causal analysis with a focus on understanding how causality can be established. The objective of this course is to enable students to understand and apply these methods. Methodologically, the course covers the following:\n\n1. Introduction to causal analysis\n2. The potential outcome model\n3. Identification versus estimation\n4. Method 1: Exploiting rich data to handle endogeneity issues\n5. Method 2: Exploiting policy changes with a difference-in-differences approach\n5. Method 3: Exploiting exogenous variation with an instrumental variable\n6. Method 4: Exploiting policy discontinuities with a regression discontinuity design\n\nFor each method, the course also covers an overview of important extensions.\n\nWe start with the theoretical econometric foundations of each method and discuss the assumptions that allow the researcher to estimate a causal effect. Next, we discuss a research paper that applies the method and is easy to understand by students from different backgrounds to obtain a deeper understanding of what the assumptions mean and how an actual application looks like. In the last step, we implement the method with real data in the PC lab. Making the step from theoretical knowledge of an econometric method to actually applying it to a specific question with real data often proves very challenging. Also, presenting results in a meaningful way is important for making sure that the empirical evidence provided is a useful input, e.g. for policy makers. Therefore, students in this course also learn how to validate data, how to select the estimation sample, how to prepare the data for later analysis, how to produce and interpret relevant descriptive statistics, how to conduct the empirical analysis, how to present and interpret the results and how to provide supporting evidence for the validity of the chosen methodology.",
@@ -1412,17 +1917,95 @@
     "exam": "record of achievement — The final grade will be based on several small bi-weekly assignments between lab sessions on the one hand, and a bigger final assignment after the last session on the other hand. The bi-weekly assignments will consist of smaller coding exercises and some open questions. For the larger final assignment, students will receive data with which they have to apply one or more of the methods covered in class. Depending on class size, assignments will be conducted in groups of 1-3 students.",
     "lang": "English",
     "frequency": "Every spring sem.",
-    "schedule": []
+    "schedule": [
+      {
+        "day": "Monday",
+        "time": "08:45 - 13:00",
+        "room": "Juristische Fakultät, Pro Iure Auditorium EG.44",
+        "from": "2027-02-01",
+        "until": "2027-02-01"
+      },
+      {
+        "day": "Tuesday",
+        "time": "08:45 - 13:00",
+        "room": "Juristische Fakultät, Pro Iure Auditorium EG.44",
+        "from": "2027-02-02",
+        "until": "2027-02-02"
+      },
+      {
+        "day": "Wednesday",
+        "time": "08:45 - 13:00",
+        "room": "Juristische Fakultät, Pro Iure Auditorium EG.44",
+        "from": "2027-02-03",
+        "until": "2027-02-03"
+      },
+      {
+        "day": "Thursday",
+        "time": "08:45 - 13:00",
+        "room": "Juristische Fakultät, Pro Iure Auditorium EG.44",
+        "from": "2027-02-04",
+        "until": "2027-02-04"
+      },
+      {
+        "day": "Tuesday",
+        "time": "16:15 - 17:45",
+        "room": "Wirtschaftswissenschaftliche Fakultät, Grosses PC-Labor S18 HG.37",
+        "from": "2027-03-02",
+        "until": "2027-03-02"
+      },
+      {
+        "day": "Tuesday",
+        "time": "16:15 - 19:45",
+        "room": "Wirtschaftswissenschaftliche Fakultät, Grosses PC-Labor S18 HG.37",
+        "from": "2027-03-09",
+        "until": "2027-03-09"
+      },
+      {
+        "day": "Tuesday",
+        "time": "16:15 - 19:45",
+        "room": "Wirtschaftswissenschaftliche Fakultät, Grosses PC-Labor S18 HG.37",
+        "from": "2027-03-23",
+        "until": "2027-03-23"
+      },
+      {
+        "day": "Tuesday",
+        "time": "16:15 - 19:45",
+        "room": "Wirtschaftswissenschaftliche Fakultät, Grosses PC-Labor S18 HG.37",
+        "from": "2027-04-06",
+        "until": "2027-04-06"
+      },
+      {
+        "day": "Tuesday",
+        "time": "16:15 - 19:45",
+        "room": "Wirtschaftswissenschaftliche Fakultät, Grosses PC-Labor S18 HG.37",
+        "from": "2027-04-20",
+        "until": "2027-04-20"
+      },
+      {
+        "day": "Tuesday",
+        "time": "16:15 - 19:45",
+        "room": "Wirtschaftswissenschaftliche Fakultät, Grosses PC-Labor S18 HG.37",
+        "from": "2027-05-04",
+        "until": "2027-05-04"
+      },
+      {
+        "day": "Tuesday",
+        "time": "16:15 - 17:45",
+        "room": "Wirtschaftswissenschaftliche Fakultät, Grosses PC-Labor S18 HG.37",
+        "from": "2027-05-18",
+        "until": "2027-05-18"
+      }
+    ]
   },
   "E-62229": {
     "code": "62229",
     "id": "E-62229",
     "status": "ok",
-    "vvId": "286079",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=286079",
+    "vvId": "306869",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306869",
     "title": "Modern Aspects of Bayesian Statistics",
     "cp": 2,
-    "semester": "2024004fs 2024",
+    "semester": "spring semester 2027",
     "format": "Lecture",
     "lecturers": "Kai Hencken",
     "description": "The lecture covers modern aspects of Bayesian Statistics. These are on the one hand the fundation and application of MCMC, e.g. Gibbs Sampling, HMC. On the other hand modern computational techniques for the posterior distribution, e.g., SMC, ABC, Variational Bayes. On the other hand the lecture shows modern modelling approaches, e.g. hierarchical models, sparsity enforcing priors, but also an insight into the Bayesian Workflow.",
@@ -1434,7 +2017,23 @@
       {
         "day": "Monday",
         "time": "16:00 - 18:00",
-        "room": "Physik, Seminarzimmer 4.1"
+        "room": "Physik, Seminarzimmer 4.1",
+        "from": "2027-02-22",
+        "until": "2027-03-22"
+      },
+      {
+        "day": "Monday",
+        "time": "16:00 - 18:00",
+        "room": "Physik, Seminarzimmer 4.1",
+        "from": "2027-04-05",
+        "until": "2027-05-10"
+      },
+      {
+        "day": "Monday",
+        "time": "16:00 - 18:00",
+        "room": "Physik, Seminarzimmer 4.1",
+        "from": "2027-05-24",
+        "until": "2027-05-31"
       }
     ]
   },
@@ -1442,25 +2041,56 @@
     "code": "64323",
     "id": "E-64323",
     "status": "ok",
-    "vvId": "303302",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=303302",
+    "vvId": "307587",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=307587",
     "title": "Applied Programming Projects",
     "cp": 3,
-    "semester": "2026004fs 2026",
+    "semester": "2026005ss 2027",
     "format": "Seminar",
     "lecturers": "Lukas Rosenthaler",
     "description": "Accompanied realization of programming projects on a self-chosen topic.\nDive into the dynamic world of programming with this hands-on seminar. Here, you get to bring your programming ideas to life by working on a project of your own choice. This seminar provides a unique platform to not only apply your programming skills but also to innovate and explore new possibilities in the realm of computer science and artificial intelligence (AI, ML). Whether your interest lies in developing a database or solving a complex data problem, this seminar is the perfect opportunity to turn your concepts into reality under expert guidance.\n----\nBegleitete Durchführung von Programmierprojekten zu einem selbstgewählten Thema.\nTauchen Sie mit diesem praxisnahen Seminar in die dynamische Welt der Programmierung ein. Hier können Sie Ihre Programmier-Ideen durch die Arbeit an einem Projekt Ihrer Wahl zum Leben erwecken. Dieses Seminar bietet eine einzigartige Plattform, um nicht nur Ihre Programmierkenntnisse anzuwenden, sondern auch innovativ zu sein und neue Möglichkeiten im Bereich der Informatik und der künstlichen Intelligenz (AI, ML) zu erkunden. Ganz gleich, ob Sie sich für die Entwicklung einer Datenbank oder die Lösung eines komplexen Datenproblems interessieren, dieses Seminar ist die perfekte Gelegenheit, um Ihre Konzepte unter fachkundiger Anleitung in die Tat umzusetzen.",
     "prerequisites": "Proven basic knowledge of programming (e.g. a course on the introduction to programming with Python)If the course is oversubscribed, the number of participants will be limited. In this case, students of Digital Humanities will be given preferential admission.Bitte melden Sie sich nach der Anmeldung über die Self Services auch noch in ADAM an / After completing your registration via Self Services please also register in ADAM.",
     "exam": "continuous assessment — Will be announced in the course.",
-    "lang": "English",
+    "lang": "German",
     "frequency": "Irregular",
     "schedule": [
       {
         "day": "Monday",
         "time": "14:15 - 16:00",
-        "room": "Kollegienhaus, Seminarraum 103"
+        "room": "Kollegienhaus, Seminarraum 103",
+        "from": "2026-09-21",
+        "until": "2026-10-12"
+      },
+      {
+        "day": "Monday",
+        "time": "14:15 - 16:00",
+        "room": "Rosshofgasse (Schnitz), Seminarraum S 01",
+        "from": "2026-10-19",
+        "until": "2026-12-14"
+      },
+      {
+        "day": "Monday",
+        "time": "14:15 - 16:00",
+        "room": "Rosshofgasse (Schnitz), Sitzungszimmer S 183",
+        "from": "2027-02-22",
+        "until": "2027-03-22"
+      },
+      {
+        "day": "Monday",
+        "time": "14:15 - 16:00",
+        "room": "Rosshofgasse (Schnitz), Sitzungszimmer S 183",
+        "from": "2027-04-05",
+        "until": "2027-05-10"
+      },
+      {
+        "day": "Monday",
+        "time": "14:15 - 16:00",
+        "room": "Rosshofgasse (Schnitz), Sitzungszimmer S 183",
+        "from": "2027-05-24",
+        "until": "2027-05-31"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-20"
   },
   "E-64324": {
     "code": "64324",
@@ -1610,23 +2240,32 @@
     "code": "44811",
     "id": "E-44811",
     "status": "ok",
-    "vvId": "297632",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297632",
+    "vvId": "297651",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297651",
     "title": "Grundlagen der Finanz- und Versicherungsmathematik",
     "cp": 4,
-    "semester": "2025005ss 2026",
+    "semester": "spring semester 2027",
     "format": "Lecture",
     "lecturers": "Michael Merz",
     "description": "- Wahrscheinlichkeitstheoretische Grundlagen\n- Diskrete Verteilungen und Zufallsvariablen\n- Wahrscheinlichkeitsmaße auf R\n- Absolutstetige Verteilungen und Zufallsvariablen\n- Allgemeine Zufallsvariablen\n- Integration bzgl. Wahrscheinlichkeitsmaßen\n- Lebesgue-Integrale\n- Stochastisch unabhängige Zufallsvariablen und Produktmaße\n- Mehrdimensionale Verteilungen\n- Konvergenzarten\n- Momenterzeugende und charakteristische Funktionen\n- Gesetz der großen Zahlen und Grenzwertsatz\n- Bedingte Erwartungen",
     "prerequisites": "Grundkenntnisse in Wahrscheinlichkeitstheorie/Stochastik wie sie üblicherweise in einer einführenden Lehrveranstaltung in den B.Sc.-Studiengängen Mathematik, Computer Science, Wirtschaftswissenschaften und Wirtschaftsmathematik vermittelt werden.",
-    "exam": "continuous assessment — Der Inhalt dieser Lehrveranstaltung wird in der letzten Vorlesungswoche mit einer schriftlichen Prüfung geprüft.",
+    "exam": "Written exam in the final teaching week; exact date, time, and room are not published.",
     "lang": "German",
     "frequency": "Every spring sem.",
     "schedule": [
       {
         "day": "Tuesday",
         "time": "09:15 - 12:00",
-        "room": "Kollegienhaus, Hörsaal 114"
+        "room": "Kollegienhaus, Hörsaal 114",
+        "from": "2027-02-23",
+        "until": "2027-03-23"
+      },
+      {
+        "day": "Tuesday",
+        "time": "09:15 - 12:00",
+        "room": "Kollegienhaus, Hörsaal 114",
+        "from": "2027-04-06",
+        "until": "2027-06-01"
       }
     ]
   },
@@ -1658,28 +2297,269 @@
     "code": "74535",
     "id": "E-74535",
     "status": "ok",
-    "vvId": "297979",
-    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=297979",
+    "vvId": "305442",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=305442",
     "title": "From Data to Physical Models in Biology",
     "cp": 4,
-    "semester": "2025005ss 2026",
+    "semester": "spring semester 2027",
     "format": "Lecture with practical courses",
     "lecturers": "Richard Neher, Erik van Nimwegen",
     "description": "Over the past 3 decades, biology has become a data rich science and making sense of ever increasing data volumes has become a central challenge. The data are gathered from biological systems that operate by the laws of physics. Analysis of these data should respect the underlying physical constraints and ideally inform us about the processes that generate and shape the data. This course will introduce mathematical and physical concepts and methods relevant to the analysis and interpretation of often noisy data on biological systems. Students are expected to have a solid background in physical and mathematical sciences as well as numerical analysis.\nSpecifically, the course will cover\n· Introduction to probability and information theory\n· Exploratory data analysis (clustering, dimensionality reduction)\n· Exact and approximate techniques to infer complex models from data\n· Elements of stochastic processes\n· Elements of dynamics systems\n· Physical limits to biological information processing",
-    "prerequisites": "Analysis I&IILinear Algebra I&IIProbability theoryThermodynamics and Statistical PhysicsProgramming (Python or an equivalent programming language) and numerical methods",
-    "exam": "continuous assessment — The grade is based on a written exam",
+    "prerequisites": "Analysis I and II, Linear Algebra I and II, probability, thermodynamics and statistical physics, programming (Python or equivalent), and numerical methods.",
+    "exam": "Written exam; date, time and room not published.",
     "lang": "English",
     "frequency": "Every spring sem.",
     "schedule": [
       {
         "day": "Tuesday",
         "time": "14:15 - 16:00",
-        "room": "Biozentrum, Seminarraum U1.193"
+        "room": "Biozentrum, Seminarraum U1.193",
+        "from": "2027-02-23",
+        "until": "2027-03-23"
+      },
+      {
+        "day": "Tuesday",
+        "time": "14:15 - 16:00",
+        "room": "Biozentrum, Seminarraum U1.193",
+        "from": "2027-04-06",
+        "until": "2027-06-01"
       },
       {
         "day": "Tuesday",
         "time": "16:15 - 17:00",
-        "room": "Biozentrum, Seminarraum U1.193"
+        "room": "Biozentrum, Seminarraum U1.193",
+        "from": "2027-02-23",
+        "until": "2027-03-23"
+      },
+      {
+        "day": "Tuesday",
+        "time": "16:15 - 17:00",
+        "room": "Biozentrum, Seminarraum U1.193",
+        "from": "2027-04-06",
+        "until": "2027-06-01"
+      }
+    ]
+  },
+  "M-81076": {
+    "code": "81076",
+    "id": "M-81076",
+    "status": "ok",
+    "vvId": "306983",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306983",
+    "title": "Complex Geometry",
+    "cp": 6,
+    "semester": "2026005ss 2027",
+    "format": "Lecture",
+    "lecturers": "Antoine Pinardin",
+    "description": "Spring 2027 complex geometry lecture with practical; VV publishes no description yet.",
+    "prerequisites": "See the official course directory.",
+    "exam": "Continuous assessment; details not published.",
+    "lang": "English",
+    "frequency": "Irregular",
+    "schedule": [
+      {
+        "day": "Tuesday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-02-23",
+        "until": "2027-03-23"
+      },
+      {
+        "day": "Tuesday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-06",
+        "until": "2027-06-01"
+      },
+      {
+        "day": "Monday",
+        "time": "10:15 - 12:00",
+        "room": "Kollegienhaus, Seminarraum 105",
+        "from": "2027-03-01",
+        "until": "2027-03-22"
+      },
+      {
+        "day": "Monday",
+        "time": "10:15 - 12:00",
+        "room": "Kollegienhaus, Seminarraum 105",
+        "from": "2027-04-05",
+        "until": "2027-05-10"
+      },
+      {
+        "day": "Monday",
+        "time": "10:15 - 12:00",
+        "room": "Kollegienhaus, Seminarraum 105",
+        "from": "2027-05-24",
+        "until": "2027-05-31"
+      }
+    ]
+  },
+  "ML-80986": {
+    "code": "80986",
+    "id": "ML-80986",
+    "status": "ok",
+    "vvId": "306885",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306885",
+    "title": "Building Large Language Models",
+    "cp": 6,
+    "semester": "2026005ss 2027",
+    "format": "Lecture with practical courses",
+    "lecturers": "",
+    "description": "Spring 2027 course on building large language models; VV publishes no description yet.",
+    "prerequisites": "See the official course directory.",
+    "exam": "Continuous assessment; details not published.",
+    "lang": "German",
+    "frequency": "Irregular",
+    "schedule": [
+      {
+        "day": "Monday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-03-01",
+        "until": "2027-03-22"
+      },
+      {
+        "day": "Monday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-05",
+        "until": "2027-05-10"
+      },
+      {
+        "day": "Monday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-05-24",
+        "until": "2027-05-31"
+      },
+      {
+        "day": "Wednesday",
+        "time": "10:15 - 12:00",
+        "room": "Alte Universität, Seminarraum -201",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "10:15 - 12:00",
+        "room": "Alte Universität, Seminarraum -201",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
+      },
+      {
+        "day": "Friday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-02-26",
+        "until": "2027-03-19"
+      },
+      {
+        "day": "Friday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-04-09",
+        "until": "2027-04-30"
+      },
+      {
+        "day": "Friday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-05-14",
+        "until": "2027-05-28"
+      }
+    ]
+  },
+  "E-80945": {
+    "code": "80945",
+    "id": "E-80945",
+    "status": "ok",
+    "vvId": "306915",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306915",
+    "title": "Introduction to Number Theory",
+    "cp": 6,
+    "semester": "2026005ss 2027",
+    "format": "Lecture",
+    "lecturers": "Hang Fu",
+    "description": "Spring 2027 introduction to number theory with lecture and practical; VV publishes no description yet.",
+    "prerequisites": "See the official course directory.",
+    "exam": "Continuous assessment; course registration also registers the assessment. No separate repeat examination.",
+    "lang": "English",
+    "frequency": "Irregular",
+    "schedule": [
+      {
+        "day": "Monday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-02-22",
+        "until": "2027-03-22"
+      },
+      {
+        "day": "Monday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-04-05",
+        "until": "2027-05-10"
+      },
+      {
+        "day": "Monday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-05-24",
+        "until": "2027-05-31"
+      },
+      {
+        "day": "Monday",
+        "time": "16:15 - 18:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-02-22",
+        "until": "2027-03-22"
+      },
+      {
+        "day": "Monday",
+        "time": "16:15 - 18:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-04-05",
+        "until": "2027-05-10"
+      },
+      {
+        "day": "Monday",
+        "time": "16:15 - 18:00",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2027-05-24",
+        "until": "2027-05-31"
+      }
+    ]
+  },
+  "ML-80946": {
+    "code": "80946",
+    "id": "ML-80946",
+    "status": "ok",
+    "vvId": "306931",
+    "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306931",
+    "title": "Bayesian Reasoning",
+    "cp": 3,
+    "semester": "2026005ss 2027",
+    "format": "Seminar",
+    "lecturers": "Marcus J. Grote",
+    "description": "Spring 2027 seminar on Bayesian reasoning; VV publishes no description yet.",
+    "prerequisites": "Mathematische Methoden I&II (oder Analysis I&II und Lineare Algebra I&II) sowie Numerik für Studierende der Naturwissenschaften (oder Einführung in die Numerik).",
+    "exam": "Continuous assessment (pass/fail); details not published.",
+    "lang": "English",
+    "frequency": "Irregular",
+    "schedule": [
+      {
+        "day": "Wednesday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-02-24",
+        "until": "2027-03-24"
+      },
+      {
+        "day": "Wednesday",
+        "time": "14:15 - 16:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-04-07",
+        "until": "2027-06-02"
       }
     ]
   }

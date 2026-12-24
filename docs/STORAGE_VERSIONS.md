@@ -15,6 +15,8 @@ keys the running app actually reads or writes.
 | Key | Since | Shape | Migrated forward? |
 |-----|-------|-------|-------------------|
 | `basel-plan-v7:<programme>` | v7 (current) | `{ s1..s4: (id \| { id, allocatedModule })[] }` | n/a (live) |
+| `basel-start-term-v1:<programme>` | #33 | known term id, e.g. `"spring-2027"` (raw string without JSON quotes); absent means Fall 2026 | n/a; no changes to v7 plan bytes |
+| `basel-completed-v1:<programme>` | #42 | `Record<courseId, true>` (only planned courses) | n/a (no legacy marks) |
 | `basel-notes-v7:<programme>` | v7 | `Record<courseId, note>` | n/a (live) |
 | `basel-shortlist-v7:<programme>` | v7 | `string[]` (course ids) | n/a (live) |
 | `basel-ds-plan-v6` | v6 | same shape as v7 (added `allocatedModule` refs) | **yes** — copied to `basel-plan-v7:data-science` when the v7 slot is empty |
@@ -61,3 +63,20 @@ Runs only for the default programme (`data-science`) on load:
   falls back to empty (or the owner seed) and that fallback is persisted.
   Unknown course IDs are dropped; garbage entries are skipped. Never invent plan
   state from a bad blob.
+
+## Course completion (#42)
+
+Completion is self-reported and scoped to the active programme. No grade is
+stored. Removing a course removes its completion mark; Undo restores both. Sign
+out clears the completion keys. The existing v1 interchange optionally carries
+`completed` (JSON downloads default on, share links default off). Omitting that
+field imports a plan without marks, so prior marks cannot leak into a replacement.
+A JSON fallback opened from Share follows Share’s opt-in. Completion edits change
+only the relevant marks, and other tabs refresh their displayed marks on storage
+events. Web Locks serialize mark changes across tabs where supported.
+
+## Start term (#33)
+
+The optional v1 export/share field `startTerm` travels with the plan. Older files and links
+without it use Fall 2026. Unknown saved IDs fall back to Fall 2026; unknown incoming
+IDs are rejected before replacing a plan. Sign-out clears the term preference.

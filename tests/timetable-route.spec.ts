@@ -15,6 +15,7 @@ async function openTimetableWithPlan(page: Page, plan: SeedPlan) {
   await page.goto('/');
   await page.getByRole('button', { name: 'Timetable view' }).click();
   await expect(page.getByRole('heading', { name: 'Weekly Timetable Preview' })).toBeVisible();
+  await page.getByRole('button', { name: 'Show campus map and route' }).click();
 }
 
 test.describe('timetable and campus route consistency', () => {
@@ -54,8 +55,10 @@ test.describe('timetable and campus route consistency', () => {
   });
 
   test('keeps an unmapped room visible and does not invent a walking route', async ({ page }) => {
-    await openTimetableWithPlan(page, { s2: ['AD-62061'] });
-    await page.locator('.segmented').getByRole('button', { name: 'Sem 2' }).click();
+    await openTimetableWithPlan(page, { s1: ['AD-62061'] });
+    await page.getByRole('combobox', { name: 'Start term' }).selectOption('spring-2027');
+    await page.getByLabel('Timetable week date').fill('2027-02-24');
+    await page.locator('.campus-route__days').getByRole('tab', { name: 'Wed' }).click();
 
     const timeline = page.locator('.campus-route__timeline');
     await expect(timeline).toContainText('Algorithms and Data Structures');
@@ -118,4 +121,68 @@ test('shows imported weekend clashes in the grid and mobile agenda only when act
   const sundaySection = agenda.locator('section').filter({ has: page.getByRole('heading', { name: 'Sunday' }) });
   await sundaySection.getByRole('button', { name: /^Details for Analysis I/ }).click();
   await expect(page.getByRole('dialog').getByText('This course has a weekend session.')).toBeVisible();
+});
+
+test('undated imported meetings and clashes stay inside teaching weeks on desktop and mobile', async ({ page }) => {
+  const thursday = { day: 'Thursday', time: '10:00 - 12:00', room: 'Synthetic room' };
+  await page.route('**/api/unical-resolve', (route) => route.fulfill({
+    json: { events: [
+      { vvId: '302796', schedule: [thursday] },
+      { vvId: '302775', schedule: [{ ...thursday, time: '11:00 - 13:00' }] },
+    ] },
+  }));
+  await page.route(/^https:\/\//, (route) => route.abort());
+  await openTimetableWithPlan(page, { s1: ['AD-10489-1'] });
+  await page.getByRole('button', { name: 'Import UniCal calendar link' }).click();
+  await page.getByLabel('UniCal URL').fill('https://unical.unibas.ch/calendar?e=00302796,00302775');
+  await page.getByRole('button', { name: 'Preview match' }).click();
+  await expect(page.getByText(/2 courses matched/i)).toBeVisible();
+  await page.getByRole('button', { name: 'Replace Sem 1' }).click();
+  await page.getByRole('dialog', { name: /Replace Sem 1 with .* UniCal course/ })
+    .getByRole('button', { name: 'Replace Sem 1' }).click();
+
+  const week = page.getByLabel('Timetable week date');
+  const clashes = page.getByText(/Thursday:.*overlaps/);
+  const grid = page.locator('.tt-session--conflict');
+  await week.fill('2026-09-07');
+  await expect(clashes).toHaveCount(0);
+  await expect(grid).toHaveCount(0);
+  await week.fill('2026-09-14');
+  await expect(clashes).toBeVisible();
+  await expect(grid).toHaveCount(2);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const agenda = page.locator('.timetable-agenda');
+  await expect(agenda.getByText('Synthetic room', { exact: true })).toHaveCount(2);
+  await week.fill('2027-01-04');
+  await expect(clashes).toHaveCount(0);
+  await expect(agenda.getByText('Synthetic room', { exact: true })).toHaveCount(0);
+});
+
+test('shows all four Spring intensive meetings before the lecture weeks', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.addInitScript(() => {
+    localStorage.setItem('basel-active-programme-v1', 'data-science');
+    localStorage.setItem('basel-plan-v7:data-science', JSON.stringify({ s2: ['E-58920', 'ML-17165'] }));
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Timetable view' }).click();
+  await page.locator('.segmented').getByRole('button', { name: 'Sem 2', exact: true }).click();
+  const week = page.getByLabel('Timetable week date');
+  await week.fill('2027-02-01');
+  const gridCards = page.locator('.tt-session');
+  await expect(gridCards).toHaveCount(4);
+  await expect(gridCards.filter({ hasText: 'Causal Inference' })).toHaveCount(4);
+  for (const card of await gridCards.all()) await expect(card).toHaveAttribute('title', /08:45.*13:00/s);
+  const notMeeting = page.getByText('Not meeting in week of 2027-02-01').locator('..');
+  await expect(notMeeting).toContainText('Machine Learning');
+  await expect(notMeeting).not.toContainText('Causal Inference');
+  await week.fill('2027-02-08');
+  await expect(gridCards).toHaveCount(0);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await week.fill('2027-02-01');
+  const agenda = page.getByLabel('Day-by-day agenda view');
+  await expect(agenda.locator('.timetable-agenda__heading')).toHaveText(['Monday', 'Tuesday', 'Wednesday', 'Thursday']);
+  await expect(agenda.locator('.timetable-agenda__item').filter({ hasText: 'Causal Inference' })).toHaveCount(4);
 });

@@ -29,9 +29,9 @@ See **`coverage_policy.json`** for objids, synthetic IDs, CP preserve rules, and
 
 | File | Role |
 |------|------|
-| `src/courses.ts` | Live app catalog (74 courses) |
+| `src/courses.ts` | Live app catalog (81 courses) |
 | `coverage_policy.json` | VV module objids, title/CP exceptions, stale watch list, verification metadata |
-| `vv_module_manifest.json` | Complete Fall 2026 MSc Data Science module tree (32 entries / 22 unique courses, including cross-listings) |
+| `vv_module_manifest.json` | Complete Spring 2027 MSc Data Science module tree (43 entries / 25 unique courses, including cross-listings) |
 | `vv_scrape_cache.json` | Best VV enrichment (status, vvId, schedule, exam, …). The 8 CP Jahreskurs is credited on Analysis I; Analysis II remains a 0-additional-CP continuation so the annual course is not double-counted. |
 | `vv_msc_ds_official.json` | Live VV audit snapshot (66 detail pages, 2026-07-21). Re-run via `vv_msc_ds_official_scrape.cjs`. |
 | `vv_audit_table.json` | Compact audit table derived from official scrape |
@@ -48,16 +48,16 @@ scrape_and_apply_vv.cjs  ←  vv_scrape_cache.json
   npm run validate
 ```
 
-Run `npm run audit:modules` to regenerate the Fall 2026 module-tree snapshot, or `npm run refresh:modules` to also apply those fields to matching catalog courses.
+Run `npm run audit:modules` to regenerate the Spring 2027 module-tree snapshot (pass `--fall` for HS 2026), or `npm run refresh:modules` to also apply those fields to matching catalog courses.
 
-Run `npm run audit:catalog` / `npm run refresh:catalog` to scrape **every** catalog course that has a VV id (admission, spring, irregular). Selected practical groups are kept when they still exist on VV. Spring 2027 is scheduled for publication on 2026-11-30; those pages may still show an older semester.
+Run `npm run audit:catalog` / `npm run refresh:catalog` to scrape **every** catalog course that has a VV id (admission, spring, irregular). Selected practical groups are kept when they still exist on VV. Spring 2027 is published (period `2026005`); its catalogue rows, dated meetings and the four new module-tree courses were refreshed on 2026-12-21. Courses without a Spring 2027 listing stay in the catalogue and are flagged stale.
 
 ## Freshness notes
 
 - Irregular / biennial courses may carry older VV semester metadata; the UI flags irregular and biennial placements.
 - Analysis I & II share similar Thu/Fri 08:15 slots by design (Jahreskurs).
 - Lecture vs practical pairs often share a **title** but differ in CP — check the CP badge.
-- The Fall 2026 module tree cross-lists courses 12246, 15731, 19300, 45401, and 66937; their foundation classification is therefore valid even when they also appear under Electives.
+- The Spring 2027 module tree cross-lists 60876, 67924, 80946, and 80986; their foundation classification is therefore valid even when they also appear under Electives. The historical Fall 2026 tree also cross-listed 12246, 15731, 19300, 45401, and 66937.
 - `course_evaluations.md` holds human/agent audit notes (VV coverage, stale offerings, module conflicts).
 
 ## Assessment dates panel
@@ -69,3 +69,24 @@ from the weekly schedule. Leave unsupported dates unconfirmed, keep dates VV
 calls expected tentative, and group project-presentation windows as options
 rather than individual appointments. This list is not used for recurring
 teaching events, clashes, credits, or calendar export.
+
+
+### Weekly VV drift audit
+
+`npm run validate:details:live -- --report vv-drift.json` checks recurring
+weekly slots and rooms. It compares tracked official sections separately and
+also flags recurring catalogue slots that are no longer listed. Explicit
+single-date meetings are not compared with the recurring header; weekly
+blocks with a start and end date still are. It never rewrites the catalogue
+or verifies individual meeting dates, enrolment, or calendar exports.
+Exit 0 means clean or inconclusive (see the report status); 1 means confirmed
+drift; 2 means a setup or internal error. An unavailable or unrecognized VV
+page makes the run inconclusive, even if other pages returned differences.
+When the stored snapshot or module listing identifies the section, the live
+heading must match it; otherwise the check verifies the listing URL and course
+number only.
+
+The **Weekly VV drift** workflow can be run manually after it exists on the
+default branch. Only a confirmed drift
+run on the default branch can open or update the single `vv-drift` issue.
+Manual runs on other branches leave a report artifact without writing issues.

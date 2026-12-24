@@ -1,4 +1,20 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,450..700&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+@import '@fontsource/archivo/latin-400.css';
+@import '@fontsource/archivo/latin-500.css';
+@import '@fontsource/archivo/latin-600.css';
+@import '@fontsource/archivo/latin-700.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+@import '@fontsource/ibm-plex-mono/latin-600.css';
+
+/* Use the Latin optical-size and weight axes, without unused Fraunces axes or subsets. */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 450 700;
+  font-display: swap;
+  src: url('@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
 
 /* ============================================================
    BASELCAL — Swiss precision instrument
@@ -33,9 +49,10 @@
   --module-electives: #be185d;
   --module-thesis: #57534e;
 
-  --ok: #1a7f4f;
+  /* Darker text on light status tints; leave the tints and dark theme alone. */
+  --ok: #146541;
   --ok-bg: rgba(26, 127, 79, 0.09);
-  --warn: #9a6208;
+  --warn: #784b08;
   --warn-bg: rgba(154, 98, 8, 0.09);
   --bad: #b3261e;
   --bad-bg: rgba(179, 38, 30, 0.08);
@@ -43,9 +60,9 @@
   --dot: rgba(33, 27, 20, 0.075);
   --on-accent: #fdfaf4;
 
-  --font-body: 'Archivo', sans-serif;
-  --font-heading: 'Fraunces', serif;
-  --font-mono: 'IBM Plex Mono', monospace;
+  --font-body: 'Archivo', Arial, sans-serif;
+  --font-heading: 'Fraunces', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
 
   --r-sm: 7px;
   --r-md: 10px;
@@ -135,6 +152,11 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: 4px;
 }
 
+/* Keep the keyboard scroll indicator inside the clipped dialog body. */
+.details-body:focus-visible, .explorer-detail-grid:focus-visible, .explorer-scroll:focus-visible, .tips-history:focus-visible {
+  outline-offset: -3px;
+}
+
 .mono, .num {
   font-family: var(--font-mono);
   font-feature-settings: 'tnum';
@@ -178,6 +200,15 @@ h1, h2, h3, h4, h5, h6 {
   gap: 14px;
 }
 
+.calendar-preview { overflow: hidden; }
+.calendar-preview > h2,
+.calendar-preview > p { flex-shrink: 0; }
+.calendar-preview__details { min-height: 0; overflow: auto; }
+:is(.calendar-preview__details, .share-preview):focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: -2px;
+}
+
 .share-cols {
   display: flex;
   gap: 20px;
@@ -187,6 +218,9 @@ h1, h2, h3, h4, h5, h6 {
 .share-preview {
   flex: 1 1 auto;
   min-width: 0;
+  max-height: min(38vh, 360px);
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 
 .share-side {
@@ -199,7 +233,7 @@ h1, h2, h3, h4, h5, h6 {
 
 @media (max-width: 560px) {
   .share-cols { flex-direction: column; }
-  .share-side { width: 100%; }
+  .share-preview, .share-side { width: 100%; }
 }
 
 /* ---------- Panels ---------- */
@@ -386,7 +420,8 @@ h1, h2, h3, h4, h5, h6 {
   min-width: 150px;
 }
 
-.topnav-more-toggle {
+/* Keep the focused toggle present until the desktop focus handoff. */
+.topnav-more-toggle:where(:not(:focus)) {
   display: none;
 }
 
@@ -475,6 +510,14 @@ h1, h2, h3, h4, h5, h6 {
   font: inherit;
 }
 
+.login-card__actions > .btn { width: 100%; }
+.login-card__actions > .btn[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+.login-card .login-card__error:not(:empty) { margin-block-end: 12px; }
+
 .login-card__error {
   color: var(--bad) !important;
   font-size: 12.5px !important;
@@ -489,8 +532,8 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 600;
 }
 
-.admission-control input {
-  width: 4.2rem;
+.admission-control input,
+.admission-control select {
   padding: 4px 6px;
   border-radius: 8px;
   border: 1px solid var(--border-subtle);
@@ -498,6 +541,8 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--text-primary);
   font: inherit;
 }
+
+.admission-control input { width: 4.2rem; }
 
 /* ---------- Cards ---------- */
 
@@ -511,6 +556,15 @@ h1, h2, h3, h4, h5, h6 {
   border-color: var(--border-strong);
   box-shadow: 0 3px 12px -6px var(--glass-shadow);
 }
+.course-card__drag {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 24px;
+  min-height: 24px;
+  align-self: center;
+  color: var(--text-primary);
+}
+
 .course-card__code:hover,
 .course-card__code:focus-visible {
   color: var(--accent-primary) !important;
@@ -829,6 +883,31 @@ input::placeholder, textarea::placeholder { color: var(--text-muted); }
   border-radius: 3px;
   flex-shrink: 0;
 }
+.tt-kind {
+  margin-left: 4px;
+  padding: 1px 4px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+  background: var(--bg-tertiary);
+  flex-shrink: 0;
+}
+.tt-session__details {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.tt-session__details:hover { box-shadow: inset 0 0 0 1px var(--border-strong); }
+.tt-session__details:focus-visible { outline-offset: -2px; }
+.tt-session__actions .tt-session__ics { position: relative; z-index: 1; }
 .tt-session__actions {
   display: flex;
   align-items: flex-start;
@@ -864,6 +943,7 @@ input::placeholder, textarea::placeholder { color: var(--text-muted); }
 /* ---------- Timetable scroll wrapper + agenda (mobile fallback) ---------- */
 
 .timetable-scroll { overflow-x: auto; }
+.timetable-scroll:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: -2px; }
 .timetable-grid { min-width: 640px; }
 .timetable-agenda { display: none; }
 .timetable-agenda__day { margin-top: 14px; }
@@ -1583,3 +1663,33 @@ input::placeholder, textarea::placeholder { color: var(--text-muted); }
   font-weight: 650;
   color: var(--text-primary);
 }
+
+.offline-status {
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn);
+  border-radius: 10px;
+}
+.offline-status p { margin: 4px 0; }
+
+.optional-panel-notice {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  color: var(--text-primary);
+  padding: 8px 12px;
+}
+.optional-panel-notice p { margin: 4px 0; }
+.optional-panel-notice--overlay {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 80;
+  max-width: min(320px, calc(100vw - 32px));
+}
+
+/* Contact totals remain visible without relying on a hover tooltip or bar height. */
+.contact-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin-top: 5px; }
+.contact-days > div { display: grid; grid-template-rows: 10px auto; align-items: end; font-size: 10px; text-align: center; }
+.contact-bar { background: var(--accent-primary); border-radius: 2px; }
