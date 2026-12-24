@@ -102,7 +102,9 @@ test('defers timetable snapshot comparison until planned course details are open
   await loadExampleOutline(page);
   const card = page.locator('.semester-grid .course-card').filter({ hasText: '17165' }).first();
   await expect(card).toBeVisible();
+  // Page resource requests exclude the service-worker's background shell precache.
   expect(paths.has(chunk.file)).toBe(false);
+  expect(await page.evaluate(asset => performance.getEntriesByName(new URL(asset, location.origin + '/').href).length, chunk.file)).toBe(0);
   await card.getByRole('button', { name: /^Details for/ }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByText('Timetable changes', { exact: true })).toBeVisible();
