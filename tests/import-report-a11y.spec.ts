@@ -57,6 +57,10 @@ for (const width of [390, 1280]) {
       const close = report.getByRole('button', { name: 'Close', exact: true });
       const details = report.getByRole('region', { name: 'Import details', exact: true });
       await expect(close).toBeFocused();
+      const summary = report.locator('p').first();
+      const summaryText = (await summary.innerText()).replace(/\s+/g, ' ').trim();
+      expect(summaryText).not.toBe('');
+      await expect(report).toHaveAccessibleDescription(summaryText);
       await expect(details.getByRole('heading', { name: 'Dropped unknown references — 55' })).toBeVisible();
       const finalHeading = details.getByRole('heading', { name: 'Skipped duplicate placements — 1' });
       await expect(finalHeading).toBeAttached();

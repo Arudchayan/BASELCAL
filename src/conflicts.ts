@@ -79,7 +79,7 @@ export function assignColumns(sessions: TimedSession[]): Array<{ colIndex: numbe
 
 export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'] as const;
 export const WEEKEND_DAYS: readonly string[] = ['Saturday', 'Sunday'];
-const MEETING_DAYS: readonly string[] = [...WEEKDAYS, ...WEEKEND_DAYS];
+export const MEETING_DAYS: readonly string[] = [...WEEKDAYS, ...WEEKEND_DAYS];
 
 type SessionWindow = { start: Date | null; until: Date | null };
 

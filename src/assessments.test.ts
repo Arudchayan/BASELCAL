@@ -43,6 +43,14 @@ describe('term-scoped assessment listings', () => {
     expect(ASSESSMENT_CERTAINTY.unconfirmed).toBe('Unconfirmed');
   });
 
+  it('shows the diffusion-models exam rules without turning the archived exam into a slot', () => {
+    const listing = assessmentsFor('ML-77778', 's2');
+    expect(listing.sourceUrl).toContain('306367');
+    expect(listing.entries).toEqual([{ label: 'Written exam', certainty: 'unconfirmed', note: 'Spring 2027 date, time and room unconfirmed (VV cites 2026). Course registration also registers the exam; no separate retake.' }]);
+    expect(listing.registrationUrl).toBeUndefined();
+    expect(assessmentsFor('ML-77778', 's4').sourceUrl).toBeUndefined();
+  });
+
   it('does not borrow this offering for another semester', () => {
     for (const semester of ['s1', 's3', 's4'] as const) {
       const other = assessmentsFor('S-17164', semester);

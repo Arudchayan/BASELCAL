@@ -83,7 +83,8 @@ test.describe('BASELCAL App Main Functionality', () => {
     const courseDialog = page.getByRole('dialog').last();
     await expect(courseDialog).toBeVisible();
     await courseDialog.getByRole('button', { name: /Add to Wishlist/i }).click();
-    await expect(page.getByRole('button', { name: /Remove from wishlist/i }).first()).toBeVisible();
+    const roadmap = page.getByRole('dialog', { name: 'Degree requirements roadmap' });
+    await expect(roadmap.getByRole('button', { name: /^Wishlist: /, pressed: true })).toHaveCount(1);
   });
 
   test('should open Course Details modal', async ({ page }) => {
