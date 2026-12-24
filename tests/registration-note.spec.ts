@@ -39,7 +39,8 @@ test('Spring 2027 planned seminar shows its verified registration note without w
   await expect(dialog.getByRole('link', { name: 'Open official course page' })).toHaveAttribute('href', current);
   await dialog.getByText('Timetable changes', { exact: true }).click();
   await expect(dialog.getByRole('link', { name: 'Open official timetable listing' })).toHaveAttribute('href', current);
-  await expect(dialog.getByText(/Unconfirmed: the same listing/)).toBeVisible();
+  await expect(dialog.getByText('Unconfirmed: listing, time or room not confirmed. Not evidence of cancellation.', { exact: true })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Acknowledge timetable changes' })).toHaveCount(0);
   await expect(dialog.getByText('Archived fixture room', { exact: false })).toHaveCount(0);
   await expect(dialog.locator(`a[href="${archived}"]`)).toHaveCount(0);
   await page.keyboard.press('Escape');
