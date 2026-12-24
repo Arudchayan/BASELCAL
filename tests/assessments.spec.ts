@@ -54,9 +54,13 @@ for (const width of [390, 1280]) test(`assessment agenda keeps June uncertainty 
   await semesters.getByRole('button', { name: 'Sem 2' }).click();
   const before = await page.evaluate(k => localStorage.getItem(k), planKey);
   const download = async () => {
-    const pending = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Export Sem 2 (.ics)', exact: true }).click();
+    const preview = page.getByRole('dialog', { name: 'Calendar export preview' });
+    await expect(preview).toBeVisible();
+    const pending = page.waitForEvent('download');
+    await preview.getByRole('button', { name: 'Download .ics', exact: true }).click();
     const file = await (await pending).path();
+    await expect(preview).toBeHidden();
     if (!file) throw new Error('Calendar download missing');
     return (await readFile(file, 'utf8')).replace(/^DTSTAMP:.*(?:\r?\n|$)/gm, '');
   };
