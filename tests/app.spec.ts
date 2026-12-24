@@ -326,7 +326,7 @@ test.describe('BASELCAL App Main Functionality', () => {
         observedIds.push(eventIds.map(Number));
         // A synthetic later start distinguishes resolver data from the existing catalog.
         await route.fulfill({ json: { events: enriched ? [{
-          vvId: '303302',
+          vvId: '307587',
           schedule: [{ day: 'Monday', time: '14:15 - 16:00', room: '', from: '2026-10-05', until: '2026-12-14' }],
         }] : [] } });
       });
