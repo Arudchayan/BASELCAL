@@ -5,17 +5,21 @@ import { findConflicts, formatConflictWindow } from './conflicts';
 import { getPlacementWarnings, parseOffering } from './offering';
 import { eligibleModulesFor, type Course, type PlanState, type SemesterId } from './types';
 import { useFocusTrap } from './useFocusTrap';
+import { courseDegreeImpact } from './courseDegreeImpact';
 
 const missing = 'Not specified';
 
-function comparisonRows(course: Course, courses: Course[], sem: SemesterId, startTerm: StartTerm) {
+function comparisonRows(course: Course, courses: Course[], sem: SemesterId, startTerm: StartTerm, plan: PlanState, canAdd: boolean) {
   const offering = parseOffering(course.when);
   const clashes = findConflicts([...courses.filter(({ id }) => id !== course.id), course], sem, undefined, false, startTerm)
     .filter(({ courseA, courseB }) => courseA.id === course.id || courseB.id === course.id);
   const warnings = getPlacementWarnings(course, sem, startTerm);
+  const degree = courseDegreeImpact(course, plan, canAdd);
   return [
     ['Credits', `${course.cp} CP`],
     ['Eligible modules', eligibleModulesFor(course).join(', ') || missing],
+    ['Degree-bucket impact', degree.impact],
+    ['Alternate allocations', degree.alternatives],
     ['Offering', course.when ? `${course.when} (${offering.season}${offering.biennial ? ', biennial' : ''})` : missing],
     ['Scheduled sessions', course.schedule?.map(({ day, time, from, until }) =>
       `${day} ${time}${from || until ? ` (from ${from || missing}; until ${until || missing})` : ''}`).join('\n') || missing],
@@ -46,7 +50,7 @@ export function CourseCompare({ courses, plan, initialSemester, onClose, onAdd, 
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   useFocusTrap(dialogRef, { onEscape: onClose, initialFocusRef: closeRef });
-  const comparison = courses.map(course => comparisonRows(course, plan[sem], sem, startTerm));
+  const comparison = courses.map(course => comparisonRows(course, plan[sem], sem, startTerm, plan, canAdd(course)));
   const semesterLabel = semesters.find(({ id }) => id === sem)?.title.split('·')[0].trim() ?? sem;
 
   return <div className="course-compare-overlay">
