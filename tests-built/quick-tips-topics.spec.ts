@@ -24,20 +24,22 @@ for (const width of [390, 1280]) for (const theme of ['light', 'dark']) {
     const send = async (question: string, response: RegExp) => {
       await input.fill(question);
       await input.press('Enter');
-      await expect(history.getByText(response).last()).toBeVisible();
+      await expect(history.locator('.quick-tip-message--bot').last()).toHaveText(response);
       await expect(input).toHaveValue('');
       await expect(input).toBeFocused();
     };
     await send('Explain thesis', /Thesis block is exactly 36 CP/);
     await send('How many credits remain for electives?', /Electives must be exactly 20 CP/);
     await send('Auflagen', new RegExp(`configured target is ${cp} CP`));
-    for (const question of ['email', 'train', 'HTML', 'ML and math']) {
+    for (const question of ['email', 'train', 'HTML', 'ML and math', 'Raum 120', '120 seats', '148 participants']) {
       await send(question, /Choose one topic/);
     }
+    await send('120 CP', /targets, not earned credits/);
+    await send('148 CP', /targets, not earned credits/);
     await input.fill('Unsent input stays here');
     await get.press('Enter');
-    await expect(history.getByText(new RegExp(`configured grand-total requirement \\(MSc \\+ admission\\): ${120 + cp} CP`))).toBeVisible();
-    await expect(history.getByText(/targets, not earned credits/)).toBeVisible();
+    await expect(history.getByText(new RegExp(`configured grand-total requirement \\(MSc \\+ admission\\): ${120 + cp} CP`)).last()).toBeVisible();
+    await expect(history.getByText(/targets, not earned credits/).last()).toBeVisible();
     await expect(get).toBeFocused();
     await expect(input).toHaveValue('Unsent input stays here');
     expect(await page.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()))).toBe(before);
@@ -46,7 +48,7 @@ for (const width of [390, 1280]) for (const theme of ['light', 'dark']) {
     await expect(opener).toBeFocused();
     await opener.press('Enter');
     await expect(input).toHaveValue('Unsent input stays here');
-    await expect(history.getByText(/targets, not earned credits/)).toBeVisible();
+    await expect(history.getByText(/targets, not earned credits/).last()).toBeVisible();
     expect(await dialog.evaluate(el => el.getBoundingClientRect().left >= 0 && el.getBoundingClientRect().right <= innerWidth)).toBe(true);
   });
 }

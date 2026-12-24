@@ -10,8 +10,8 @@ describe('Quick Tips deterministic topic selection', () => {
     ['math', 'math'], ['mathematics', 'math'], ['theory', 'math'],
     ['admission', 'admission'], ['Auflagen', 'admission'], ['Zulassungsbescheid', 'admission'],
     ['elective', 'electives'], ['How many credits remain for electives?', 'electives'],
-    ['Explain thesis', 'thesis'], ['masterarbeit', 'thesis'], ['total', 'total'], ['120 CP', 'total'], ['148 CP', 'total'],
-    ['email', null], ['train', null], ['HTML', null], ['explain', null], ['easy', null], ['intro', null],
+    ['Explain thesis', 'thesis'], ['masterarbeit', 'thesis'], ['total', 'total'], ['120 CP', 'total'], ['148 CP', 'total'], ['120 ECTS', 'total'], ['148 credits', 'total'],
+    ['email', null], ['train', null], ['HTML', null], ['Raum 120', null], ['120 seats', null], ['148 participants', null], ['120', null], ['148', null], ['explain', null], ['easy', null], ['intro', null],
     ['ML and math', null], ['AI or thesis', null], ['elective total', null], ['', null],
   ] as [string, TipTopic | null][])('routes %s to %s', (message, expected) => {
     expect(matchTipTopic(message)).toBe(expected);

@@ -7,7 +7,7 @@ export const TIP_TOPICS = [
   ['admission', 'Auflagen', /\b(?:admission|auflagen?|zulassung|zulassungsbescheid)\b/i],
   ['electives', 'Electives', /\belectives?\b/i],
   ['thesis', 'Thesis', /\b(?:thesis|theses|masterarbeit)\b/i],
-  ['total', 'Total', /\b(?:total|120|148)\b/i],
+  ['total', 'Total', /\b(?:total|(?:120|148)\s*(?:cp|ects|credits?))\b/i],
 ] as const;
 export type TipTopic = typeof TIP_TOPICS[number][0];
 
