@@ -18,6 +18,9 @@ for (const width of [390, 1280]) {
     const dialog = page.getByRole('dialog', { name: 'Try a swap' });
     await dialog.getByLabel('Replace or change section for').selectOption('ML-13548');
     const alternative = dialog.getByLabel('Alternative');
+    const status = dialog.getByRole('status');
+    await expect(status).toBeAttached();
+    await expect(status).toBeEmpty();
     const apply = dialog.getByRole('button', { name: 'Apply swap' });
     await expect(alternative).toHaveValue('');
     await expect(apply).toBeDisabled();
@@ -32,9 +35,15 @@ for (const width of [390, 1280]) {
     await expect(friday.getByText(/2027-02-24:.*14:15 - 16:00/)).toBeVisible();
     await expect(alternative).toHaveValue('');
     expect(await read()).toBe(original);
+    await alternative.focus();
     await alternative.selectOption('13548-03');
-    await alternative.selectOption('13548-02');
+    await expect(status).toHaveText('Credit change: 0 CP. 14 conflicts removed, 11 introduced, 14 remaining.');
+    await expect(alternative).toBeFocused();
+    await alternative.selectOption('');
+    await expect(status).toBeEmpty();
+    await expect(apply).toBeDisabled();
     await alternative.selectOption('13548-03');
+    await expect(status).toContainText('14 conflicts removed');
     expect(await read()).toBe(original);
     await apply.click();
     await expect.poll(read).toContain('13548-03');
