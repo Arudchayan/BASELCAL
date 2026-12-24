@@ -37,7 +37,7 @@ for (const width of [390, 1280]) {
     const { dialog, summary, ack } = await openDiff(page, width);
     const before = await otherBytes(page);
     await ack.press('Enter');
-    await expect(dialog.getByText('Timetable changes acknowledged. Snapshot saved.')).toBeVisible();
+    await expect(dialog.getByText('Timetable snapshot saved.')).toBeVisible();
     await expect(dialog.getByText('No timetable differences from your saved snapshot.')).toBeVisible();
     await expect(ack).toHaveCount(0);
     await expect(summary).toBeFocused();
@@ -89,7 +89,7 @@ for (const width of [390, 1280]) {
       // A still-open comparison must not overwrite the newer stored baseline.
       await expect(dialog.getByText(/Fixture old room/)).toBeVisible();
       await ack.press('Enter');
-      await expect(dialog.getByRole('alert')).toHaveText('The saved timetable changed in another tab. Reload this page before acknowledging.');
+      await expect(dialog.getByRole('alert')).toHaveText('Snapshot changed. Reload to review.');
       await expect(ack).toBeFocused();
       expect(await read(page, snapshotKey)).toBe(next);
       expect(await otherBytes(page)).toBe(other);
@@ -97,3 +97,38 @@ for (const width of [390, 1280]) {
     });
   }
 }
+
+test('cold offline planned comparison and acknowledgement stay available before first opening', async ({ page, context }) => {
+  await page.addInitScript(({ planKey, snapshotKey, baseline }) => {
+    if (localStorage.getItem(planKey) === null) {
+      localStorage.setItem(planKey, JSON.stringify({ s1: [baseline.section], s2: [], s3: [], s4: [] }));
+      localStorage.setItem(snapshotKey, JSON.stringify(baseline));
+    }
+  }, { planKey, snapshotKey, baseline });
+  await page.goto('/');
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 15_000 }).toBe(true);
+  await context.setOffline(true);
+  expect((await page.reload())?.fromServiceWorker()).toBe(true);
+  await page.getByRole('button', { name: `Details for ${title}`, exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: title });
+  await dialog.getByText('Timetable changes', { exact: true }).press('Enter');
+  await expect(dialog.getByText(/Fixture old room/)).toBeVisible();
+  await dialog.getByRole('button', { name: 'Acknowledge timetable changes' }).press('Enter');
+  await expect(dialog.getByText('No timetable differences from your saved snapshot.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Clear all planner data & reload' })).toHaveCount(0);
+});
+
+test('cold offline first navigation shows a missing-section snapshot without crashing', async ({ page, context }) => {
+  await page.goto('/');
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 15_000 }).toBe(true);
+  const archived = JSON.stringify({ ...baseline, section: 'archived-fixture-section' });
+  await page.evaluate(({ key, archived }) => localStorage.setItem(key, archived), { key: snapshotKey, archived });
+  await context.setOffline(true);
+  expect((await page.reload())?.fromServiceWorker()).toBe(true);
+  await page.getByText('Timetable changes', { exact: true }).press('Enter');
+  await expect(page.getByText(/^Unconfirmed:/)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Open official timetable listing' })).toHaveAttribute('href', listing);
+  await expect(page.getByRole('button', { name: 'Acknowledge timetable changes' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Clear all planner data & reload' })).toHaveCount(0);
+  expect(await read(page, snapshotKey)).toBe(archived);
+});
