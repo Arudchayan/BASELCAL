@@ -1,5 +1,5 @@
 import { useStartTerm } from './startTermContext';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, ExternalLink, Home, Library, MapPin, MapPinned, Navigation, Route } from 'lucide-react';
 import { CircleMarker, MapContainer, Polyline, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -12,6 +12,7 @@ import {
 } from './campusLocations';
 import { configuredHome } from './studentConfig';
 import { HOME_STORAGE_KEY } from './planStorage';
+import { excludeHome, parseHomePreference, restoreHome, serializeHomePreference, type HomePreference, type SavedHome } from './homePreference';
 import type { Course, SemesterId } from './types';
 import { courseFullLabel } from './courseLabel';
 
@@ -31,8 +32,6 @@ type BreakSuggestion = {
   studyMinutes: number;
 };
 
-type SavedHome = { lat: number; lng: number };
-
 function compareSessions(a: TimedSession, b: TimedSession): number {
   if (a.start !== b.start) return a.start - b.start;
   if (a.end !== b.end) return a.end - b.end;
@@ -49,15 +48,9 @@ function hasOverlappingSessions(sessions: TimedSession[]): boolean {
     .some((next) => session.start < next.end && session.end > next.start));
 }
 
-function loadHome(): SavedHome | null {
-  try {
-    const value = JSON.parse(localStorage.getItem(HOME_STORAGE_KEY) ?? 'null') as SavedHome | null;
-    if (value && Number.isFinite(value.lat) && Number.isFinite(value.lng)) return value;
-  } catch {
-    // ignore corrupt storage
-  }
-  const fromConfig = configuredHome();
-  return fromConfig ? { lat: fromConfig.lat, lng: fromConfig.lng } : null;
+function loadHomePreference(): HomePreference {
+  try { return parseHomePreference(localStorage.getItem(HOME_STORAGE_KEY)); }
+  catch { return { kind: 'inherit' }; }
 }
 
 function distanceKm(a: CampusPlace, b: CampusPlace): number {
@@ -122,8 +115,28 @@ function suggestLibrary(current: LocatedSession, next: LocatedSession, gapMinute
 
 export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses: Course[]; weekMonday: Date; semester: SemesterId }) {
   const startTerm = useStartTerm();
-  const [home, setHome] = useState<SavedHome | null>(loadHome);
+  const [homePreference, setHomePreference] = useState<HomePreference>(loadHomePreference);
   const [isSettingHome, setIsSettingHome] = useState(false);
+  // Capture the exact stored receipt at arming, so an already-replaced remote
+  // preference cannot be overwritten by a map click before its storage event.
+  const armedHomeRaw = useRef<string | null | undefined>(undefined);
+  const [homeStatus, setHomeStatus] = useState('');
+  const homeExcluded = homePreference.kind === 'excluded';
+  const disarm = () => { armedHomeRaw.current = undefined; setIsSettingHome(false); };
+  useEffect(() => {
+    const synchronize = (event: StorageEvent) => {
+      if (event.key !== HOME_STORAGE_KEY && event.key !== null) return;
+      try {
+        if (event.storageArea && event.storageArea !== localStorage) return;
+        setHomePreference(parseHomePreference(localStorage.getItem(HOME_STORAGE_KEY)));
+        setHomeStatus('');
+      } catch { setHomeStatus('Could not read the Home preference. Try again.'); }
+      armedHomeRaw.current = undefined;
+      setIsSettingHome(false);
+    };
+    window.addEventListener('storage', synchronize);
+    return () => window.removeEventListener('storage', synchronize);
+  }, []);
   // Map stays expanded by default (current UX); the toggle only hides it.
   const [mapVisible, setMapVisible] = useState(true);
   // Compact map height on narrow screens (matches `@media (max-width: 720px)`).
@@ -154,7 +167,7 @@ export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses:
   const availableDays = DAYS.filter((day) => dailySessions[day].length > 0);
   // An empty week removes the map but leaves this planner mounted.
   useEffect(() => {
-    if (!availableDays.length) setIsSettingHome(false);
+    if (!availableDays.length) { armedHomeRaw.current = undefined; setIsSettingHome(false); }
   }, [availableDays.length]);
   const [selectedDay, setSelectedDay] = useState(availableDays[0] ?? 'Monday');
   const activeDay = availableDays.includes(selectedDay) ? selectedDay : (availableDays[0] ?? 'Monday');
@@ -174,7 +187,8 @@ export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses:
   }) : [];
 
   const suggestionByIndex = new Map(suggestions.map((suggestion) => [suggestion.afterIndex, suggestion]));
-  const configHome = configuredHome();
+  const configHome = homeExcluded ? null : configuredHome();
+  const home = homePreference.kind === 'pin' ? homePreference.pin : configHome;
   const isConfigHome = !!home && !!configHome && home.lat === configHome.lat && home.lng === configHome.lng;
   const homePlace: CampusPlace | null = home ? {
     id: 'home',
@@ -205,10 +219,62 @@ export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses:
   const firstSession = mappedSessions[0];
   const lastSession = mappedSessions[mappedSessions.length - 1];
 
+  const persistHome = (next: HomePreference, currentRaw: string | null) => {
+    const raw = serializeHomePreference(next);
+    try {
+      if (raw !== currentRaw) {
+        if (raw === null) localStorage.removeItem(HOME_STORAGE_KEY);
+        else localStorage.setItem(HOME_STORAGE_KEY, raw);
+      }
+      setHomePreference(next);
+      setHomeStatus('');
+    } catch { setHomeStatus('Could not save the Home preference. Try again.'); }
+    disarm();
+  };
+
+  const toggleHome = () => {
+    try {
+      const raw = localStorage.getItem(HOME_STORAGE_KEY);
+      const current = parseHomePreference(raw);
+      if (homeExcluded !== (current.kind === 'excluded')) {
+        // Another tab has already applied the action shown on this button.
+        setHomePreference(current);
+        setHomeStatus('');
+        disarm();
+        return;
+      }
+      persistHome(homeExcluded ? restoreHome(current) : excludeHome(current), raw);
+    } catch { setHomeStatus('Could not read the Home preference. Try again.'); disarm(); }
+  };
+
+  const togglePin = () => {
+    if (homeExcluded) return;
+    if (isSettingHome) { disarm(); return; }
+    try {
+      const raw = localStorage.getItem(HOME_STORAGE_KEY);
+      const current = parseHomePreference(raw);
+      setHomePreference(current);
+      if (current.kind === 'excluded') { disarm(); return; }
+      armedHomeRaw.current = raw;
+      setHomeStatus('');
+      setMapVisible(true);
+      setIsSettingHome(true);
+    } catch { setHomeStatus('Could not read the Home preference. Try again.'); disarm(); }
+  };
+
   const saveHome = (value: SavedHome) => {
-    localStorage.setItem(HOME_STORAGE_KEY, JSON.stringify(value));
-    setHome(value);
-    setIsSettingHome(false);
+    if (armedHomeRaw.current === undefined) return;
+    try {
+      const raw = localStorage.getItem(HOME_STORAGE_KEY);
+      const current = parseHomePreference(raw);
+      if (raw !== armedHomeRaw.current || current.kind === 'excluded') {
+        setHomePreference(current);
+        setHomeStatus('Home preference changed. Review it before placing another pin.');
+        disarm();
+        return;
+      }
+      persistHome({ kind: 'pin', pin: value }, raw);
+    } catch { setHomeStatus('Could not save the Home preference. Try again.'); disarm(); }
   };
 
   if (!availableDays.length) {
@@ -235,7 +301,7 @@ export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses:
             aria-expanded={mapVisible}
             aria-controls={mapVisible ? 'campus-route-map' : undefined}
             onClick={() => {
-              setIsSettingHome(false);
+              disarm();
               setMapVisible(!mapVisible);
             }}
           >
@@ -245,19 +311,23 @@ export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses:
             type="button"
             className={isSettingHome ? 'home-pin-button is-active' : 'home-pin-button'}
             aria-pressed={isSettingHome}
-            onClick={() => {
-              if (!isSettingHome) setMapVisible(true);
-              setIsSettingHome(!isSettingHome);
-            }}
+            aria-disabled={homeExcluded || undefined}
+            onClick={togglePin}
           >
             <MapPin size={14} /> {homePlace ? 'Move home pin' : 'Set home pin'}
+          </button>
+          <button type="button" className="home-pin-button" onClick={toggleHome}>
+            <Home size={14} /> {homeExcluded ? 'Restore Home' : 'Exclude Home'}
           </button>
         </div>
       </div>
 
+      {homeStatus && <p className="micro" role="status">{homeStatus}</p>}
       <div className={isSettingHome ? 'home-privacy is-active' : 'home-privacy'}>
         <Home size={14} />
-        {(isSettingHome
+        {(homeExcluded
+          ? 'Home is excluded. Route totals and links include campus and library stops only. Restore Home to include it again.'
+          : isSettingHome
           ? 'Click your home location on the map, or press the pin button again to cancel. The saved pin stays in this browser.'
           : !homePlace
             ? 'Home is optional. Set a pin to include walking time at the start and end of each route. The saved pin stays in this browser.'
@@ -343,7 +413,7 @@ export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses:
               url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             />
-            <HomePinSetter active={isSettingHome} onPick={saveHome} />
+            <HomePinSetter active={isSettingHome && !homeExcluded} onPick={saveHome} />
             <FitRoute points={mapPoints} />
             {routePoints.length > 1 && (
               <Polyline positions={routePoints.map((point) => [point.lat, point.lng])} pathOptions={{ color: '#3559e0', weight: 4, opacity: 0.75 }} />
