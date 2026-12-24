@@ -1,5 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { flushSync } from 'react-dom';
 import { COURSES } from './courses';
+import { isOwnerSession } from './studentConfig';
 import type { ProgrammeId } from './degrees/types';
 import {
   notesStorageKey,
@@ -29,11 +31,13 @@ export function usePersonalNotesAndShortlist(programmeId: ProgrammeId, reportSto
   const [shortlist, setShortlist] = useState<string[]>(() =>
     loadJson(shortlistStorageKey(programmeId), [], isStringArray),
   );
-  useEffect(() => {
-    const t = window.setTimeout(() => {
-      reportStorage('notes', saveJson(notesStorageKey(programmeId), personalNotes));
-    }, 300);
-    return () => window.clearTimeout(t);
+  const currentProgramme = useRef(programmeId);
+  const owner = isOwnerSession();
+  // Card edits are already debounced. Persist the accepted snapshot on commit,
+  // before paint/reload, with no second timer that can outlive owner cleanup.
+  useLayoutEffect(() => {
+    currentProgramme.current = programmeId;
+    reportStorage('notes', saveJson(notesStorageKey(programmeId), personalNotes));
   }, [personalNotes, programmeId, reportStorage]);
 
   useEffect(() => {
@@ -55,7 +59,7 @@ export function usePersonalNotesAndShortlist(programmeId: ProgrammeId, reportSto
   };
 
   const updateNote = (id: string, text: string) => {
-    setPersonalNotes((prev) => ({ ...prev, [id]: text }));
+    if (currentProgramme.current === programmeId && owner === isOwnerSession()) flushSync(() => setPersonalNotes((prev) => ({ ...prev, [id]: text })));
   };
 
   return { personalNotes, setPersonalNotes, shortlist, setShortlist, toggleShortlist, updateNote };

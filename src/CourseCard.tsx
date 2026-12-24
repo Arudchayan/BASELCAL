@@ -1,4 +1,5 @@
 import { useStartTerm } from './startTermContext';
+import { useProgramme } from './programmeContext';
 import { semestersFor } from './semesterCalendar';
 import { PrerequisiteHints } from './PrerequisiteHints';
 import type { PrerequisiteHint } from './prerequisites';
@@ -50,6 +51,7 @@ function CourseCardInner({
   onMoveToSemester,
 }: CourseCardProps) {
   const startTerm = useStartTerm();
+  const { programmeId } = useProgramme();
   const [copyToast, setCopyToast] = useState<string | null>(null);
   const [noteOpen, setNoteOpen] = useState(false);
   // Keep note draft local so typing does not re-render the full DnD board every keystroke
@@ -111,10 +113,12 @@ function CourseCardInner({
   const touchMode = narrowWidth || coarsePointer;
 
   useEffect(() => {
+    if (flushTimer.current !== null) window.clearTimeout(flushTimer.current);
+    flushTimer.current = null;
     setDraftNote(noteText || '');
     draftRef.current = noteText || '';
     if (noteText) setNoteOpen(true);
-  }, [noteText, course.id]);
+  }, [noteText, course.id, programmeId]);
 
   const flushNote = useCallback(() => {
     if (!onNoteChange) return;
@@ -122,9 +126,8 @@ function CourseCardInner({
       window.clearTimeout(flushTimer.current);
       flushTimer.current = null;
     }
-    const next = draftRef.current;
-    if (next !== (noteText || '')) onNoteChange(next);
-  }, [onNoteChange, noteText]);
+    onNoteChange(draftRef.current);
+  }, [onNoteChange]);
 
   const scheduleFlush = useCallback(
     (value: string) => {
@@ -479,6 +482,12 @@ function CourseCardInner({
                   value={draftNote}
                   onChange={(e) => scheduleFlush(e.target.value)}
                   onBlur={flushNote}
+                  onKeyDown={(e) => {
+                    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+                      e.preventDefault();
+                      flushNote();
+                    }
+                  }}
                   aria-label={`Personal note for ${courseFullLabel(course)}`}
                   placeholder="Add personal notes here (e.g. prerequisite missing)..."
                   style={{
