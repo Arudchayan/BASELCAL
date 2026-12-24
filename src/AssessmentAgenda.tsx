@@ -1,5 +1,5 @@
 import { ASSESSMENT_CERTAINTY, formatAssessmentDate } from './assessments';
-import { assessmentAgenda, type AgendaCourse, type AgendaSlot } from './assessmentAgenda';
+import { assessmentAgenda, type AgendaCourse, type AgendaSlot } from './assessmentAgendaModel';
 import './assessment-agenda.css';
 
 const slotLabel = (slot: AgendaSlot) => `${slot.courseTitle} — ${slot.label} (${slot.time})`;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assessmentAgenda, type AgendaCourse } from './assessmentAgenda';
+import { assessmentAgenda, type AgendaCourse } from './assessmentAgendaModel';
 import { assessmentsFor } from './assessments';
 import { semesterPeriod } from './semesterCalendar';
 
