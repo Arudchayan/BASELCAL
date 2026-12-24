@@ -65,7 +65,13 @@ export function CourseCompare({ courses, plan, initialSemester, onClose, onAdd, 
         <div className="course-compare-columns" style={{ '--course-columns': courses.length } as CSSProperties}>
           {courses.map((course, column) => {
             const canAddCourse = canAdd(course);
-            const actionLabel = canAddCourse ? `Add to ${semesterLabel}` : 'Already planned or variant planned';
+            const planned = !canAddCourse && semesters.find(({ id }) => plan[id].some(item => item.id === course.id));
+            const variant = !canAddCourse && !planned && course.projectVariantGroup &&
+              semesters.find(({ id }) => plan[id].some(item => item.projectVariantGroup === course.projectVariantGroup));
+            const actionLabel = canAddCourse ? `Add to ${semesterLabel}`
+              : planned ? `Already planned in ${planned.title.split('·')[0].trim()}`
+              : variant ? `Variant already planned in ${variant.title.split('·')[0].trim()}`
+              : 'Already planned or variant planned';
             return <section key={course.id} className="course-compare-card" aria-label={course.title}>
               <h3>{course.title} <span className="pill">{course.code}</span></h3>
               <dl>{comparison[column].map(([label, value], row) => {

@@ -16,6 +16,10 @@ test('semester contact time follows published dates and plan edits independently
   await expect(summary).toContainText('3.5 h contact time');
   await expect(summary).toContainText('5 CP');
   await expect(summary.getByRole('img', { name: /Monday: 1 h 45 min, Tuesday: 1 h 45 min/ })).toBeVisible();
+  const monday = summary.locator('[title="Monday: 1 h 45 min"]');
+  const tuesday = summary.locator('[title="Tuesday: 1 h 45 min"]');
+  await expect(monday.getByText('1 h 45 min', { exact: true })).toBeVisible();
+  await expect(tuesday.getByText('1 h 45 min', { exact: true })).toBeVisible();
   await semester.getByRole('button', { name: /^Remove Analysis I/ }).click();
   await expect(summary.locator('[aria-live="polite"]')).toContainText('1 h 45 min contact time');
   await expect(summary).toContainText('3 CP');
