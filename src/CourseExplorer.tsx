@@ -376,7 +376,8 @@ export const CourseExplorer = ({
                               e.stopPropagation();
                               toggleShortlist(course.id);
                             }}
-                            aria-label={isSelected ? 'Remove from wishlist' : 'Add to wishlist'}
+                            aria-label={`Wishlist: ${course.title} (${course.code})`}
+                            aria-pressed={isSelected}
                             style={{
                               position: 'absolute',
                               top: '12px',

@@ -47,6 +47,8 @@ for (const width of [1280, 390]) {
       const replace = modal.getByRole('button', { name: 'Replace Sem 1', exact: true });
       await expect(field).toBeFocused();
       const status = modal.getByRole('status');
+      const results = modal.getByRole('region', { name: 'UniCal match results' });
+      await expect(results).toHaveCount(0);
       await expect(status).toBeEmpty();
       await page.addScriptTag({ path: axePath });
       await expect.poll(() => seriousViolations(modal)).toEqual([]);
@@ -64,7 +66,8 @@ for (const width of [1280, 390]) {
       expect(requested).toBe(0);
       await expect.poll(() => seriousViolations(modal)).toEqual([]);
 
-      await field.fill('https://unical.unibas.ch/calendar?e=00302775');
+      const unknownIds = Array.from({ length: 32 }, (_, index) => 9900000 + index);
+      await field.fill(`https://unical.unibas.ch/calendar?e=00302775,${unknownIds.join(',')}`);
       await expect(invalidLink).toHaveCount(0);
       await expect(field).not.toHaveAttribute('aria-invalid', 'true');
       await expect(field).toHaveAccessibleDescription('');
@@ -85,17 +88,25 @@ for (const width of [1280, 390]) {
       await expect(match).toBeFocused();
       expect(requested).toBe(1);
       await expect(replace).toBeEnabled();
+      await expect(results).toContainText('Unknown VV ids — 32');
       await expect.poll(() => seriousViolations(modal)).toEqual([]);
 
       await replace.focus();
       await page.keyboard.press('Tab');
+      await expect(results).toBeFocused();
+      await page.keyboard.press('End');
+      await expect.poll(() => results.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+      await page.keyboard.press('Tab');
       await expect(close).toBeFocused();
+      await page.keyboard.press('Shift+Tab');
+      await expect(results).toBeFocused();
       await page.keyboard.press('Shift+Tab');
       await expect(replace).toBeFocused();
 
       await field.fill('https://unical.unibas.ch/calendar?e=00302796');
       await expect(status).toBeEmpty();
       await expect(replace).toBeDisabled();
+      await expect(results).toHaveCount(0);
       await page.keyboard.press('Escape');
       await expect(modal).toHaveCount(0);
       await expect(width === 390 ? more : opener).toBeFocused();

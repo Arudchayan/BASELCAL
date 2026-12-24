@@ -43,6 +43,13 @@ for (const width of [390, 1280]) {
       const copy = dialog.getByRole('button', { name: 'Copy link', exact: true });
       const status = dialog.locator('.share-copy-feedback').getByRole('status');
       await expect(close).toBeFocused();
+      // A pointer click on dialog chrome can focus the dialog rather than a control.
+      await dialog.getByRole('heading', { name: 'Share plan' }).click();
+      await expect(dialog).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(close).toBeFocused();
+      await dialog.getByRole('heading', { name: 'Share plan' }).click();
+      await expect(dialog).toBeFocused();
       await page.keyboard.press('Shift+Tab');
       await expect(copy).toBeFocused();
       await expect(status).toBeEmpty();

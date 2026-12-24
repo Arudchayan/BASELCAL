@@ -181,7 +181,13 @@ export function UnicalImportModal({ onClose, onApply }: UnicalImportModalProps) 
           </button>
         </div>
 
-        <div className={preview ? 'share-preview' : undefined} style={preview ? { marginTop: 8 } : busy ? undefined : { position: 'absolute' }}>
+        <div
+          className={preview ? 'share-preview' : undefined}
+          role={preview ? 'region' : undefined}
+          aria-label={preview ? 'UniCal match results' : undefined}
+          tabIndex={preview ? 0 : undefined}
+          style={preview ? { marginTop: 8 } : busy ? undefined : { position: 'absolute' }}
+        >
           <p className="micro" role="status" aria-atomic="true" style={{ margin: preview ? '0 0 8px' : 0 }}>
             {busy ? 'Matching UniCal courses…' : preview ? (
               <>

@@ -152,6 +152,10 @@ export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses:
   ) as Record<string, RouteSession[]>;
 
   const availableDays = DAYS.filter((day) => dailySessions[day].length > 0);
+  // An empty week removes the map but leaves this planner mounted.
+  useEffect(() => {
+    if (!availableDays.length) setIsSettingHome(false);
+  }, [availableDays.length]);
   const [selectedDay, setSelectedDay] = useState(availableDays[0] ?? 'Monday');
   const activeDay = availableDays.includes(selectedDay) ? selectedDay : (availableDays[0] ?? 'Monday');
   const sessions = dailySessions[activeDay] ?? [];
@@ -229,15 +233,22 @@ export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses:
             type="button"
             className="home-pin-button"
             aria-expanded={mapVisible}
-            aria-controls="campus-route-map"
-            onClick={() => setMapVisible((current) => !current)}
+            aria-controls={mapVisible ? 'campus-route-map' : undefined}
+            onClick={() => {
+              setIsSettingHome(false);
+              setMapVisible(!mapVisible);
+            }}
           >
             <MapPinned size={14} /> {mapVisible ? 'Hide map' : 'Show map'}
           </button>
           <button
             type="button"
             className={isSettingHome ? 'home-pin-button is-active' : 'home-pin-button'}
-            onClick={() => setIsSettingHome((current) => !current)}
+            aria-pressed={isSettingHome}
+            onClick={() => {
+              if (!isSettingHome) setMapVisible(true);
+              setIsSettingHome(!isSettingHome);
+            }}
           >
             <MapPin size={14} /> {homePlace ? 'Move home pin' : 'Set home pin'}
           </button>
@@ -246,13 +257,14 @@ export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses:
 
       <div className={isSettingHome ? 'home-privacy is-active' : 'home-privacy'}>
         <Home size={14} />
-        {isSettingHome
-          ? 'Click your home location on the map. The pin stays only in this browser.'
+        {(isSettingHome
+          ? 'Click your home location on the map, or press the pin button again to cancel. The saved pin stays in this browser.'
           : !homePlace
-            ? 'Home is optional. Set a pin to include walking time at the start and end of each route. Stored only in this browser.'
+            ? 'Home is optional. Set a pin to include walking time at the start and end of each route. The saved pin stays in this browser.'
             : isConfigHome
               ? 'A home pin from your local student config is included at the start and end of every route. Moving it creates a browser-only override.'
-              : 'A custom browser-only home pin is included at the start and end of every route.'}
+              : 'A custom browser-only home pin is included at the start and end of every route.') +
+          ' The map loads OpenStreetMap tiles. Opening Directions shares the route endpoints with OpenStreetMap.'}
       </div>
 
       {(unmappedSessions.length > 0 || hasOverlaps) && (

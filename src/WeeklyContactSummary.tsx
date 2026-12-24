@@ -7,16 +7,17 @@ export function ContactHours({ load, week, compact = false }: {
   compact?: boolean;
 }) {
   const max = Math.max(1, ...load.minutesByDay);
-  const dayTotals = CONTACT_DAYS.map((day, i) => `${day}: ${contactDuration(load.minutesByDay[i])}`);
+  const durations = load.minutesByDay.map(contactDuration);
+  const dayTotals = CONTACT_DAYS.map((day, i) => `${day}: ${durations[i]}`);
   return <div style={{ marginTop: 6 }}>
     <div aria-live={compact ? 'polite' : undefined} aria-atomic={compact || undefined} className="micro" style={{ margin: 0 }}>
       <strong>{contactDuration(load.totalMinutes)} contact time</strong> · Week of {toIsoDate(week)}
     </div>
-    <div role="img" aria-label={dayTotals.join(', ')} style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 3, marginTop: 5 }}>
-      {dayTotals.map((label, i) => <div key={label} title={label} aria-hidden="true"
-        style={{ height: 20, display: 'flex', flexDirection: 'column', justifyContent: 'end', fontSize: 9, textAlign: 'center' }}>
-        <span style={{ height: Math.round(10 * load.minutesByDay[i] / max), background: 'var(--accent-primary)', borderRadius: 2 }} />
+    <div role="img" aria-label={dayTotals.join(', ')} className="contact-days">
+      {dayTotals.map((label, i) => <div key={label} title={label} aria-hidden="true">
+        <span className="contact-bar" style={{ height: Math.round(10 * load.minutesByDay[i] / max) }} />
         <span>{CONTACT_DAYS[i].slice(0, 2)}</span>
+        {compact && <span>{durations[i]}</span>}
       </div>)}
     </div>
     {!compact && <>

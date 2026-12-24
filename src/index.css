@@ -1688,3 +1688,8 @@ input::placeholder, textarea::placeholder { color: var(--text-muted); }
   z-index: 80;
   max-width: min(320px, calc(100vw - 32px));
 }
+
+/* Contact totals remain visible without relying on a hover tooltip or bar height. */
+.contact-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin-top: 5px; }
+.contact-days > div { display: grid; grid-template-rows: 10px auto; align-items: end; font-size: 10px; text-align: center; }
+.contact-bar { background: var(--accent-primary); border-radius: 2px; }

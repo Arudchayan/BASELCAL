@@ -63,6 +63,7 @@ export function LoginModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="login-title"
+        aria-describedby="login-description"
         initial={{ opacity: 0, y: motionPrefs.y(12) }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: motionPrefs.y(12) }}
@@ -74,7 +75,7 @@ export function LoginModal({
         <div className="login-card__head">
           <div>
             <h2 id="login-title">Owner login</h2>
-            <p>Public visitors keep the sandbox. This unlocks the private overlay.</p>
+            <p id="login-description">Public visitors keep the sandbox. This unlocks the private overlay.</p>
           </div>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Close login">
             <X size={16} />
