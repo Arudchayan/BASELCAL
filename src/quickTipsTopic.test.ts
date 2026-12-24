@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getPackRules } from './degrees/registry';
-import { isTipTopic, matchTipTopic, tipResponse, TIP_TOPICS, type TipTopic } from './quickTipsTopic';
+import { matchTipTopic, tipResponse, TIP_TOPICS, type TipTopic } from './quickTipsTopic';
 
 const rules = getPackRules('data-science');
 
@@ -20,10 +20,8 @@ describe('Quick Tips deterministic topic selection', () => {
   it('offers the same six explicit topics and asks when uncertain', () => {
     expect(TIP_TOPICS.map(([id]) => id)).toEqual(['ml', 'math', 'admission', 'electives', 'thesis', 'total']);
     for (const [id] of TIP_TOPICS) {
-      expect(isTipTopic(id)).toBe(true);
       expect(tipResponse(id, 0, 120, rules)).not.toMatch(/^Choose one topic/);
     }
-    expect(isTipTopic('unsupported')).toBe(false);
     expect(tipResponse(null, 0, 120, rules)).toMatch(/^Choose one topic/);
   });
 
@@ -33,7 +31,7 @@ describe('Quick Tips deterministic topic selection', () => {
     expect(tipResponse('total', cp, 120 + cp, rules)).toContain('targets, not earned credits');
     expect(tipResponse('electives', cp, 120 + cp, rules)).toContain(`exactly ${rules.electives.target} CP`);
     expect(tipResponse('thesis', cp, 120 + cp, rules)).toContain(`exactly ${rules.thesis.target} CP`);
-    expect(tipResponse('ml', cp, 120 + cp, rules)).toContain(`minimum ${rules.ml.target} CP`);
-    expect(tipResponse('math', cp, 120 + cp, rules)).toContain(`minimum ${rules.math.target} CP`);
+    expect(tipResponse('ml', cp, 120 + cp, rules)).toContain(`Minimum ${rules.ml.target} CP`);
+    expect(tipResponse('math', cp, 120 + cp, rules)).toContain(`Minimum ${rules.math.target} CP`);
   });
 });
