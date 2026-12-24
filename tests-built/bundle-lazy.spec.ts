@@ -92,3 +92,25 @@ test('loads owner sign-in code only on demand and closes it without an unlock re
   await expect(page.getByRole('dialog', { name: 'Owner login' })).toHaveCount(0);
   expect(unlockRequests).toBe(0);
 });
+
+
+test('defers timetable snapshot comparison until planned course details are opened', async ({ page }) => {
+  const paths = requestPaths(page);
+  const chunk = manifest['src/TimetableChanges.tsx'];
+  expect(chunk?.file).toBeTruthy();
+  await page.goto('/');
+  await loadExampleOutline(page);
+  const card = page.locator('.semester-grid .course-card').filter({ hasText: '17165' }).first();
+  await expect(card).toBeVisible();
+  expect(paths.has(chunk.file)).toBe(false);
+  await card.getByRole('button', { name: /^Details for/ }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByText('Timetable changes', { exact: true })).toBeVisible();
+  expect(paths.has(chunk.file)).toBe(true);
+  await dialog.getByText('Timetable changes', { exact: true }).click();
+  await expect(dialog.getByRole('button', { name: 'Save timetable snapshot' })).toBeVisible();
+  // Merely viewing comparison must never save or change the plan.
+  expect(await page.evaluate(() => localStorage.getItem('basel-timetable-baseline-v1:data-science'))).toBeNull();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+});

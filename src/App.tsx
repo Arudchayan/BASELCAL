@@ -9,7 +9,6 @@ import { Toast } from './Toast';
 import { COURSES } from './courses';
 import { CourseDetailsModal } from './CourseDetailsModal';
 import './course-compare.css';
-import { TimetableChanges } from './TimetableChanges';
 import { registrationNoteFor } from './registrationNotes';
 import { QuickTips } from './QuickTips';
 import { courseById } from './planStorage';
@@ -21,6 +20,7 @@ import { PlannerHeader } from './PlannerHeader';
 import { SemesterBoard } from './SemesterBoard';
 import { ConfirmDialog } from './ConfirmDialog';
 
+const TimetableChanges = lazy(() => import('./TimetableChanges').then(m => ({ default: m.TimetableChanges })));
 const LoginModal = lazy(() => import('./LoginModal').then(m => ({ default: m.LoginModal })));
 const OfflineStatus = lazy(() => import('./OfflineStatus'));
 const CourseExplorer = lazy(() =>
@@ -132,13 +132,15 @@ function App() {
       {savedTimetable && !(COURSES as Course[]).some(({ id }) => id === savedTimetable.section) && (
         <section className="glass-panel no-print" style={{ padding: '12px 16px', marginTop: 12 }}>
           <h2>{savedTimetable.title}</h2>
-          <TimetableChanges
-            key={`${programmeId}:${savedTimetable.section}`}
-            programmeId={programmeId}
-            section={{ id: savedTimetable.section, title: savedTimetable.title, url: savedTimetable.listing }}
-            saved={savedTimetable}
-            onSaved={setSavedTimetable}
-          />
+          <OptionalPanel allowOffline name="Timetable changes">
+            <TimetableChanges
+              key={`${programmeId}:${savedTimetable.section}`}
+              programmeId={programmeId}
+              section={{ id: savedTimetable.section, title: savedTimetable.title, url: savedTimetable.listing }}
+              saved={savedTimetable}
+              onSaved={setSavedTimetable}
+            />
+          </OptionalPanel>
         </section>
       )}
       {showCompare && compareCourses.length >= 2 && (
@@ -157,15 +159,17 @@ function App() {
           completed={completed[activeCourseDetails.id] === true}
           onToggleCompleted={plannedCourseIds.has(activeCourseDetails.id) ? () => setCourseCompleted(activeCourseDetails.id, completed[activeCourseDetails.id] !== true) : undefined}
           timetableChanges={Object.values(plan).some((semester) => semester.some(({ id }) => id === activeCourseDetails.id)) ? (
-            <TimetableChanges
-              key={`${programmeId}:${activeCourseDetails.id}`}
-              programmeId={programmeId}
-              section={activeCourseDetails}
-              currentOfferingUrl={registrationNoteFor(activeCourseDetails, plannedDetailSemester, startTerm)?.url}
-              current={(COURSES as Course[]).find(({ id }) => id === activeCourseDetails.id)}
-              saved={savedTimetable}
-              onSaved={setSavedTimetable}
-            />
+            <OptionalPanel allowOffline name="Timetable changes">
+              <TimetableChanges
+                key={`${programmeId}:${activeCourseDetails.id}`}
+                programmeId={programmeId}
+                section={activeCourseDetails}
+                currentOfferingUrl={registrationNoteFor(activeCourseDetails, plannedDetailSemester, startTerm)?.url}
+                current={(COURSES as Course[]).find(({ id }) => id === activeCourseDetails.id)}
+                saved={savedTimetable}
+                onSaved={setSavedTimetable}
+              />
+            </OptionalPanel>
           ) : undefined}
         />
       )}
