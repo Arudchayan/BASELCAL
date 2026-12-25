@@ -6,6 +6,7 @@ import { getPlacementWarnings, parseOffering } from './offering';
 import { eligibleModulesFor, type Course, type PlanState, type SemesterId } from './types';
 import { useFocusTrap } from './useFocusTrap';
 import { courseDegreeImpact } from './courseDegreeImpact';
+import { compareCourseCombinations } from './courseCombination';
 
 const missing = 'Not specified';
 
@@ -51,6 +52,7 @@ export function CourseCompare({ courses, plan, initialSemester, onClose, onAdd, 
   const closeRef = useRef<HTMLButtonElement>(null);
   useFocusTrap(dialogRef, { onEscape: onClose, initialFocusRef: closeRef });
   const comparison = courses.map(course => comparisonRows(course, plan[sem], sem, startTerm, plan, canAdd(course)));
+  const combinations = compareCourseCombinations(courses, plan[sem], sem, startTerm);
   const semesterLabel = semesters.find(({ id }) => id === sem)?.title.split('·')[0].trim() ?? sem;
 
   return <div className="course-compare-overlay">
@@ -66,6 +68,30 @@ export function CourseCompare({ courses, plan, initialSemester, onClose, onAdd, 
       </label>
       <p>Rows marked “Differs” vary between these courses.</p>
       <div className="course-compare-results" role="region" aria-label="Comparison details" tabIndex={0}>
+        <div style={{ border: '1px solid var(--border-subtle)', borderRadius: 8, padding: 10, marginBottom: 12, overflowWrap: 'anywhere' }}>
+          <h3 style={{ margin: '0 0 6px' }}>Taking these courses together?</h3>
+          <p style={{ margin: '0 0 6px' }}>Check shortlisted pairs for {semesterLabel}. This preview does not change the plan or confirm availability.</p>
+          <ul style={{ margin: 0, paddingInlineStart: 20 }}>
+            {combinations.map(({ a, b, exclusive, overlaps, incomplete, estimated }) => (
+              <li key={`${a.id}|${b.id}`} style={{ marginBottom: 8 }}>
+                <strong>{a.title} ({a.code}) + {b.title} ({b.code})</strong>
+                {exclusive ? <div>Choose one: these are mutually exclusive project variants.</div> : <>
+                  {overlaps.length ? <>
+                    <div>Listed session overlaps:</div>
+                    <ul style={{ paddingInlineStart: 20 }}>
+                      {overlaps.map((row, i) => <li key={i}>
+                        {row.day}: {row.courseA.title} {row.timeA} / {row.courseB.title} {row.timeB}
+                        {row.dateWindow ? ` (${formatConflictWindow(row.dateWindow)})` : ' (weekly pattern; dates not confirmed)'}
+                      </li>)}
+                    </ul>
+                  </> : <div>{incomplete.length ? 'Cannot fully check this pair.' : 'No overlaps in the listed sessions.'}</div>}
+                  {incomplete.length > 0 && <div>Incomplete or unavailable schedule for {incomplete.map(course => course.title).join(', ')}. Verify VV before enrolling.</div>}
+                  {estimated.length > 0 && <div>Some sessions lack dates for {estimated.map(course => course.title).join(', ')}; weekly patterns are estimates.</div>}
+                </>}
+              </li>
+            ))}
+          </ul>
+        </div>
         <div className="course-compare-columns" style={{ '--course-columns': courses.length } as CSSProperties}>
           {courses.map((course, column) => {
             const canAddCourse = canAdd(course);
