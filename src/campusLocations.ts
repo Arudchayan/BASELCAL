@@ -114,5 +114,5 @@ export function campusPlaceForRoom(room: string): CampusPlace | undefined {
 
 export function openStreetMapDirectionsUrl(from: CampusPlace, to: CampusPlace): string {
   const route = `${from.lat},${from.lng};${to.lat},${to.lng}`;
-  return `https://www.openstreetmap.org/directions?route=${encodeURIComponent(route)}`;
+  return `https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&route=${encodeURIComponent(route)}`;
 }
