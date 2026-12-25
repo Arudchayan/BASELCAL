@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Droppable } from '@hello-pangea/dnd';
 import { motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
@@ -32,11 +33,32 @@ export function SemesterBoard({ planner }: Props) {
     moveCourseToSemester,
   } = planner;
 
+  const orderSummary = useRef<HTMLElement>(null);
+  const orderReview = semesters.flatMap(sem => plan[sem.id as SemesterId].flatMap(course => {
+    const hints = visibleHints(course.id);
+    return hints?.length ? [{ sem: sem.title, course, hints }] : [];
+  }));
+
   return (
     <div className="board-layout" style={{ display: 'grid', gridTemplateColumns: '360px 1fr', gap: 24, marginTop: 20 }}>
       <div className="plan-column" style={{ display: 'flex', flexDirection: 'column', gap: 24, minWidth: 0 }}>
         <ProgressPanel plan={plan} courses={allPlannedCourses(plan)} admissionTarget={admissionTarget} completed={completed} contactWeeks={contactWeeks}
           onContactWeekChange={(sem, date) => setContactWeeks(weeks => ({ ...weeks, [sem]: date }))} />
+        <details className="glass-panel" style={{ padding: 16 }}>
+          <summary ref={orderSummary}>Course order review ({orderReview.length} {orderReview.length === 1 ? 'course' : 'courses'})</summary>
+          <p>Advisory catalogue references only, not proof of eligibility. Check the original VV wording.</p>
+          {orderReview.length ? <ul>
+            {orderReview.map(({ sem, course, hints }) => <li key={course.id}>
+              <strong>{sem} · {course.title}</strong>
+              <ul>{hints.map(hint => <li key={hint.referenceId}>{hint.message}</li>)}</ul>
+              <button type="button" className="btn btn--ghost" aria-label={`Review ${course.title} details`} onClick={() => {
+                // Dismissing a hint in the modal may remove this button. Return to the stable summary.
+                orderSummary.current?.focus();
+                setActiveCourseDetails(course);
+              }}>Review details</button>
+            </li>)}
+          </ul> : <p>No undismissed course order hints in this plan.</p>}
+        </details>
 
         <motion.div
           initial={{ y: motionPrefs.y(16), opacity: 0 }}
