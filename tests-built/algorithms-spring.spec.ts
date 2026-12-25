@@ -15,8 +15,14 @@ for (const width of [390, 1280]) {
       .toHaveAttribute('href', 'https://philnat.unibas.ch/de/examen/');
     await expect(panel.getByRole('link', { name: /Official listing for Algorithms and Data Structures/ }))
       .toHaveAttribute('href', /id=306363$/);
-    const exam = panel.locator('.assessment-entry--unconfirmed').filter({ hasText: 'Written exam' });
-    await expect(exam).toContainText('9 June 2027, Biozentrum U1.101 and U1.131. Time not published.');
+    const exam = panel.locator('.assessment-entry--confirmed').filter({ hasText: 'Written exam' });
+    await expect(exam.locator('time')).toHaveAttribute('datetime', '2027-06-09');
+    await expect(exam).toContainText('Time not published');
+    await expect(exam).toContainText('Biozentrum U1.101 and U1.131');
+    const agenda = panel.getByRole('region', { name: 'Chronological assessment agenda' });
+    await expect(agenda.getByTestId('assessment-agenda-day')).toHaveCount(1);
+    await expect(agenda.getByTestId('assessment-agenda-day')).toContainText('Time not published');
+    await expect(agenda.getByTestId('assessment-unknown-overlap')).toHaveCount(0);
     await expect(exam).toContainText('Register for the exam separately in University of Basel Services.');
     await panel.getByRole('button', { name: 'Assessments for my plan' }).click();
 

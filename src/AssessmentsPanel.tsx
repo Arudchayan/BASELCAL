@@ -67,10 +67,11 @@ export function AssessmentsPanel({ courses, semester }: { courses: readonly Cour
                                 <>
                                   <ul className="assessments-panel__slots">
                                     {entry.slots.map(({ date, time, room }) => (
-                                      <li key={date}><time dateTime={date}>{formatAssessmentDate(date)}</time> · {time}{room && <> · {room}</>}</li>
+                                      <li key={date}><time dateTime={date}>{formatAssessmentDate(date)}</time> · {time ?? 'Time not published'}{room && <> · {room}</>}</li>
                                     ))}
                                   </ul>
                                   {entry.certainty === 'window' && <p>No individual appointment confirmed.</p>}
+                                  {entry.note && <p>{entry.note}</p>}
                                 </>
                               )}
                             </li>

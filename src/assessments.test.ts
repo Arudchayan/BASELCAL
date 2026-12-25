@@ -59,3 +59,16 @@ describe('term-scoped assessment listings', () => {
     }
   });
 });
+
+it('retains officially published date-only records with no invented time', () => {
+  const algorithms = assessmentsFor('AD-10906', 's2');
+  expect(algorithms.entries).toEqual([{
+    label: 'Written exam', certainty: 'confirmed',
+    slots: [{ date: '2027-06-09', time: null, room: 'Biozentrum U1.101 and U1.131' }],
+    note: 'Register for the exam separately in University of Basel Services.',
+  }]);
+  expect(algorithms.registrationUrl).toBe('https://philnat.unibas.ch/de/examen/');
+  const dis = assessmentsFor('S-15729', 's2');
+  expect(dis.entries[0]).toMatchObject({ certainty: 'window', slots: ['23','24','25'].map(day => ({ date: `2027-06-${day}`, time: null })) });
+  expect(assessmentsFor('AD-10906', 's1').entries[0].certainty).toBe('unconfirmed');
+});

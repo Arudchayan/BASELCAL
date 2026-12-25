@@ -9,14 +9,12 @@ export type AgendaSlot = AgendaLabel & {
   assessmentKey: string;
   certainty: 'confirmed' | 'expected' | 'window';
   date: string;
-  time: string;
   room?: string;
-  start: number;
-  end: number;
-};
+} & ({ time: string; start: number; end: number } | { time: null; start: null; end: null });
 type AgendaUnconfirmed = AgendaLabel & { note: string };
 type Overlap = { first: AgendaSlot; second: AgendaSlot };
-export type AgendaDay = { date: string; slots: AgendaSlot[]; confirmed: Overlap[]; possible: Overlap[] };
+type TimedSlot = Extract<AgendaSlot, { time: string }>;
+export type AgendaDay = { date: string; slots: AgendaSlot[]; confirmed: Overlap[]; possible: Overlap[]; unknown: Overlap[] };
 
 /** Assessment terms cover the academic semester, not just its teaching weeks. */
 function termBounds(term: string): [string, string] | null {
@@ -46,35 +44,49 @@ export function assessmentAgenda(courses: readonly AgendaCourse[], term: string)
       const unique = new Set<string>();
       entry.slots.forEach((slot, j) => {
         const range = parseClockRange(slot.time);
-        if (!bounds || !parseIsoDate(slot.date) || slot.date < bounds[0] || slot.date > bounds[1] || !range) {
+        if (!bounds || !parseIsoDate(slot.date) || slot.date < bounds[0] || slot.date > bounds[1] || (slot.time !== null && !range)) {
           unresolved = true;
           return;
         }
-        const identity = JSON.stringify([slot.date, range.from, range.to, slot.room]);
+        const identity = JSON.stringify([slot.date, range?.from, range?.to, slot.room]);
         if (unique.has(identity)) return;
         unique.add(identity);
         const rows = dates.get(slot.date) ?? [];
         rows.push({ ...label, key: JSON.stringify([course.id, i, j]), assessmentKey: key, certainty: entry.certainty,
-          date: slot.date, time: slot.time, room: slot.room, start: range.start, end: range.end });
+          date: slot.date, room: slot.room, ...(slot.time !== null && range
+            ? { time: slot.time, start: range.start, end: range.end }
+            : { time: null, start: null, end: null }) });
         dates.set(slot.date, rows);
       });
       if (unresolved) unconfirmed.push({ ...label, note: 'One or more assessment times are unverified or outside the selected term.' });
     });
   }
   const days: AgendaDay[] = [...dates.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([date, slots]) => {
-    slots.sort((a, b) => a.start - b.start || a.end - b.end || a.courseId.localeCompare(b.courseId) ||
+    slots.sort((a, b) => (a.start ?? 24) - (b.start ?? 24) || (a.end ?? 24) - (b.end ?? 24) || a.courseId.localeCompare(b.courseId) ||
       a.label.localeCompare(b.label) || a.key.localeCompare(b.key));
-    const confirmed: Overlap[] = [], possible: Overlap[] = [];
-    slots.forEach((first, i) => {
-      for (let j = i + 1; j < slots.length && slots[j].start < first.end; j++) {
-        const second = slots[j];
+    const confirmed: Overlap[] = [], possible: Overlap[] = [], unknown: Overlap[] = [];
+    const timed = slots.filter((slot): slot is TimedSlot => slot.time !== null);
+    timed.forEach((first, i) => {
+      for (let j = i + 1; j < timed.length && timed[j].start < first.end; j++) {
+        const second = timed[j];
         // Same assessment's alternative windows are not two obligations.
         if (first.assessmentKey === second.assessmentKey || second.end <= first.start) continue;
         const pairs = first.certainty === 'confirmed' && second.certainty === 'confirmed' ? confirmed : possible;
         pairs.push({ first, second });
       }
     });
-    return { date, slots, confirmed, possible };
+    // Compare distinct assessment identities once per date, not alternative time rows.
+    const pairs = new Set<string>();
+    slots.forEach((first, i) => {
+      for (const second of slots.slice(i + 1)) {
+        if ((first.time !== null && second.time !== null) || first.assessmentKey === second.assessmentKey) continue;
+        const pair = JSON.stringify([first.assessmentKey, second.assessmentKey].sort());
+        if (pairs.has(pair)) continue;
+        pairs.add(pair);
+        unknown.push({ first, second });
+      }
+    });
+    return { date, slots, confirmed, possible, unknown };
   });
   return { days, unconfirmed, confirmedCount: days.reduce((n, day) => n + day.confirmed.length, 0),
     possibleCount: days.reduce((n, day) => n + day.possible.length, 0) };

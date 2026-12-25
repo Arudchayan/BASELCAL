@@ -3,8 +3,8 @@ import { parseIsoDate } from './scheduleDates';
 import { parseClockRange } from './time';
 import type { SemesterId } from './types';
 
-type AssessmentSlot = { date: string; time: string; room?: string };
-type Assessment = { label: string } & (
+type AssessmentSlot = { date: string; time: string | null; room?: string };
+type Assessment = { label: string; note?: string } & (
   | { certainty: 'confirmed' | 'expected'; slots: readonly [AssessmentSlot] }
   | { certainty: 'window'; slots: readonly AssessmentSlot[] }
   | { certainty: 'unconfirmed'; note: string }
@@ -37,7 +37,7 @@ const spring2027: Record<string, AssessmentListing> = {
   'AD-10906': {
     sourceUrl: vvUrl(306363),
     registrationUrl: 'https://philnat.unibas.ch/de/examen/',
-    entries: [{ label: 'Written exam', certainty: 'unconfirmed', note: '9 June 2027, Biozentrum U1.101 and U1.131. Time not published. Register for the exam separately in University of Basel Services.' }],
+    entries: [{ label: 'Written exam', certainty: 'confirmed', slots: [{ date: '2027-06-09', time: null, room: 'Biozentrum U1.101 and U1.131' }], note: 'Register for the exam separately in University of Basel Services.' }],
   },
   'S-17164': {
     sourceUrl: vvUrl(306389),
@@ -76,8 +76,9 @@ const spring2027: Record<string, AssessmentListing> = {
     sourceUrl: vvUrl(306382),
     entries: [{
       label: 'Final exam',
-      certainty: 'unconfirmed',
-      note: 'Expected dates: June 23–25, 2027. Time and room are not published.',
+      certainty: 'window',
+      slots: ['2027-06-23', '2027-06-24', '2027-06-25'].map(date => ({ date, time: null })),
+      note: 'Expected exam dates; time and room are not published.',
     }],
   },
   'E-44811': {
@@ -110,7 +111,7 @@ export function assessmentsFor(courseId: string, semester: SemesterId, startTerm
     entries: listing.entries.map((entry) => {
       if (entry.certainty === 'unconfirmed') return entry;
       const datesVerified = entry.slots.length > 0 && entry.slots.every(({ date, time }) =>
-        date >= '2027-02-01' && date <= '2027-07-31' && parseIsoDate(date) !== null && parseClockRange(time) !== null,
+        date >= '2027-02-01' && date <= '2027-07-31' && parseIsoDate(date) !== null && (time === null || parseClockRange(time) !== null),
       );
       return datesVerified ? entry : { ...unconfirmed, label: entry.label };
     }),

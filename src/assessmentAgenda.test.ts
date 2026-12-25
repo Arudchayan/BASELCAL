@@ -69,19 +69,26 @@ describe('chronological term-scoped assessment agenda', () => {
     expect(assessmentAgenda([course('Z', '10:00–11:00')], 'fall-2026').days).toEqual([]);
   });
 
-  it('uses actual structured June dates, preserves AI expected vs DIS unknown, and follows shifted cohorts', () => {
+  it('uses actual structured June dates, preserves AI expected and date-only DIS/Algorithms, and follows shifted cohorts', () => {
     const ids = ['S-17164', 'ML-17165', 'ML-13548', 'S-15729', 'AD-10906'];
     const listings = ids.map(id => ({ id, title: id, entries: assessmentsFor(id, 's2').entries }));
     const result = assessmentAgenda(listings, 'spring-2027');
-    expect(result.days.map(d => d.date)).toEqual(['2027-04-15', '2027-06-15', '2027-06-17', day, '2027-06-24', '2027-06-25']);
+    expect(result.days.map(d => d.date)).toEqual(['2027-04-15', '2027-06-09', '2027-06-15', '2027-06-17', day, '2027-06-24', '2027-06-25']);
     const ai = result.days.find(d => d.date === day)!;
-    expect(ai.slots).toHaveLength(1);
+    expect(ai.slots).toHaveLength(2);
     expect(ai.slots[0]).toMatchObject({ courseId: 'ML-13548', certainty: 'expected', time: '14:00–16:00' });
-    expect(result.unconfirmed.find(r => r.courseId === 'S-15729')?.note).toContain('June 23–25');
-    expect(result.unconfirmed.find(r => r.courseId === 'AD-10906')?.note).toContain('Time not published');
+    expect(ai.slots[1]).toMatchObject({ courseId: 'S-15729', time: null, start: null, end: null });
+    expect(result.unconfirmed).toEqual([]);
+    expect(result.days.flatMap(d => d.unknown)).toHaveLength(3);
+    expect(result.possibleCount).toBe(0);
+    expect(result.days.find(d => d.date === '2027-06-09')).toMatchObject({
+      slots: [expect.objectContaining({ courseId: 'AD-10906', time: null, room: 'Biozentrum U1.101 and U1.131' })],
+      unknown: [], confirmed: [], possible: [],
+    });
     expect(result.confirmedCount).toBe(0);
     for (const date of ['2027-06-24', '2027-06-25']) {
       expect(result.days.find(d => d.date === date)?.slots[0]).toMatchObject({ courseId: 'S-17164', certainty: 'window' });
+      expect(result.days.find(d => d.date === date)?.unknown).toHaveLength(1);
     }
     const shifted = ids.map(id => ({ id, title: id, entries: assessmentsFor(id, 's1', 'spring-2027').entries }));
     expect(assessmentAgenda(shifted, semesterPeriod('s1', 'spring-2027').term)).toEqual(result);
@@ -90,5 +97,38 @@ describe('chronological term-scoped assessment agenda', () => {
     expect(empty.days).toEqual([]);
     expect(empty.unconfirmed).toHaveLength(ids.length);
     expect(assessmentAgenda([], 'spring-2027')).toEqual({ days: [], unconfirmed: [], confirmedCount: 0, possibleCount: 0 });
+  });
+});
+
+describe('date-only assessment cautions', () => {
+  const dateOnly = (id: string, dates: string[]): AgendaCourse => ({
+    id, title: id, entries: [{ label: 'Date options', certainty: 'window', slots: dates.map(date => ({ date, time: null })) }],
+  });
+  it('rejects malformed/wrong-term dates, deduplicates unknown-time rows, and preserves undated prose', () => {
+    const r = assessmentAgenda([dateOnly('A', [day, day, '2027-02-30', '2026-06-23', '2027-08-01']),
+      dateOnly('B', [day]), { id: 'C', title: 'C', entries: [{ label: 'Unknown', certainty: 'unconfirmed', note: 'June 23 maybe' }] }
+    ], 'spring-2027');
+    expect(r.days).toHaveLength(1);
+    expect(r.days[0].slots).toHaveLength(2);
+    expect(r.days[0].unknown).toHaveLength(1);
+    expect(r.unconfirmed.map(x => x.courseId)).toEqual(['A', 'C']);
+    expect(r.confirmedCount).toBe(0); expect(r.possibleCount).toBe(0);
+  });
+  it('reports one unknown-time pair per assessment identity, not each alternative window, and preserves timed overlaps', () => {
+    const a: AgendaCourse = { id: 'A', title: 'A', entries: [{ label: 'Alternatives', certainty: 'window',
+      slots: [slot(day, '09:00–11:00'), slot(day, '10:00–12:00')] }] };
+    const timed = [a, course('B', '10:00–11:00'), course('C', '10:30–11:30')];
+    const before = assessmentAgenda(timed, 'spring-2027');
+    const after = assessmentAgenda([...timed, dateOnly('D', [day, day])], 'spring-2027');
+    expect(after.days[0].unknown).toHaveLength(3);
+    expect(after.days[0].confirmed).toEqual(before.days[0].confirmed);
+    expect(after.days[0].possible).toEqual(before.days[0].possible);
+    expect(after.confirmedCount).toBe(before.confirmedCount);
+    expect(after.possibleCount).toBe(before.possibleCount);
+  });
+  it('does not convert malformed clock text or a missing time field to a date-only record', () => {
+    const after = assessmentAgenda([course('A', ''), course('B', 'TBD'), course('C', undefined as unknown as string)], 'spring-2027');
+    expect(after.days).toHaveLength(0);
+    expect(after.unconfirmed).toHaveLength(3);
   });
 });
