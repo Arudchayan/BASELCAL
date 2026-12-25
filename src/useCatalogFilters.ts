@@ -2,7 +2,7 @@ import type { StartTerm } from './semesterCalendar';
 import { useState, useEffect, useMemo } from 'react';
 import { COURSES } from './courses';
 import { matchesSemesterFilter } from './offering';
-import { courseSearchText, normalizeSearch } from './search';
+import { courseSearchText, matchesSearch, normalizeSearch } from './search';
 import { allPlannedCourses } from './planStorage';
 import {
   eligibleModulesFor,
@@ -51,8 +51,9 @@ export function useCatalogFilters(plan: PlanState, shortlist: string[], startTer
   );
 
   const catalogCourses = useMemo(() => {
+    const terms = searchKey.split(' ');
     return (COURSES as Course[]).filter((c) => {
-      const matchSearch = CATALOGUE_SEARCH_TEXT.get(c.id)?.includes(searchKey);
+      const matchSearch = matchesSearch(CATALOGUE_SEARCH_TEXT.get(c.id), terms);
       const matchModule = moduleFilter ? eligibleModulesFor(c).includes(moduleFilter as CourseModule) : true;
       const matchPriority = priorityFilter ? c.priority === priorityFilter : true;
       const matchShortlist = showShortlistOnly ? shortlist.includes(c.id) : true;
@@ -63,7 +64,7 @@ export function useCatalogFilters(plan: PlanState, shortlist: string[], startTer
     });
   }, [searchKey, moduleFilter, priorityFilter, semesterFilter, plannedCourseIds, plannedProjectGroups, showShortlistOnly, shortlist, startTerm]);
 
-  const hasActiveFilters = search !== '' || moduleFilter !== '' || priorityFilter !== '' ||
+  const hasActiveFilters = search.trim() !== '' || moduleFilter !== '' || priorityFilter !== '' ||
     semesterFilter !== '' || showShortlistOnly;
   const clearCatalogFilters = () => {
     setSearch('');
