@@ -21,6 +21,7 @@ import { courseFullLabel, displayCode } from './courseLabel';
 import { getModuleColor } from './moduleColor';
 import { findTightTransfers, sameTransferSession, TRANSFER_WALKING_KMH } from './transfers';
 import { AssessmentsPanel } from './AssessmentsPanel';
+import { SemesterWeekOverview } from './SemesterWeekOverview';
 import { addDays, mondayOfWeek, toIsoDate } from './scheduleDates';
 import { defaultTimetableWeek, formatWeekLabel, weekInputValue } from './ics';
 
@@ -182,6 +183,8 @@ export function Timetable({
 
       {period.provisional ? <p role="note">Provisional term: teaching dates are unpublished. The weekly grid and semester calendar are unavailable.</p> : <>
       <AssessmentsPanel courses={plannedCourses} semester={activeSem} />
+      <SemesterWeekOverview courses={plannedCourses} semester={activeSem} startTerm={startTerm}
+        selectedWeek={weekMonday} onSelect={setWeekMonday} />
 
       <div className="timetable-weeknav" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
         <span className="micro-label" style={{ margin: 0 }}>Week of</span>
