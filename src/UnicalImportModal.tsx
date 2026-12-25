@@ -1,13 +1,14 @@
 import { useRef, useState } from 'react';
 import { courseFullLabel } from './courseLabel';
-import { mapEventIdsToCourses, parseUnicalUrl } from './unical';
+import { mapEventIdsToCourses, parseUnicalUrl, type UnicalResolvedEvent } from './unical';
 import {
   applyResolvedSchedules,
-  countUnicalEnrichment,
+  selectUnicalCourses,
   enrichmentSummary,
   resolveUnicalEvents,
 } from './unicalApply';
-import type { Course } from './types';
+import type { Course, PlanState } from './types';
+import { laterUnicalPlacement } from './unicalSelection';
 import { useFocusTrap } from './useFocusTrap';
 
 export type UnicalImportResult = {
@@ -20,6 +21,7 @@ export type UnicalImportResult = {
 };
 
 interface UnicalImportModalProps {
+  plan: PlanState;
   onClose: () => void;
   onApply: (result: UnicalImportResult) => void;
 }
@@ -29,16 +31,27 @@ interface UnicalImportModalProps {
  * after confirm in the parent; date ranges are enriched via /api/unical-resolve
  * when available.
  */
-export function UnicalImportModal({ onClose, onApply }: UnicalImportModalProps) {
+export function UnicalImportModal({ plan, onClose, onApply }: UnicalImportModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const previewVersion = useRef(0);
+  const planRef = useRef(plan);
+  planRef.current = plan;
   const [value, setValue] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [match, setMatch] = useState<{ version: number; result: UnicalImportResult } | null>(null);
+  const [match, setMatch] = useState<{
+    version: number;
+    result: Omit<UnicalImportResult, 'enrichedCount'>;
+    events: UnicalResolvedEvent[];
+    selectedIds: Set<string>;
+  } | null>(null);
   const preview = match?.result;
+  const eligibleCourses = preview?.courses.filter(course => !laterUnicalPlacement(course, plan)) ?? [];
+  const { courses: selectedCourses, enrichedCount } = match
+    ? selectUnicalCourses(eligibleCourses, match.selectedIds, match.events)
+    : { courses: [], enrichedCount: 0 };
   useFocusTrap(dialogRef, { onEscape: onClose, initialFocusRef: inputRef });
 
   const changeLink = (next: string) => {
@@ -71,11 +84,12 @@ export function UnicalImportModal({ onClose, onApply }: UnicalImportModalProps) 
       if (version !== previewVersion.current) return;
       setMatch({
         version,
+        events: resolve.events,
+        selectedIds: new Set(mapped.matched.filter(course => !laterUnicalPlacement(course, planRef.current)).map(course => course.id)),
         result: {
           courses: applyResolvedSchedules(mapped.matched, resolve.events),
           unknownIds: mapped.unknownIds,
           ambiguousIds: mapped.ambiguous.map((a) => a.vvId),
-          enrichedCount: countUnicalEnrichment(mapped.matched, resolve.events).updated,
           warning: resolve.error,
         },
       });
@@ -84,9 +98,12 @@ export function UnicalImportModal({ onClose, onApply }: UnicalImportModalProps) 
     }
   };
 
+  const selectCourses = (ids: (current: Set<string>) => Set<string>) => {
+    setMatch(current => current?.version === previewVersion.current ? { ...current, selectedIds: ids(current.selectedIds) } : current);
+  };
   const apply = () => {
-    if (!match || match.version !== previewVersion.current || match.result.courses.length === 0) return;
-    onApply(match.result);
+    if (!match || match.version !== previewVersion.current || selectedCourses.length === 0) return;
+    onApply({ ...match.result, courses: selectedCourses, enrichedCount });
   };
 
   return (
@@ -132,7 +149,7 @@ export function UnicalImportModal({ onClose, onApply }: UnicalImportModalProps) 
               <strong>Downloads</strong> — the address bar should contain <span className="mono">?e=…</span> with
               your event ids.
             </li>
-            <li>Copy that full URL and paste it below. We match ids to the BaselCal catalog and fill Sem 1.</li>
+            <li>Copy that full URL and paste it below. Choose the matched courses to fill Sem 1.</li>
           </ol>
         </div>
 
@@ -175,7 +192,7 @@ export function UnicalImportModal({ onClose, onApply }: UnicalImportModalProps) 
             type="button"
             className="btn btn--ghost"
             onClick={apply}
-            disabled={!preview || preview.courses.length === 0}
+            disabled={selectedCourses.length === 0}
           >
             Replace Sem 1
           </button>
@@ -194,7 +211,9 @@ export function UnicalImportModal({ onClose, onApply }: UnicalImportModalProps) 
                 <strong>
                   {preview.courses.length} course{preview.courses.length === 1 ? '' : 's'} matched
                 </strong>
-                {enrichmentSummary(preview.enrichedCount, preview.courses.length)}
+                {` · ${selectedCourses.length} of ${preview.courses.length} selected`}
+                {enrichmentSummary(enrichedCount, selectedCourses.length)}
+                {eligibleCourses.length < preview.courses.length && ` · ${preview.courses.length - eligibleCourses.length} excluded (later placement kept)`}
                 {preview.warning ? ` · ${preview.warning}` : ''}
               </>
             ) : null}
@@ -202,11 +221,32 @@ export function UnicalImportModal({ onClose, onApply }: UnicalImportModalProps) 
           {preview && (
             <>
               {preview.courses.length > 0 ? (
-                <ul style={{ margin: '0 0 10px', paddingLeft: 18, fontSize: 13 }}>
-                  {preview.courses.map((c) => (
-                    <li key={c.id}>{courseFullLabel(c)}</li>
-                  ))}
-                </ul>
+                <>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
+                    <button type="button" className="btn btn--ghost" disabled={eligibleCourses.length === 0} onClick={() => selectCourses(() => new Set(eligibleCourses.map(course => course.id)))}>Select all</button>
+                    <button type="button" className="btn btn--ghost" disabled={eligibleCourses.length === 0} onClick={() => selectCourses(() => new Set())}>Select none</button>
+                  </div>
+                  <ul style={{ margin: '0 0 10px', paddingLeft: 0, fontSize: 13, listStyle: 'none' }} aria-label="Matched courses">
+                    {preview.courses.map((c) => {
+                      const later = laterUnicalPlacement(c, plan);
+                      return (
+                        <li key={c.id}>
+                          <label style={{ display: 'flex', alignItems: 'start', gap: 8, padding: '5px 0', cursor: 'pointer' }}>
+                            <input type="checkbox" disabled={!!later} checked={!later && (match?.selectedIds.has(c.id) ?? false)} onChange={e => {
+                              const checked = e.target.checked;
+                              selectCourses(current => {
+                                const next = new Set(current);
+                                if (checked) next.add(c.id); else next.delete(c.id);
+                                return next;
+                              });
+                            }} />
+                            <span>{courseFullLabel(c)}{later && <small> · {plan[later].some(other => other.id === c.id) ? 'Already planned' : 'Variant already planned'} in Sem {later.slice(1)} (kept)</small>}</span>
+                          </label>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </>
               ) : (
                 <p className="micro">No catalog matches — nothing will be applied.</p>
               )}

@@ -225,6 +225,7 @@ function App() {
         {showUnicalImport && (
           <Suspense fallback={null}>
             <UnicalImportModal
+              plan={plan}
               onClose={() => setShowUnicalImport(false)}
               onApply={handleUnicalImport}
             />

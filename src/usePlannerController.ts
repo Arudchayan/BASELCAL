@@ -3,6 +3,7 @@ import { DEFAULT_START_TERM, semestersFor, type StartTerm } from './semesterCale
 import { loadStartTerm } from './planStorage';
 import { findPrerequisiteHints } from './prerequisites';
 import { movePlannedCourse } from './planSwap';
+import { canReplaceWithUnical } from './unicalSelection';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import type { DropResult } from '@hello-pangea/dnd';
 import type { ToastData } from './Toast';
@@ -452,26 +453,37 @@ export function usePlannerController() {
   };
 
   const handleUnicalImport = (result: import('./UnicalImportModal').UnicalImportResult) => {
+    const changed = () => showToast('Plan or selection changed — review eligible UniCal courses again. Sem 1 unchanged.');
+    if (!canReplaceWithUnical(result.courses, historyRef.current.current.plan)) {
+      changed();
+      return;
+    }
     setConfirmRequest({
       title: `Replace Sem 1 with ${result.courses.length} UniCal course(s)?`,
       message: 'Sem 2–4 stay unchanged.',
       confirmLabel: 'Replace Sem 1',
       variant: 'confirm',
       onConfirm: () => {
-        updatePlan((prev) => ({ ...prev, s1: result.courses.map(course => course.importedTimetable
-          ? { ...course, importedTimetable: { ...course.importedTimetable, term: startTerm } }
-          : course) }));
-        setOpenSemesters((prev) => ({ ...prev, s1: true }));
-        setShowUnicalImport(false);
-        setActiveSem('s1');
-        setViewMode('timetable');
-        const bits = [`Sem 1 filled with ${result.courses.length} UniCal course(s)`];
-        if (result.unknownIds.length) bits.push(`${result.unknownIds.length} unknown id(s)`);
-        if (result.ambiguousIds.length) bits.push(`${result.ambiguousIds.length} ambiguous`);
-        const catalogOnly = result.courses.length - result.enrichedCount;
-        if (result.enrichedCount === 0) bits.push('date ranges from catalog');
-        else if (catalogOnly > 0) bits.push(`${catalogOnly} with catalog times`);
-        showToast(bits.join(' · '));
+        // Revalidate the exact confirmed subset under the plan update lock.
+        // If it became ineligible, ask for review rather than silently
+        // importing a different subset or wiping the old semester.
+        updatePlan(prev => {
+          if (!canReplaceWithUnical(result.courses, prev)) { changed(); return prev; }
+          setOpenSemesters(current => ({ ...current, s1: true }));
+          setShowUnicalImport(false);
+          setActiveSem('s1');
+          setViewMode('timetable');
+          const bits = [`Sem 1 filled with ${result.courses.length} UniCal course(s)`];
+          if (result.unknownIds.length) bits.push(`${result.unknownIds.length} unknown id(s)`);
+          if (result.ambiguousIds.length) bits.push(`${result.ambiguousIds.length} ambiguous`);
+          const catalogOnly = result.courses.length - result.enrichedCount;
+          if (result.enrichedCount === 0) bits.push('date ranges from catalog');
+          else if (catalogOnly > 0) bits.push(`${catalogOnly} with catalog times`);
+          showToast(bits.join(' · '));
+          return { ...prev, s1: result.courses.map(course => course.importedTimetable
+            ? { ...course, importedTimetable: { ...course.importedTimetable, term: startTerm } }
+            : course) };
+        });
       },
     });
   };

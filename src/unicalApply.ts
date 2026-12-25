@@ -124,6 +124,16 @@ export function countUnicalEnrichment(
   return { updated, catalogOnly: matched.length - updated };
 }
 
+/** Retain catalog order and count enrichment only for the courses being imported. */
+export function selectUnicalCourses(
+  courses: Course[],
+  selectedIds: ReadonlySet<string>,
+  events: UnicalResolvedEvent[],
+): { courses: Course[]; enrichedCount: number } {
+  const selected = courses.filter(course => selectedIds.has(course.id));
+  return { courses: selected, enrichedCount: countUnicalEnrichment(selected, events).updated };
+}
+
 const courseCount = (n: number) => `${n} course${n === 1 ? '' : 's'}`;
 
 /** Preview line: say exactly how many matched courses UniCal updated. */
