@@ -1,0 +1,14 @@
+.assessment-agenda {
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 10px;
+  margin: 10px 0 16px;
+  min-width: 0;
+}
+.assessment-agenda h5 { margin: 6px 0; font-size: 14px; color: var(--text-primary); }
+.assessment-agenda__days { display: grid; gap: 10px; }
+.assessment-agenda__day { border-block-start: 1px solid var(--border-subtle); padding-block-start: 6px; min-width: 0; }
+.assessment-agenda__slot { border-inline-start: 3px solid var(--border-strong); padding-inline-start: 8px; margin-block: 5px; }
+.assessment-agenda__slot:is([data-certainty="expected"], [data-certainty="window"]) { border-inline-start-style: dashed; }
+.assessment-agenda__pairs { padding-inline-start: 20px; margin-block: 4px; }
+.assessment-agenda__pairs li { margin-block: 4px; }
