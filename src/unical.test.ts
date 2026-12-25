@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mapEventIdsToCourses, type UnicalResolvedEvent } from './unical';
-import { countUnicalEnrichment, enrichmentSummary } from './unicalApply';
+import { applyResolvedSchedules, countUnicalEnrichment, enrichmentSummary, selectUnicalCourses } from './unicalApply';
 
 const dated = (vvId: string): UnicalResolvedEvent => ({
   vvId,
@@ -37,5 +37,26 @@ describe('enrichmentSummary', () => {
     [2, 5, ' · 2 courses updated from UniCal; 3 use catalog times'],
   ])('%i of %i', (updated, total, text) => {
     expect(enrichmentSummary(updated, total)).toBe(text);
+  });
+});
+
+describe('selectUnicalCourses', () => {
+  const { matched, unknownIds } = mapEventIdsToCourses(['00302796', '9999999', '00302775']);
+  const events = [dated('302796'), empty('302775'), dated('9999999')];
+  const courses = applyResolvedSchedules(matched, events);
+
+  it('keeps only selected matched courses and their own enrichment', () => {
+    expect(unknownIds).toEqual(['9999999']);
+    expect(selectUnicalCourses(courses, new Set([courses[1].id, '9999999']), events))
+      .toEqual({ courses: [courses[1]], enrichedCount: 0 });
+    expect(selectUnicalCourses(courses, new Set([courses[0].id]), events))
+      .toEqual({ courses: [courses[0]], enrichedCount: 1 });
+  });
+
+  it('retains original match order regardless of selection order; zero is empty', () => {
+    expect(selectUnicalCourses(courses, new Set([courses[1].id, courses[0].id]), events))
+      .toEqual({ courses, enrichedCount: 1 });
+    expect(selectUnicalCourses(courses, new Set(), events)).toEqual({ courses: [], enrichedCount: 0 });
+    expect(courses).toHaveLength(2);
   });
 });
