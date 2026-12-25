@@ -296,3 +296,37 @@ test('waits for an explicit update and leaves another tab’s open dialog intact
     await context.close();
   }
 });
+
+
+test('cold offline first-open timetable comparison retains the planned course and snapshot controls', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const context = await browser.newContext({ serviceWorkers: 'allow' });
+  try {
+    const page = await context.newPage();
+    await page.goto(origin);
+    await loadExampleOutline(page);
+    const before = await page.evaluate(() => localStorage.getItem('basel-plan-v7:data-science'));
+    expect(before).toBeTruthy();
+    const chunk = manifest['src/TimetableChanges.tsx'];
+    expect(chunk?.file).toBeTruthy();
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 15_000 }).toBe(true);
+    expect(await page.evaluate(async (asset) => !!await caches.match('/' + asset), chunk.file)).toBe(true);
+    // SW shell installation is independent of page execution; details were never opened.
+    expect(await page.evaluate(asset => performance.getEntriesByName(new URL(asset, location.origin + '/').href).length, chunk.file)).toBe(0);
+    await context.setOffline(true);
+    expect((await page.reload())?.fromServiceWorker()).toBe(true);
+    const card = page.locator('.semester-grid .course-card').filter({ hasText: '17165' }).first();
+    await card.getByRole('button', { name: /^Details for/ }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByText('Timetable changes', { exact: true })).toBeVisible();
+    await dialog.getByText('Timetable changes', { exact: true }).click();
+    await expect(dialog.getByRole('button', { name: 'Save timetable snapshot' })).toBeVisible();
+    await expect(dialog.getByText(/Timetable changes is unavailable offline/)).toHaveCount(0);
+    expect(await page.evaluate(() => localStorage.getItem('basel-timetable-baseline-v1:data-science'))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem('basel-plan-v7:data-science'))).toBe(before);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+  } finally {
+    await context.close();
+  }
+});

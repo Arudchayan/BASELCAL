@@ -18,10 +18,13 @@ import {
   type CourseModule,
   type PlanState,
   type SemesterId,
+  type ScheduleSession,
   eligibleModulesFor,
 } from './types';
-import { mapEventIdsToCourses, parseUnicalUrl } from './unical';
+import { mapEventIdsToCourses, parseUnicalUrl, extractVvIdFromCourseUrl } from './unical';
 import { timetableStorageKey } from './timetableChange';
+import { parseIsoDate, sessionExportRange } from './scheduleDates';
+import { parseClockRange } from './time';
 
 export const STORAGE_KEYS = {
   /** v6 persists the selected module allocation for cross-listed courses. */
@@ -230,12 +233,41 @@ export function rehydratePlan(idMap: Record<string, unknown>): PlanState {
 }
 
 export type RehydrateOptions = {
+  localTerm?: StartTerm;
   /**
    * Share/import v1: an allocatedModule that the course is not cross-listed in
    * drops the whole entry. LocalStorage hydrate keeps the course (clears the module).
    */
   dropInvalidAllocatedModule?: boolean;
 };
+
+// Only browser storage may restore imported dates. The same plan's portable
+// refs intentionally exclude this evidence. Reject stale or malformed rows.
+function localImportedTimetable(course: Course, value: unknown, term: StartTerm): Course {
+  if (!value || typeof value !== 'object') return course;
+  const snapshot = value as { section?: string; term?: StartTerm; rows?: ScheduleSession[] };
+  if (snapshot.term !== term || snapshot.section !== extractVvIdFromCourseUrl(course.url) ||
+      !Array.isArray(snapshot.rows) || !snapshot.rows.length || snapshot.rows.length > 200) return course;
+  const year = Number(term.split('-')[1]);
+  const first = term.startsWith('fall') ? `${year}-08-01` : `${year}-02-01`;
+  const last = term.startsWith('fall') ? `${year + 1}-01-31` : `${year}-07-31`;
+  const rows: ScheduleSession[] = [];
+  for (const row of snapshot.rows) {
+    if (!row || typeof row.day !== 'string' || !/^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)$/.test(row.day) ||
+        typeof row.time !== 'string' || !parseClockRange(row.time) ||
+        typeof row.room !== 'string' || row.room.length > 200) return course;
+    // Undated catalog rows may remain, but can never gain invented dates.
+    if (row.from === undefined && row.until === undefined) {
+      if (!course.schedule?.some(slot => slot.day === row.day && slot.time === row.time &&
+        slot.room === row.room && !slot.from && !slot.until)) return course;
+    } else if (typeof row.from !== 'string' || typeof row.until !== 'string' ||
+      row.from < first || row.until > last || !parseIsoDate(row.from) || !parseIsoDate(row.until) ||
+      !sessionExportRange(row, 's1', term)) return course;
+    rows.push({ day: row.day, time: row.time, room: row.room, from: row.from, until: row.until,
+      ...(typeof row.kind === 'string' ? { kind: row.kind } : {}) });
+  }
+  return { ...course, schedule: rows, importedTimetable: { section: snapshot.section!, term } };
+}
 
 export function rehydratePlanDetailed(
   idMap: Record<string, unknown>,
@@ -282,7 +314,10 @@ export function rehydratePlanDetailed(
         continue;
       }
       const practical = typeof item === 'object' && item ? (item as { practicalChoice?: unknown }).practicalChoice : undefined;
-      const plannedCourse = springPractical(course, sem, practical) ?? course;
+      let plannedCourse = springPractical(course, sem, practical) ?? course;
+      if (sem === 's1' && options?.localTerm && typeof item === 'object' && item) {
+        plannedCourse = localImportedTimetable(plannedCourse, (item as { unical?: unknown }).unical, options.localTerm);
+      }
       plan[sem].push(allocatedModule ? { ...plannedCourse, allocatedModule } : plannedCourse);
       used.add(id);
       if (course.projectVariantGroup) usedProjectGroups.add(course.projectVariantGroup);
@@ -485,7 +520,7 @@ export function loadPlanForProgrammeDetailed(programmeId: ProgrammeId): Rehydrat
   try {
     const current = localStorage.getItem(planStorageKey(programmeId));
     if (current) {
-      return rehydratePlanDetailed(JSON.parse(current) as Record<string, unknown>);
+      return rehydratePlanDetailed(JSON.parse(current) as Record<string, unknown>, { localTerm: loadStartTerm(programmeId) });
     }
   } catch {
     // Corrupt storage — fall through to empty or private seed
@@ -504,7 +539,15 @@ export function loadPlanForProgramme(programmeId: ProgrammeId): PlanState {
 
 export function savePlanForProgramme(programmeId: ProgrammeId, plan: PlanState): boolean {
   try {
-    localStorage.setItem(planStorageKey(programmeId), JSON.stringify(planToRefs(plan)));
+    const refs = planToRefs(plan);
+    const term = loadStartTerm(programmeId);
+    const s1 = refs.s1.map((ref, index) => {
+      const course = plan.s1[index];
+      const source = course.importedTimetable;
+      if (!source || source.term !== term || source.section !== extractVvIdFromCourseUrl(course.url)) return ref;
+      return { ...(typeof ref === 'string' ? { id: ref } : ref), unical: { ...source, rows: course.schedule } };
+    });
+    localStorage.setItem(planStorageKey(programmeId), JSON.stringify({ ...refs, s1 }));
     return true;
   } catch {
     return false;

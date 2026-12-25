@@ -143,12 +143,19 @@ else pass(`Admission breakdown: Analysis=${analysisCp}, Algorithms=${algoCp}, Sc
 
 if (!agentMd.includes('student-specific') && !agentMd.includes('Auflagen')) warn('agent.md may not state that admission is student-specific');
 
-console.log('\nCHECK 3: Public example outline arithmetic');
+console.log('\nCHECK 3: Public example outline arithmetic and cohort requirements');
 const presetIds = Object.values(PRESET).flat();
 const preset = presetIds.map(id => courses.find(c => c.id === id));
 const missingPreset = presetIds.filter((id, i) => !preset[i]);
 if (missingPreset.length) fail(`Preset missing IDs: ${missingPreset.join(', ')}`);
 else pass('All preset IDs exist in catalog');
+for (const [id, module] of [['M-66096', OFFICIAL.modules.math], ['ML-17165', OFFICIAL.modules.ml], ['S-45402', OFFICIAL.modules.systems]]) {
+  const course = preset.find(c => c?.id === id);
+  if (!course || (PRESET_ALLOCATIONS[id] || course.module) !== module) fail(`Example missing required course ${id} in ${module}`);
+  else pass(`Example includes required course ${id}`);
+}
+if (PRESET.s3.includes('T-PREP') && PRESET.s4.includes('T-THESIS')) pass('Example plans thesis preparation before thesis');
+else fail('Example must plan thesis preparation before thesis work');
 
 if (!typesTs.includes('EXAMPLE_PLAN_IDS')) fail('types.ts must export EXAMPLE_PLAN_IDS from examplePlan.json');
 else pass('types.ts wires the public example outline');
@@ -197,10 +204,10 @@ const expectedGrand = OFFICIAL.mscTotal + EXAMPLE_ADMISSION;
 if (stats.grandTotal !== expectedGrand) fail(`Example grand total ${stats.grandTotal} != ${expectedGrand}`);
 else pass(`Example grand total = ${stats.grandTotal} (120 MSc + ${EXAMPLE_ADMISSION} admission)`);
 
-const excludedFromExample = ['ML-67343', 'S-15728', 'S-67923', 'ML-45366', 'ML-PROJ6', 'E-28420', 'E-58920', 'E-49935'];
+const excludedFromExample = ['ML-67343', 'S-17164', 'S-15729', 'S-67923', 'ML-45366', 'ML-PROJ6', 'E-28420', 'E-58920', 'E-49935'];
 const retainedExcluded = excludedFromExample.filter((id) => presetIds.includes(id));
 if (retainedExcluded.length) fail(`Example outline retains excluded course(s): ${retainedExcluded.join(', ')}`);
-else pass('Example outline excludes Inverse Problems, Networks, Continuous Optimization, Machine Intelligence, ML Project, Medical Imaging, Causal Inference, and Applied Statistics Using R');
+else pass('Example outline excludes Inverse Problems, disputed HPC/DIS, Continuous Optimization, Machine Intelligence, ML Project, Medical Imaging, Causal Inference, and Applied Statistics Using R');
 
 for (const [id, module] of Object.entries(PRESET_ALLOCATIONS)) {
   const course = courses.find((c) => c.id === id);
@@ -223,7 +230,7 @@ const taughtBeforeS4 = taughtCp([...PRESET.s1, ...PRESET.s2, ...PRESET.s3]);
 const remainingTaughtInS4 = taughtCp(PRESET.s4);
 if (taughtBeforeS4 < 76) {
   fail(`Thesis start gate has ${taughtBeforeS4} taught-module CP before S4; expected at least 76`);
-} else pass(`Thesis start gate cleared: ${taughtBeforeS4} taught-module CP before S4 (minimum 76)`);
+} else pass(`Thesis start planning path: ${taughtBeforeS4} taught-module CP before S4 (minimum 76)`);
 if (taughtBeforeS4 + remainingTaughtInS4 !== 84) {
   fail(`Thesis presentation path is ${taughtBeforeS4}+${remainingTaughtInS4}; expected 84 taught-module CP`);
 } else pass(`Taught-module CP ${taughtBeforeS4}+${remainingTaughtInS4}=84 before presentation`);
@@ -239,6 +246,23 @@ const exampleS1Cp = PRESET.s1.reduce(
 );
 if (exampleS1Cp > SEM_LOAD_MAX.s1) fail(`Example S1 load ${exampleS1Cp} CP exceeds ${SEM_LOAD_MAX.s1}`);
 else pass(`Example S1 is a schedulable ${PRESET.s1.length}-course / ${exampleS1Cp} CP fall semester`);
+
+// The five teaching bundles' published-date row counts, not calendar events.
+// Reviewed exports separately omit closures and unpublished/undated slots.
+const exampleEvidence = JSON.parse(fs.readFileSync('vv_example_review.json', 'utf8'));
+for (const [id, source] of Object.entries(exampleEvidence.courses)) {
+  const course = courses.find(c => c.id === id);
+  const expected = source.sections.reduce((n, section) => n + section.scheduledRows, 0);
+  let count = 0;
+  for (const slot of course?.schedule || []) {
+    const start = parseIsoDate(slot.from), end = parseIsoDate(slot.until);
+    if (!start || !end || start > end) { fail(`${id}: undated/invalid teaching block`); continue; }
+    const weekday = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].indexOf(slot.day);
+    for (let day = new Date(start); day <= end; day.setDate(day.getDate() + 1)) if (day.getDay() === weekday) count++;
+  }
+  if (course?.cp !== source.cp || count !== expected) fail(`${id}: published rows ${count}/${expected} or credit mismatch`);
+  else pass(`${id}: ${count} published teaching rows`);
+}
 
 console.log('\nCHECK 4: Truth layer present');
 if (!degreeRules.includes('DEGREE_RULES') || !degreeRules.includes('evaluatePlan')) fail('degreeRules.ts missing DEGREE_RULES/evaluatePlan');

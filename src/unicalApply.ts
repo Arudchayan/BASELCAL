@@ -148,6 +148,7 @@ export function applyResolvedSchedules(
     return {
       ...course,
       schedule: mergeResolvedSchedule(course.schedule, resolved.schedule),
+      importedTimetable: { section: vvId },
     };
   });
 }

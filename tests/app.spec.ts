@@ -114,7 +114,7 @@ test.describe('BASELCAL App Main Functionality', () => {
     await expect(mondayColumn).toBeVisible();
     await page.getByRole('button', { name: 'Show campus map and route' }).click();
     await expect(page.getByRole('heading', { name: /Classes, walks & study breaks/i })).toBeVisible();
-    await expect(page.getByText('36 CP').first()).toBeVisible();
+    await expect(page.getByText('31 CP').first()).toBeVisible();
     await expect(page.locator('.leaflet-container')).toBeVisible();
 
     await expect(page.getByText(/Home is optional/i)).toBeVisible();
@@ -270,6 +270,59 @@ test.describe('BASELCAL App Main Functionality', () => {
     expect(calendar).not.toContain('· S4 ·');
   });
 
+  test('loads the example on its Fall 2026 start and Undo restores the previous term and plan', async ({ page }) => {
+    await page.evaluate(() => {
+      localStorage.setItem('basel-plan-v7:data-science', JSON.stringify({ s1: ['ML-17165'], s2: [], s3: [], s4: [] }));
+      localStorage.setItem('basel-start-term-v1:data-science', 'spring-2027');
+    });
+    await page.reload();
+    const start = page.getByLabel('Start term');
+    await expect(start).toHaveValue('spring-2027');
+    await loadExampleOutline(page);
+    await expect(start).toHaveValue('fall-2026');
+    await expect(page.getByText(/All degree buckets satisfied \(120 CP\)/i)).toBeVisible();
+    await page.getByRole('button', { name: 'Export timetable to calendar (.ics)' }).click();
+    const preview = page.getByRole('dialog', { name: 'Calendar export preview' });
+    await expect(preview).toContainText('175 events');
+    await preview.getByRole('button', { name: 'Close' }).click();
+    await page.keyboard.press('Control+z');
+    await expect(start).toHaveValue('spring-2027');
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('basel-plan-v7:data-science')!))).toEqual({ s1: ['ML-17165'], s2: [], s3: [], s4: [] });
+  });
+
+  test('retains a two-meeting UniCal import through reload and every reviewed calendar scope', async ({ page }) => {
+    await page.route('**/api/unical-resolve', route => route.fulfill({ json: {
+      ok: true, events: [{ vvId: '302021', schedule: [{
+        day: 'Friday', time: '10:15 - 12:00', room: 'Fixture room',
+        from: '2026-12-04', until: '2026-12-11',
+      }] }], errors: [],
+    } }));
+    await page.getByRole('button', { name: 'Import UniCal calendar link' }).click();
+    await page.getByLabel('UniCal URL').fill('https://unical.unibas.ch/calendar?e=302021');
+    await page.getByRole('button', { name: 'Preview match' }).click();
+    await page.getByRole('button', { name: 'Replace Sem 1' }).click();
+    await page.getByRole('dialog', { name: /Replace Sem 1/ }).getByRole('button', { name: 'Replace Sem 1' }).click();
+    const verify = async () => {
+      await page.getByLabel('Timetable week date').fill('2026-11-30');
+      for (const action of ['Export timetable to calendar (.ics)', 'Export Sem 1 (.ics)', /Download calendar for Univariate Time Series Analysis/i]) {
+        await page.getByRole('button', { name: action }).first().click();
+        const dialog = page.getByRole('dialog', { name: 'Calendar export preview' });
+        await expect(dialog).toContainText('2 events · 2026-12-04 to 2026-12-11');
+        const pending = page.waitForEvent('download');
+        await dialog.getByRole('button', { name: 'Download .ics' }).click();
+        const file = await pending;
+        const calendar = await readFile((await file.path())!, 'utf8');
+        expect(calendar).toContain('DTSTART;TZID=Europe/Zurich:20261204T101500');
+        expect(calendar).toContain('UNTIL=20261211');
+        expect(calendar.match(/BEGIN:VEVENT/g)).toHaveLength(1);
+      }
+    };
+    await verify();
+    await page.reload();
+    await page.getByRole('button', { name: 'Timetable view' }).click();
+    await verify();
+  });
+
   test('timetable session preview omits only the selected undated course', async ({ page }) => {
     await loadExampleOutline(page);
     await page.getByRole('button', { name: 'Timetable view' }).click();
@@ -371,7 +424,7 @@ test.describe('BASELCAL App Main Functionality', () => {
     expect(exported.notes).toBeUndefined();
     expect(exported.shortlist).toBeUndefined();
     expect(exported.version).toBeUndefined();
-    expect(exported.plan.s1).toContainEqual({
+    expect(exported.plan.s3).toContainEqual({
       id: 'M-12246',
       allocatedModule: 'Electives in Data Science',
     });

@@ -101,6 +101,9 @@ function loadPlanIds() {
 const linkedVvSessions = new Map([
   ['306384', ['306385']],
   ['306398', ['306399']],
+  ['302802', ['302803']],
+  ['301991', ['305500']],
+  ['306402', ['306403']],
   ['306983', ['306984']],
   ['306915', ['306916']],
 ]);
@@ -169,6 +172,16 @@ async function fetchLiveDetails(vvIds) {
     const catalogSnap = JSON.parse(fs.readFileSync('vv_catalog_details.json', 'utf8'));
     manifest.details = { ...(catalogSnap.details || {}), ...(manifest.details || {}) };
     pass(`Catalog detail snapshot ${String(catalogSnap.fetchedAt || '').slice(0, 10)} (${catalogSnap.ok || 0} pages)`);
+  }
+  // Supplemental section-specific timetable evidence for the public example.
+  // Do not alter the broad module/detail snapshot's coverage stamp.
+  const exampleEvidence = JSON.parse(fs.readFileSync('vv_example_review.json', 'utf8'));
+  for (const course of Object.values(exampleEvidence.courses)) {
+    for (const section of course.sections) {
+      if (section.schedule && !manifest.details?.[section.id]) {
+        manifest.details = { ...manifest.details, [section.id]: { schedule: section.schedule } };
+      }
+    }
   }
   const courses = loadCourses();
   const matchPrerequisites = createPrerequisiteMatcher(courses);

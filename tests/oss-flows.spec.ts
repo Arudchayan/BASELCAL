@@ -16,7 +16,7 @@ test.describe('OSS flows', () => {
     await expect(page.getByText(/All degree buckets satisfied \(120 CP\)/i)).toBeVisible();
     await expect(page.getByText(/MSc ECTS:/i)).toContainText('120 / 120');
     const sem1 = page.locator('.semester-grid .glass-panel').filter({ hasText: /Sem 1/ }).first();
-    await expect(sem1.getByText('Numerical Methods for Partial Differential Equations')).toBeVisible();
+    await expect(sem1.getByText('Foundations of Distributed Systems')).toBeVisible();
     await expect(sem1.getByText('Analysis I', { exact: true })).toHaveCount(0);
   });
 

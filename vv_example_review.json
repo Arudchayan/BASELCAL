@@ -1,0 +1,151 @@
+{
+  "verifiedAt": "2026-12-12",
+  "scope": "Example plan: Fall 2026 and Spring 2027 sections only",
+  "studentCohortFrom": "2026-08-01",
+  "courses": {
+    "M-79161": {
+      "semester": "fall semester 2026",
+      "title": "Concentration",
+      "cp": 6,
+      "sections": [
+        {
+          "id": "302802",
+          "section": "79161-01",
+          "scheduledRows": 14,
+          "undated": false
+        },
+        {
+          "id": "302803",
+          "section": "79161-02",
+          "scheduledRows": 13,
+          "undated": false,
+          "source": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=302803",
+          "schedule": [
+            {
+              "day": "Monday",
+              "time": "14:15 - 16:00",
+              "room": "Kollegienhaus, Seminarraum 212",
+              "from": "2026-09-21",
+              "until": "2026-12-14",
+              "kind": "practical"
+            }
+          ]
+        }
+      ],
+      "unconfirmedRooms": 0
+    },
+    "ML-17165": {
+      "semester": "spring semester 2027",
+      "title": "Machine Learning",
+      "cp": 8,
+      "sections": [
+        {
+          "id": "306398",
+          "section": "17165-01",
+          "scheduledRows": 28,
+          "undated": false
+        },
+        {
+          "id": "306399",
+          "section": "17165-02",
+          "scheduledRows": 14,
+          "undated": false
+        }
+      ],
+      "unconfirmedRooms": 0
+    },
+    "S-15728": {
+      "semester": "spring semester 2027",
+      "title": "Computer Networks",
+      "cp": 4,
+      "sections": [
+        {
+          "id": "306402",
+          "section": "15728-01",
+          "scheduledRows": 12,
+          "undated": false
+        },
+        {
+          "id": "306403",
+          "section": "15728-02",
+          "scheduledRows": 13,
+          "undated": false,
+          "source": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306403",
+          "schedule": [
+            {
+              "day": "Monday",
+              "time": "14:15 - 15:00",
+              "room": "Spiegelgasse 1, Seminarraum U1.001",
+              "from": "2027-02-22",
+              "until": "2027-03-22",
+              "kind": "practical"
+            },
+            {
+              "day": "Monday",
+              "time": "14:15 - 15:00",
+              "room": "Spiegelgasse 1, Seminarraum U1.001",
+              "from": "2027-04-05",
+              "until": "2027-05-10",
+              "kind": "practical"
+            },
+            {
+              "day": "Monday",
+              "time": "14:15 - 15:00",
+              "room": "Spiegelgasse 1, Seminarraum U1.001",
+              "from": "2027-05-24",
+              "until": "2027-05-31",
+              "kind": "practical"
+            }
+          ]
+        }
+      ],
+      "unconfirmedRooms": 0
+    },
+    "S-15731": {
+      "semester": "fall semester 2026",
+      "title": "Multimedia Retrieval",
+      "cp": 6,
+      "sections": [
+        {
+          "id": "301992",
+          "section": "15731-01",
+          "scheduledRows": 14,
+          "undated": false
+        }
+      ],
+      "unconfirmedRooms": 0
+    },
+    "S-45402": {
+      "semester": "fall semester 2026",
+      "title": "Foundations of Distributed Systems",
+      "cp": 8,
+      "sections": [
+        {
+          "id": "301991",
+          "section": "45402-01",
+          "scheduledRows": 28,
+          "undated": false
+        },
+        {
+          "id": "305500",
+          "section": "45402-02",
+          "scheduledRows": 14,
+          "undated": false,
+          "source": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=305500",
+          "schedule": [
+            {
+              "day": "Tuesday",
+              "time": "10:15 - 12:00",
+              "room": "Pharmazentrum, Seminarraum U1075",
+              "from": "2026-09-15",
+              "until": "2026-12-15",
+              "kind": "practical"
+            }
+          ]
+        }
+      ],
+      "unconfirmedRooms": 0
+    }
+  },
+  "note": "Published row counts originally verified 2026-12-12; linked practicals rechecked by independent reviewer 2026-12-24, Networks and Multimedia public VV cross-check. Scoped evidence is not a refreshed full catalog scrape."
+}

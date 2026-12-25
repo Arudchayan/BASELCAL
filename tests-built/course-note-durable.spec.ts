@@ -69,10 +69,40 @@ for (const width of [390, 1280]) {
     await expect(editor(page)).toBeFocused();
     await editor(page).evaluate(el => el.blur());
     expect(await stored(other)).toBe('Newer synthetic note');
+    await editor(page).press('Control+s');
+    expect(await stored(other)).toBe('Newer synthetic note');
+    await editor(page).press('Meta+s');
+    expect(await stored(other)).toBe('Newer synthetic note');
     await other.close();
   });
 
-  test(`denied storage keeps the draft and a keyboard retry saves it (${width})`, async ({ page }) => {
+  for (const shortcut of ['Control+s', 'Meta+s']) {
+    test(`clean ${shortcut} never overwrites a newer note map (${width})`, async ({ page, context }) => {
+      await seed(page, width);
+      const note = editor(page);
+      // A successful local save must not arm a later retry.
+      await note.fill('Successfully saved synthetic note');
+      await note.press(shortcut);
+      expect(await stored(page)).toBe('Successfully saved synthetic note');
+      const other = await context.newPage();
+      await other.goto('/');
+      await expect(editor(other)).toHaveValue('Successfully saved synthetic note');
+      await editor(other).fill('Newer synthetic note');
+      await editor(other).evaluate(el => el.blur());
+      await other.evaluate(key => {
+        const current = JSON.parse(localStorage.getItem(key) || '{}');
+        localStorage.setItem(key, JSON.stringify({ ...current, unrelated: 'Second synthetic note' }));
+      }, key);
+      const before = await other.evaluate(key => localStorage.getItem(key), key);
+      await expect(note).toHaveValue('Successfully saved synthetic note');
+      await note.press(shortcut);
+      await expect(note).toBeFocused();
+      expect(await other.evaluate(key => localStorage.getItem(key), key)).toBe(before);
+      await other.close();
+    });
+  }
+
+  test(`denied storage keeps the draft and a keyboard retry saves it (${width})`, async ({ page, context }) => {
     await seed(page, width);
     const note = editor(page);
     await page.evaluate(key => {
@@ -93,6 +123,14 @@ for (const width of [390, 1280]) {
     await note.press('Control+s');
     expect(await stored(page)).toBe('Keep unsaved synthetic draft');
     await expect(page.getByText(/Browser storage is unavailable/)).toHaveCount(0);
+    const other = await context.newPage();
+    await other.goto('/');
+    await expect(editor(other)).toHaveValue('Keep unsaved synthetic draft');
+    await editor(other).fill('Newer after retry');
+    await editor(other).evaluate(el => el.blur());
+    await note.press('Meta+s');
+    expect(await stored(other)).toBe('Newer after retry');
+    await other.close();
   });
 
   test(`a held card timer cannot repopulate cleared owner notes before reload (${width})`, async ({ page }) => {

@@ -114,5 +114,11 @@
       "code": "78174",
       "note": "Numeric keyword search returns 0 rows; use ?id=300177 or title search Reinforcement"
     }
-  ]
+  ],
+  "examplePlanVerified": {
+    "date": "2026-12-24",
+    "method": "August 2026 MSc guide and scoped published VV section rows",
+    "source": "vv_example_review.json",
+    "notes": "Example only; preserves live catalogue verification stamp. Later terms and learning contracts are provisional."
+  }
 }

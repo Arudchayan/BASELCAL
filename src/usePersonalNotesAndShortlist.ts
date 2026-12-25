@@ -21,7 +21,7 @@ export interface PersonalNotesAndShortlist {
   shortlist: string[];
   setShortlist: Dispatch<SetStateAction<string[]>>;
   toggleShortlist(id: string): void;
-  updateNote(id: string, text: string): void;
+  updateNote(id: string, text: string): boolean | undefined;
 }
 
 export function usePersonalNotesAndShortlist(programmeId: ProgrammeId, reportStorage: ReportStorage): PersonalNotesAndShortlist {
@@ -32,12 +32,14 @@ export function usePersonalNotesAndShortlist(programmeId: ProgrammeId, reportSto
     loadJson(shortlistStorageKey(programmeId), [], isStringArray),
   );
   const currentProgramme = useRef(programmeId);
+  const noteSaveOk = useRef(true);
   const owner = isOwnerSession();
   // Card edits are already debounced. Persist the accepted snapshot on commit,
   // before paint/reload, with no second timer that can outlive owner cleanup.
   useLayoutEffect(() => {
     currentProgramme.current = programmeId;
-    reportStorage('notes', saveJson(notesStorageKey(programmeId), personalNotes));
+    noteSaveOk.current = saveJson(notesStorageKey(programmeId), personalNotes);
+    reportStorage('notes', noteSaveOk.current);
   }, [personalNotes, programmeId, reportStorage]);
 
   useEffect(() => {
@@ -59,7 +61,9 @@ export function usePersonalNotesAndShortlist(programmeId: ProgrammeId, reportSto
   };
 
   const updateNote = (id: string, text: string) => {
-    if (currentProgramme.current === programmeId && owner === isOwnerSession()) flushSync(() => setPersonalNotes((prev) => ({ ...prev, [id]: text })));
+    if (currentProgramme.current !== programmeId || owner !== isOwnerSession()) return;
+    flushSync(() => setPersonalNotes((prev) => ({ ...prev, [id]: text })));
+    return noteSaveOk.current;
   };
 
   return { personalNotes, setPersonalNotes, shortlist, setShortlist, toggleShortlist, updateNote };

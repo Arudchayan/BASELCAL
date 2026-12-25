@@ -24,7 +24,7 @@ type CourseCardProps = {
   completed?: boolean;
   onToggleCompleted?: () => void;
   noteText?: string;
-  onNoteChange?: (text: string) => void;
+  onNoteChange?: (text: string) => boolean | undefined;
   onShowDetails: () => void;
   onQuickAdd?: () => void;
   quickAddHint?: string;
@@ -57,6 +57,7 @@ function CourseCardInner({
   // Keep note draft local so typing does not re-render the full DnD board every keystroke
   const [draftNote, setDraftNote] = useState(noteText || '');
   const draftRef = useRef(draftNote);
+  const failedSave = useRef<string | null>(null);
   const flushTimer = useRef<number | null>(null);
   const mismatchWarning =
     isPlanned && currentSemId ? primaryMismatchMessage(course, currentSemId, startTerm) : null;
@@ -112,9 +113,12 @@ function CourseCardInner({
 
   const touchMode = narrowWidth || coarsePointer;
 
+  useEffect(() => { failedSave.current = null; }, [course.id, programmeId]);
+
   useEffect(() => {
     if (flushTimer.current !== null) window.clearTimeout(flushTimer.current);
     flushTimer.current = null;
+    if (failedSave.current !== (noteText || '')) failedSave.current = null;
     setDraftNote(noteText || '');
     draftRef.current = noteText || '';
     if (noteText) setNoteOpen(true);
@@ -126,7 +130,10 @@ function CourseCardInner({
       window.clearTimeout(flushTimer.current);
       flushTimer.current = null;
     }
-    if (retry || draftRef.current !== (noteText || '')) onNoteChange(draftRef.current);
+    const next = draftRef.current;
+    if (next !== (noteText || '') || (retry && failedSave.current === next)) {
+      failedSave.current = onNoteChange(next) === false ? next : null;
+    }
   }, [onNoteChange, noteText]);
 
   const scheduleFlush = useCallback(
@@ -135,12 +142,9 @@ function CourseCardInner({
       setDraftNote(value);
       if (!onNoteChange) return;
       if (flushTimer.current !== null) window.clearTimeout(flushTimer.current);
-      flushTimer.current = window.setTimeout(() => {
-        flushTimer.current = null;
-        if (draftRef.current !== (noteText || '')) onNoteChange(draftRef.current);
-      }, 400);
+      flushTimer.current = window.setTimeout(flushNote, 400);
     },
-    [onNoteChange, noteText],
+    [onNoteChange, flushNote],
   );
 
   useEffect(() => {
