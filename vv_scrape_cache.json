@@ -1160,26 +1160,40 @@
         "time": "12:15 - 14:00",
         "room": "Spiegelgasse 1, Seminarraum 00.003",
         "from": "2027-04-06",
+        "until": "2027-04-20"
+      },
+      {
+        "day": "Tuesday",
+        "time": "12:15 - 14:00",
+        "room": "",
+        "from": "2027-04-27",
+        "until": "2027-04-27"
+      },
+      {
+        "day": "Tuesday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-05-04",
         "until": "2027-06-01"
       },
       {
         "day": "Thursday",
         "time": "14:15 - 16:00",
-        "room": "Spiegelgasse 5, Seminarraum 05.001",
+        "room": "",
         "from": "2027-02-25",
         "until": "2027-03-18"
       },
       {
         "day": "Thursday",
         "time": "14:15 - 16:00",
-        "room": "Spiegelgasse 5, Seminarraum 05.001",
+        "room": "",
         "from": "2027-04-08",
         "until": "2027-04-29"
       },
       {
         "day": "Thursday",
         "time": "14:15 - 16:00",
-        "room": "Spiegelgasse 5, Seminarraum 05.001",
+        "room": "",
         "from": "2027-05-13",
         "until": "2027-06-03"
       }
