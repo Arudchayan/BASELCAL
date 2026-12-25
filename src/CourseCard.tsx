@@ -1,4 +1,5 @@
 import { useStartTerm } from './startTermContext';
+import { useProgramme } from './programmeContext';
 import { semestersFor } from './semesterCalendar';
 import { PrerequisiteHints } from './PrerequisiteHints';
 import type { PrerequisiteHint } from './prerequisites';
@@ -23,7 +24,7 @@ type CourseCardProps = {
   completed?: boolean;
   onToggleCompleted?: () => void;
   noteText?: string;
-  onNoteChange?: (text: string) => void;
+  onNoteChange?: (text: string) => boolean | undefined;
   onShowDetails: () => void;
   onQuickAdd?: () => void;
   quickAddHint?: string;
@@ -50,11 +51,13 @@ function CourseCardInner({
   onMoveToSemester,
 }: CourseCardProps) {
   const startTerm = useStartTerm();
+  const { programmeId } = useProgramme();
   const [copyToast, setCopyToast] = useState<string | null>(null);
   const [noteOpen, setNoteOpen] = useState(false);
   // Keep note draft local so typing does not re-render the full DnD board every keystroke
   const [draftNote, setDraftNote] = useState(noteText || '');
   const draftRef = useRef(draftNote);
+  const failedSave = useRef<string | null>(null);
   const flushTimer = useRef<number | null>(null);
   const mismatchWarning =
     isPlanned && currentSemId ? primaryMismatchMessage(course, currentSemId, startTerm) : null;
@@ -110,20 +113,27 @@ function CourseCardInner({
 
   const touchMode = narrowWidth || coarsePointer;
 
+  useEffect(() => { failedSave.current = null; }, [course.id, programmeId]);
+
   useEffect(() => {
+    if (flushTimer.current !== null) window.clearTimeout(flushTimer.current);
+    flushTimer.current = null;
+    if (failedSave.current !== (noteText || '')) failedSave.current = null;
     setDraftNote(noteText || '');
     draftRef.current = noteText || '';
     if (noteText) setNoteOpen(true);
-  }, [noteText, course.id]);
+  }, [noteText, course.id, programmeId]);
 
-  const flushNote = useCallback(() => {
+  const flushNote = useCallback((retry = false) => {
     if (!onNoteChange) return;
     if (flushTimer.current !== null) {
       window.clearTimeout(flushTimer.current);
       flushTimer.current = null;
     }
     const next = draftRef.current;
-    if (next !== (noteText || '')) onNoteChange(next);
+    if (next !== (noteText || '') || (retry && failedSave.current === next)) {
+      failedSave.current = onNoteChange(next) === false ? next : null;
+    }
   }, [onNoteChange, noteText]);
 
   const scheduleFlush = useCallback(
@@ -132,12 +142,9 @@ function CourseCardInner({
       setDraftNote(value);
       if (!onNoteChange) return;
       if (flushTimer.current !== null) window.clearTimeout(flushTimer.current);
-      flushTimer.current = window.setTimeout(() => {
-        flushTimer.current = null;
-        if (draftRef.current !== (noteText || '')) onNoteChange(draftRef.current);
-      }, 400);
+      flushTimer.current = window.setTimeout(flushNote, 400);
     },
-    [onNoteChange, noteText],
+    [onNoteChange, flushNote],
   );
 
   useEffect(() => {
@@ -478,7 +485,13 @@ function CourseCardInner({
                 <textarea
                   value={draftNote}
                   onChange={(e) => scheduleFlush(e.target.value)}
-                  onBlur={flushNote}
+                  onBlur={() => flushNote()}
+                  onKeyDown={(e) => {
+                    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+                      e.preventDefault();
+                      flushNote(true);
+                    }
+                  }}
                   aria-label={`Personal note for ${courseFullLabel(course)}`}
                   placeholder="Add personal notes here (e.g. prerequisite missing)..."
                   style={{
