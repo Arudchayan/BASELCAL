@@ -1,7 +1,7 @@
 import { useStartTerm } from './startTermContext';
 import { PrerequisiteHints } from './PrerequisiteHints';
 import type { PrerequisiteHint } from './prerequisites';
-import type { ReactNode } from 'react';
+import { useLayoutEffect, type ReactNode } from 'react';
 import { AlertCircle, BookOpen, Calendar, Maximize2, Zap } from 'lucide-react';
 import { isMandatoryAttendance, WEEKEND_DAYS } from './conflicts';
 import { parseOffering } from './offering';
@@ -9,6 +9,7 @@ import type { Course, SemesterId } from './types';
 import { academicPrerequisitesFor, registrationListingTerm, registrationNoteFor } from './registrationNotes';
 
 type Props = {
+  onReady: () => void;
   course: Course;
   plannedSemester?: SemesterId;
   timetableChanges?: ReactNode;
@@ -17,7 +18,8 @@ type Props = {
   prerequisiteHints?: PrerequisiteHint[];
   onDismissPrerequisites?: () => void;
 };
-export default function CourseDetailsBody({ course, plannedSemester, timetableChanges, completed, onToggleCompleted, prerequisiteHints, onDismissPrerequisites }: Props) {
+export default function CourseDetailsBody({ onReady, course, plannedSemester, timetableChanges, completed, onToggleCompleted, prerequisiteHints, onDismissPrerequisites }: Props) {
+  useLayoutEffect(onReady, [onReady]);
   const startTerm = useStartTerm();
   const prerequisites = academicPrerequisitesFor(course);
   const registration = registrationNoteFor(course, plannedSemester, startTerm);

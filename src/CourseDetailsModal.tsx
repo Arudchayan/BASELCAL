@@ -1,5 +1,5 @@
 import type { PrerequisiteHint } from './prerequisites';
-import { lazy, useRef, type ReactNode } from 'react';
+import { lazy, useCallback, useRef, type ReactNode } from 'react';
 import { OptionalPanel } from './OptionalPanel';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle2, X } from 'lucide-react';
@@ -24,6 +24,17 @@ export function CourseDetailsModal({ course, plannedSemester, onClose, timetable
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const regionRef = useRef<HTMLDivElement>(null);
+  const bodyReady = useRef(false);
+  const pendingEnd = useRef(false);
+  const onBodyReady = useCallback(() => {
+    bodyReady.current = true;
+    const region = regionRef.current;
+    if (pendingEnd.current && region && document.activeElement === region) {
+      region.scrollTop = region.scrollHeight;
+    }
+    pendingEnd.current = false;
+  }, []);
   const motionPrefs = useMotionPrefs();
   useFocusTrap(dialogRef, { onEscape: onClose, initialFocusRef: closeRef });
 
@@ -184,10 +195,18 @@ export function CourseDetailsModal({ course, plannedSemester, onClose, timetable
           </div>
 
           <div
+            ref={regionRef}
             className="details-body"
             role="region"
             aria-label="Course information"
             tabIndex={0}
+            onKeyDown={e => {
+              if (bodyReady.current || e.target !== e.currentTarget || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+              // End pressed on the loading placeholder should reach the real last row once it mounts.
+              if (e.key === 'End') { e.preventDefault(); pendingEnd.current = true; }
+              else if (e.key === 'Home' || e.key === 'ArrowUp' || e.key === 'PageUp') pendingEnd.current = false;
+            }}
+            onBlur={() => { pendingEnd.current = false; }}
             style={{
               flex: 1,
               overflowY: 'auto',
@@ -198,7 +217,7 @@ export function CourseDetailsModal({ course, plannedSemester, onClose, timetable
             }}
           >
             <OptionalPanel name="Course information" allowOffline>
-              <CourseDetailsBody course={course} plannedSemester={plannedSemester}
+              <CourseDetailsBody onReady={onBodyReady} course={course} plannedSemester={plannedSemester}
                 timetableChanges={timetableChanges} completed={completed}
                 onToggleCompleted={onToggleCompleted} prerequisiteHints={prerequisiteHints}
                 onDismissPrerequisites={onDismissPrerequisites} />
