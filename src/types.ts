@@ -1,4 +1,4 @@
-import { semestersFor } from './semesterCalendar';
+import { semestersFor, type StartTerm } from './semesterCalendar';
 import type { PracticalChoice } from './sectionChoices';
 import type { COURSES } from './courses';
 import examplePlan from './examplePlan.json';
@@ -47,6 +47,8 @@ export type Course = Omit<(typeof COURSES)[0], 'scheduleStatus' | 'schedule'> & 
   schedule?: ScheduleSession[];
   scheduleStatus?: ScheduleStatus;
   practicalChoice?: PracticalChoice;
+  /** Browser-local date evidence from the exact UniCal section; never in portable refs. */
+  importedTimetable?: { section: string; term?: StartTerm };
   provenance?: { lastVerified?: string; source?: string; stale?: boolean };
   verifiedAt?: string;
   /** Verification date for published teaching slots only, not assessment or course details. */

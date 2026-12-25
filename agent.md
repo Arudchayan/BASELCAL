@@ -38,8 +38,8 @@ Admission courses in the catalog (Analysis, Algorithms & Data Structures, Scient
 Master’s-only mix (no AD-* Auflagen courses) with schedulability gates (`npm run validate` CHECK 6):
 
 - Public sample is **not** a personal enrollment. Admission target is **0**.
-- Math of DS (`M-66096`) sits in **S3**. Fall S1 uses PDE numerics, concentration, generative modeling, and privacy-preserving systems.
-- Spring/Fall 2027 and later remain provisional. Irregular offerings in the sample must be confirmed in the live VV.
+- The August 2026 cohort outline includes M-66096, ML-17165 and S-45402. The 31/24/31/34 CP placement plans 80 taught CP before S4; thesis preparation, earned credits and approved contracts remain separate requirements.
+- Uses Multimedia Retrieval and Computer Networks rather than HPC 17164 and DIS 15729 (the guide and VV disagree on those credits). Fall 2027 onward and irregular offerings remain unconfirmed; reviewed calendar previews omit unconfirmed dates.
 
 ## Domain rules
 

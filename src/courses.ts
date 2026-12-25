@@ -916,9 +916,20 @@ export const COURSES = [
         "day": "Wednesday",
         "time": "14:15 - 16:00",
         "room": "Alte Universität, Seminarraum -201",
+        "from": "2026-09-16",
+        "until": "2026-12-16",
         "kind": "lecture"
+      },
+      {
+        "day": "Monday",
+        "time": "14:15 - 16:00",
+        "room": "Kollegienhaus, Seminarraum 212",
+        "from": "2026-09-21",
+        "until": "2026-12-14",
+        "kind": "practical"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-24"
   },
   {
     "id": "M-77777",
@@ -1577,7 +1588,7 @@ export const COURSES = [
     "lang": "English",
     "priority": "Medium",
     "type": "Foundation",
-    "note": "Lecture only. Practical: 15728-02.",
+    "note": "Includes lecture and practical (15728-02).",
     "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306402",
     "description": "Advanced networking: named data, software-defined networking, and push-only updates.",
     "exam": "Oral exam: date and room unconfirmed. Exercises required.",
@@ -1612,9 +1623,33 @@ export const COURSES = [
         "from": "2027-05-14",
         "until": "2027-06-04",
         "kind": "lecture"
+      },
+      {
+        "day": "Monday",
+        "time": "14:15 - 15:00",
+        "room": "Spiegelgasse 1, Seminarraum U1.001",
+        "from": "2027-02-22",
+        "until": "2027-03-22",
+        "kind": "practical"
+      },
+      {
+        "day": "Monday",
+        "time": "14:15 - 15:00",
+        "room": "Spiegelgasse 1, Seminarraum U1.001",
+        "from": "2027-04-05",
+        "until": "2027-05-10",
+        "kind": "practical"
+      },
+      {
+        "day": "Monday",
+        "time": "14:15 - 15:00",
+        "room": "Spiegelgasse 1, Seminarraum U1.001",
+        "from": "2027-05-24",
+        "until": "2027-05-31",
+        "kind": "practical"
       }
     ],
-    "timetableVerifiedAt": "2026-12-20"
+    "timetableVerifiedAt": "2026-12-24"
   },
   {
     "id": "S-15729",
@@ -1705,10 +1740,11 @@ export const COURSES = [
         "time": "15:15 - 18:00",
         "room": "Spiegelgasse 5, Seminarraum  05.002",
         "from": "2026-09-18",
-        "until": "2027-01-08",
+        "until": "2026-12-18",
         "kind": "lecture-practical"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-24"
   },
   {
     "id": "S-17164",
@@ -1805,18 +1841,31 @@ export const COURSES = [
     ],
     "schedule": [
       {
+        "day": "Tuesday",
+        "time": "10:15 - 12:00",
+        "room": "Pharmazentrum, Seminarraum U1075",
+        "from": "2026-09-15",
+        "until": "2026-12-15",
+        "kind": "practical"
+      },
+      {
         "day": "Thursday",
         "time": "10:15 - 12:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2026-09-17",
+        "until": "2026-12-17",
         "kind": "lecture"
       },
       {
         "day": "Friday",
         "time": "10:15 - 12:00",
-        "room": "Spiegelgasse 5, Seminarraum  05.002",
+        "room": "Spiegelgasse 5, Seminarraum 05.002",
+        "from": "2026-09-18",
+        "until": "2026-12-18",
         "kind": "lecture"
       }
-    ]
+    ],
+    "timetableVerifiedAt": "2026-12-24"
   },
   {
     "id": "S-67923",

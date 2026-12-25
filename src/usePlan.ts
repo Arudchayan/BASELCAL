@@ -69,7 +69,7 @@ export function usePlan(programmeId: ProgrammeId, reportStorage: ReportStorage):
   }, [reportStorage]);
   useEffect(() => {
     reportStorage('plan', savePlanForProgramme(programmeId, plan));
-  }, [plan, programmeId, reportStorage]);
+  }, [plan, programmeId, startTerm, reportStorage]);
 
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {

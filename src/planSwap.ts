@@ -83,6 +83,10 @@ export function movePlannedCourse(plan: PlanState, source: SemesterId, index: nu
   const course = plan[source][index];
   if (source === destination || !course || plan[destination].some(item => item.id === course.id)) return plan;
   let moved = course;
+  if (course.importedTimetable) {
+    const { importedTimetable: _evidence, ...rest } = course;
+    moved = { ...rest, schedule: courseById(course.id)?.schedule ?? [] };
+  }
   if (course.practicalChoice && destination !== 's2') {
     const { practicalChoice: _termChoice, ...rest } = course;
     moved = { ...rest, schedule: courseById(course.id)?.schedule ?? [] };
