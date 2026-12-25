@@ -23,6 +23,7 @@ import { findTightTransfers, sameTransferSession, TRANSFER_WALKING_KMH } from '.
 import { AssessmentsPanel } from './AssessmentsPanel';
 import { SemesterWeekOverview } from './SemesterWeekOverview';
 import { addDays, mondayOfWeek, toIsoDate } from './scheduleDates';
+import { studyWindows, studyWindowClock } from './studyWindows';
 import { defaultTimetableWeek, formatWeekLabel, weekInputValue } from './ics';
 
 // Leaflet (via CampusRoutePlanner) is code-split so the timetable chunk stays
@@ -103,6 +104,7 @@ export function Timetable({
   }, [period.provisional]);
   const gridCanScroll = !isNarrow && gridOverflows;
   const conflicts = findConflicts(plannedCourses, activeSem, weekMonday, false, startTerm);
+  const windows = studyWindows(plannedCourses, weekMonday, activeSem, startTerm);
   const transfers = findTightTransfers(plannedCourses, weekMonday, activeSem, startTerm);
   const hasTightTransfer = (session: Parameters<typeof sameTransferSession>[0]) =>
     transfers.some(({ to }) => sameTransferSession(to, session));
@@ -210,6 +212,18 @@ export function Timetable({
           Reset week
         </button>
       </div>
+
+      {plannedCourses.length > 0 && <details style={{ marginBottom: 16 }}>
+        <summary style={{ cursor: 'pointer' }}>
+          Between-class study windows · {windows.length} {windows.length === 1 ? 'gap' : 'gaps'} of at least 30 min
+        </summary>
+        <p className="micro">Week of {toIsoDate(weekMonday)} · Between scheduled meetings only. Allow for travel, meals, exams and unpublished activities; these are not guaranteed free times.</p>
+        {windows.length ? <ul aria-label="Between-class study windows" style={{ paddingLeft: 22 }}>
+          {windows.map(({ day, date, start, end }) => <li key={date + ':' + start}>
+            {day} {date} · {studyWindowClock(start)}–{studyWindowClock(end)} · {end - start} min
+          </li>)}
+        </ul> : <p className="micro">No gaps of at least 30 minutes between the displayed meetings this week.</p>}
+      </details>}
 
       {plannedCourses.length === 0 && (
         <p style={{ margin: '0 0 16px', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
