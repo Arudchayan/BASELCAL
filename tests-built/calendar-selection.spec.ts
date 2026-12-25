@@ -10,7 +10,13 @@ for (const width of [390, 1280]) {
     await page.goto('/');
     const original = await page.evaluate(k => localStorage.getItem(k), key);
     const opener = page.getByRole('button', { name: 'Export timetable to calendar (.ics)' });
-    await opener.click();
+    const more = page.getByRole('button', { name: 'More', exact: true });
+    const returnTarget = width === 390 ? more : opener;
+    const openPreview = async () => {
+      if (width === 390) await more.click();
+      await opener.click();
+    };
+    await openPreview();
     const dialog = page.getByRole('dialog', { name: 'Calendar export preview' });
     const analysis = dialog.getByRole('checkbox', { name: /Include .*Analysis I/ });
     const science = dialog.getByRole('checkbox', { name: /Include .*Scientific Computing/ });
@@ -36,8 +42,8 @@ for (const width of [390, 1280]) {
 
     // Cancel leaves the plan intact and re-opening restores all checked.
     await dialog.getByRole('button', { name: 'Close' }).click();
-    await expect(opener).toBeFocused();
-    await opener.click();
+    await expect(returnTarget).toBeFocused();
+    await openPreview();
     await expect(analysis).toBeChecked();
     await expect(science).toBeChecked();
     await analysis.uncheck();
@@ -47,7 +53,7 @@ for (const width of [390, 1280]) {
     expect(ics).not.toContain('Analysis I');
     expect(ics).toMatch(/EXDATE;TZID=Europe\/Zurich:[^\r\n]*20261127T/);
     expect(file.suggestedFilename()).toContain('AD-62060');
-    await expect(opener).toBeFocused();
+    await expect(returnTarget).toBeFocused();
     expect(await page.evaluate(k => localStorage.getItem(k), key)).toBe(original);
   });
 }
