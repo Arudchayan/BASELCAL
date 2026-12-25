@@ -1,5 +1,5 @@
-import { useRef, useState, type FormEvent } from 'react';
-import { motion } from 'framer-motion';
+import { useLayoutEffect, useRef, useState, type FormEvent } from 'react';
+import { motion, useIsPresent } from 'framer-motion';
 import { Lock, X } from 'lucide-react';
 import { useFocusTrap } from './useFocusTrap';
 import { useMotionPrefs } from './useMotionPrefs';
@@ -15,37 +15,44 @@ export function LoginModal({
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const submitting = useRef(false);
+  // null = ready, controller = active attempt, undefined = dismissed.
+  const attempt = useRef<AbortController | null | undefined>(null);
+  const present = useIsPresent();
+  const cancel = () => {
+    attempt.current?.abort();
+    attempt.current = undefined;
+  };
+  const close = () => { cancel(); onClose(); };
+  useLayoutEffect(() => {
+    if (present) { attempt.current = null; setBusy(false); setError(''); }
+    return cancel;
+  }, [present]);
   const dialogRef = useRef<HTMLFormElement>(null);
   const motionPrefs = useMotionPrefs();
-  useFocusTrap(dialogRef, { onEscape: onClose });
+  useFocusTrap(dialogRef, { onEscape: close });
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (submitting.current) return;
-    submitting.current = true;
+    if (attempt.current !== null) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    attempt.current = controller;
     setBusy(true);
     setError('');
     try {
-      const response = await fetch('/api/unlock', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
-      });
-      const data = await response.json().catch(() => ({} as { ok?: boolean; error?: string; config?: unknown }));
-      if (!response.ok || !data.ok) {
-        setError(
-          data.error
-          || (response.status === 401 ? 'Invalid login' : 'Owner login is only available on the hosted site.'),
-        );
-        return;
-      }
-      onUnlocked(data.config ?? null);
+      const { unlock } = await import('./loginUnlock');
+      if (signal.aborted) return;
+      const result = await unlock(username, password, signal);
+      if (signal.aborted) return;
+      if ('error' in result) { setError(result.error); return; }
+      onUnlocked(result.config);
     } catch {
-      setError('Could not reach the login service.');
+      if (!signal.aborted) setError('Could not reach the login service.');
     } finally {
-      submitting.current = false;
-      setBusy(false);
+      if (!signal.aborted) {
+        attempt.current = null;
+        setBusy(false);
+      }
     }
   };
 
@@ -56,7 +63,7 @@ export function LoginModal({
       exit={{ opacity: 0 }}
       transition={motionPrefs.fade}
       className="login-backdrop"
-      onClick={onClose}
+      onClick={close}
     >
       <motion.form
         ref={dialogRef}
@@ -77,7 +84,7 @@ export function LoginModal({
             <h2 id="login-title">Owner login</h2>
             <p id="login-description">Public visitors keep the sandbox. This unlocks the private overlay.</p>
           </div>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Close login">
+          <button type="button" className="icon-btn" onClick={close} aria-label="Close login">
             <X size={16} />
           </button>
         </div>
