@@ -30,7 +30,7 @@ for (const width of [390, 1280]) {
       };
 
       await open();
-      await expect(dialog).toHaveAccessibleDescription(/^This replaces your current board\./);
+      await expect(dialog).toHaveAccessibleDescription(/^This replaces your board and uses the Fall 2026 start\./);
       await page.route('**/__baselcal-test-axe.js', route => route.fulfill({ path: axePath, contentType: 'application/javascript' }));
       await page.addScriptTag({ url: '/__baselcal-test-axe.js' });
       const violations = await dialog.evaluate(async (node, tags) => {
