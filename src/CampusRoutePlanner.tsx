@@ -48,9 +48,11 @@ function hasOverlappingSessions(sessions: TimedSession[]): boolean {
     .some((next) => session.start < next.end && session.end > next.start));
 }
 
-function loadHomePreference(): HomePreference {
+type HomeState = HomePreference | { kind: 'unreadable' };
+
+function loadHomePreference(): HomeState {
   try { return parseHomePreference(localStorage.getItem(HOME_STORAGE_KEY)); }
-  catch { return { kind: 'inherit' }; }
+  catch { return { kind: 'unreadable' }; }
 }
 
 function distanceKm(a: CampusPlace, b: CampusPlace): number {
@@ -115,13 +117,15 @@ function suggestLibrary(current: LocatedSession, next: LocatedSession, gapMinute
 
 export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses: Course[]; weekMonday: Date; semester: SemesterId }) {
   const startTerm = useStartTerm();
-  const [homePreference, setHomePreference] = useState<HomePreference>(loadHomePreference);
+  const [homePreference, setHomePreference] = useState<HomeState>(loadHomePreference);
   const [isSettingHome, setIsSettingHome] = useState(false);
   // Capture the exact stored receipt at arming, so an already-replaced remote
   // preference cannot be overwritten by a map click before its storage event.
   const armedHomeRaw = useRef<string | null | undefined>(undefined);
   const [homeStatus, setHomeStatus] = useState('');
   const homeExcluded = homePreference.kind === 'excluded';
+  const homeUnreadable = homePreference.kind === 'unreadable';
+  const homeHidden = homeExcluded || homeUnreadable;
   const disarm = () => { armedHomeRaw.current = undefined; setIsSettingHome(false); };
   useEffect(() => {
     const synchronize = (event: StorageEvent) => {
@@ -130,7 +134,7 @@ export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses:
         if (event.storageArea && event.storageArea !== localStorage) return;
         setHomePreference(parseHomePreference(localStorage.getItem(HOME_STORAGE_KEY)));
         setHomeStatus('');
-      } catch { setHomeStatus('Could not read the Home preference. Try again.'); }
+      } catch { setHomePreference({ kind: 'unreadable' }); }
       armedHomeRaw.current = undefined;
       setIsSettingHome(false);
     };
@@ -187,7 +191,7 @@ export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses:
   }) : [];
 
   const suggestionByIndex = new Map(suggestions.map((suggestion) => [suggestion.afterIndex, suggestion]));
-  const configHome = homeExcluded ? null : configuredHome();
+  const configHome = homeHidden ? null : configuredHome();
   const home = homePreference.kind === 'pin' ? homePreference.pin : configHome;
   const isConfigHome = !!home && !!configHome && home.lat === configHome.lat && home.lng === configHome.lng;
   const homePlace: CampusPlace | null = home ? {
@@ -236,19 +240,19 @@ export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses:
     try {
       const raw = localStorage.getItem(HOME_STORAGE_KEY);
       const current = parseHomePreference(raw);
-      if (homeExcluded !== (current.kind === 'excluded')) {
-        // Another tab has already applied the action shown on this button.
+      if (homeUnreadable || homeExcluded !== (current.kind === 'excluded')) {
+        // A retry only reads; another tab may also have applied the shown action.
         setHomePreference(current);
         setHomeStatus('');
         disarm();
         return;
       }
       persistHome(homeExcluded ? restoreHome(current) : excludeHome(current), raw);
-    } catch { setHomeStatus('Could not read the Home preference. Try again.'); disarm(); }
+    } catch { setHomePreference({ kind: 'unreadable' }); disarm(); }
   };
 
   const togglePin = () => {
-    if (homeExcluded) return;
+    if (homeHidden) return;
     if (isSettingHome) { disarm(); return; }
     try {
       const raw = localStorage.getItem(HOME_STORAGE_KEY);
@@ -259,7 +263,7 @@ export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses:
       setHomeStatus('');
       setMapVisible(true);
       setIsSettingHome(true);
-    } catch { setHomeStatus('Could not read the Home preference. Try again.'); disarm(); }
+    } catch { setHomePreference({ kind: 'unreadable' }); disarm(); }
   };
 
   const saveHome = (value: SavedHome) => {
@@ -274,7 +278,7 @@ export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses:
         return;
       }
       persistHome({ kind: 'pin', pin: value }, raw);
-    } catch { setHomeStatus('Could not save the Home preference. Try again.'); disarm(); }
+    } catch { setHomePreference({ kind: 'unreadable' }); disarm(); }
   };
 
   if (!availableDays.length) {
@@ -311,21 +315,25 @@ export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses:
             type="button"
             className={isSettingHome ? 'home-pin-button is-active' : 'home-pin-button'}
             aria-pressed={isSettingHome}
-            aria-disabled={homeExcluded || undefined}
+            aria-disabled={homeHidden || undefined}
             onClick={togglePin}
           >
             <MapPin size={14} /> {homePlace ? 'Move home pin' : 'Set home pin'}
           </button>
           <button type="button" className="home-pin-button" onClick={toggleHome}>
-            <Home size={14} /> {homeExcluded ? 'Restore Home' : 'Exclude Home'}
+            <Home size={14} /> {homeUnreadable ? 'Retry Home preference' : homeExcluded ? 'Restore Home' : 'Exclude Home'}
           </button>
         </div>
       </div>
 
-      {homeStatus && <p className="micro" role="status">{homeStatus}</p>}
+      {(homeUnreadable || homeStatus) && <p className="micro" role="status">{homeUnreadable
+        ? 'Could not read the Home preference. Showing campus-only routes. Try again.'
+        : homeStatus}</p>}
       <div className={isSettingHome ? 'home-privacy is-active' : 'home-privacy'}>
         <Home size={14} />
-        {(homeExcluded
+        {(homeUnreadable
+          ? 'Home is hidden until its saved preference can be read. Route totals and links include campus and library stops only.'
+          : homeExcluded
           ? 'Home is excluded. Route totals and links include campus and library stops only. Restore Home to include it again.'
           : isSettingHome
           ? 'Click your home location on the map, or press the pin button again to cancel. The saved pin stays in this browser.'
@@ -413,7 +421,7 @@ export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses:
               url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             />
-            <HomePinSetter active={isSettingHome && !homeExcluded} onPick={saveHome} />
+            <HomePinSetter active={isSettingHome && !homeHidden} onPick={saveHome} />
             <FitRoute points={mapPoints} />
             {routePoints.length > 1 && (
               <Polyline positions={routePoints.map((point) => [point.lat, point.lng])} pathOptions={{ color: '#3559e0', weight: 4, opacity: 0.75 }} />
