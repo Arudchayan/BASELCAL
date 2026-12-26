@@ -125,6 +125,7 @@ export function clearOwnerBrowserData(): void {
   try {
     for (const programmeId of ALL_PROGRAMME_IDS) {
       localStorage.removeItem(planStorageKey(programmeId));
+      localStorage.removeItem(recoveryKey(programmeId));
       localStorage.removeItem(startTermStorageKey(programmeId));
       localStorage.removeItem(completionStorageKey(programmeId));
       localStorage.removeItem(notesStorageKey(programmeId));
@@ -135,6 +136,7 @@ export function clearOwnerBrowserData(): void {
     localStorage.removeItem(HOME_STORAGE_KEY);
     localStorage.removeItem(STORAGE_KEYS.notes);
     localStorage.removeItem(STORAGE_KEYS.shortlist);
+    localStorage.removeItem(MIGRATED_PLAN_KEY);
     localStorage.removeItem(STORAGE_KEYS.plan);
     localStorage.removeItem(STORAGE_KEYS.planLegacyV5);
     localStorage.removeItem(STORAGE_KEYS.planLegacyV4);
@@ -449,35 +451,56 @@ export function planToIds(plan: PlanState): Record<SemesterId, string[]> {
   };
 }
 
-function migrateLegacyPlan(raw: unknown): RehydrateResult | null {
-  if (!raw || typeof raw !== 'object') return null;
-  const obj = raw as Record<string, unknown>;
-  if (!SEMESTER_IDS.some((sem) => Array.isArray(obj[sem]))) return null;
-  const idMap: Record<string, unknown> = {};
-
+// A missing semester is valid in older backups. A malformed one must never
+// silently become an empty semester that replaces the user's saved courses.
+function isPlanMap(value: unknown): value is Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const map = value as Record<string, unknown>;
+  let present = false;
+  let count = 0;
   for (const sem of SEMESTER_IDS) {
-    const items = obj[sem];
-    if (!Array.isArray(items)) {
-      idMap[sem] = [];
-      continue;
+    if (!Object.hasOwn(map, sem)) continue;
+    present = true;
+    const rows = map[sem];
+    // Bound the rendered report even for a small file full of repeats.
+    if (!Array.isArray(rows) || (count += rows.length) > 2048) return false;
+    for (const row of rows) {
+      const id = typeof row === 'string' ? row : row?.id;
+      if (typeof id !== 'string' || id.length > 256 || !id.trim()) return false;
     }
-    idMap[sem] = items;
   }
+  return present;
+}
 
-  return rehydratePlanDetailed(idMap);
+const recoveryKey = (id: ProgrammeId) => planStorageKey(id) + ':recovery';
+
+function readablePlan(raw: string) {
+  try {
+    const data: unknown = JSON.parse(raw);
+    return isPlanMap(data) ? data : null;
+  } catch { return null; }
+}
+
+// Keep one local copy. If it is occupied or quota is exhausted, leave the
+// unreadable primary untouched and let the normal storage warning surface.
+export function readRecovery(id: ProgrammeId): string[] {
+  try {
+    const saved = localStorage.getItem(recoveryKey(id));
+    const current = localStorage.getItem(planStorageKey(id));
+    const copies = saved === null ? [] : [saved];
+    if (current !== null && current !== saved && !readablePlan(current)) copies.push(current);
+    return copies;
+  } catch { return []; }
 }
 
 function storedPlanIsEmpty(raw: string | null): boolean {
   if (raw === null) return true;
-  try {
-    const parsed = JSON.parse(raw) as Record<string, unknown>;
-    return SEMESTER_IDS.every(
-      (semesterId) => Array.isArray(parsed[semesterId]) && parsed[semesterId].length === 0,
-    );
-  } catch {
-    return true;
-  }
+  const parsed = readablePlan(raw);
+  return !!parsed && SEMESTER_IDS.every(id => Array.isArray(parsed[id]) && !parsed[id].length);
 }
+
+// A distinct older board must not spring back after an explicit clear.
+const MIGRATED_PLAN_KEY = 'basel-legacy-plan-retained';
 
 export function ensurePlanMigrated(): void {
   const planKey = planStorageKey(DEFAULT_PROGRAMME_ID);
@@ -485,7 +508,7 @@ export function ensurePlanMigrated(): void {
   const shortlistKey = shortlistStorageKey(DEFAULT_PROGRAMME_ID);
 
   try {
-    if (storedPlanIsEmpty(localStorage.getItem(planKey))) {
+    if (!localStorage.getItem(MIGRATED_PLAN_KEY) && storedPlanIsEmpty(localStorage.getItem(planKey))) {
       const legacyPlanKeys = [STORAGE_KEYS.plan, STORAGE_KEYS.planLegacyV5];
       const sourceKey = legacyPlanKeys.find((key) => localStorage.getItem(key) !== null);
       if (sourceKey) {
@@ -502,14 +525,15 @@ export function ensurePlanMigrated(): void {
       if (rawShortlist !== null) localStorage.setItem(shortlistKey, rawShortlist);
     }
 
-    localStorage.removeItem(STORAGE_KEYS.plan);
-    localStorage.removeItem(STORAGE_KEYS.planLegacyV5);
-    localStorage.removeItem(STORAGE_KEYS.planLegacyV4);
-    localStorage.removeItem(STORAGE_KEYS.planLegacyV3);
-    localStorage.removeItem(STORAGE_KEYS.planLegacyV2);
-    localStorage.removeItem(STORAGE_KEYS.planLegacyV1);
-    localStorage.removeItem(STORAGE_KEYS.notes);
-    localStorage.removeItem(STORAGE_KEYS.shortlist);
+    // Older versions have no decoder here. Leave them available for recovery.
+    for (const key of [STORAGE_KEYS.plan, STORAGE_KEYS.planLegacyV5]) {
+      const raw = localStorage.getItem(key);
+      if (raw === null) continue;
+      if (raw === localStorage.getItem(planKey)) localStorage.removeItem(key);
+      else if (localStorage.getItem(MIGRATED_PLAN_KEY) === null) localStorage.setItem(MIGRATED_PLAN_KEY, '1');
+    }
+    if (localStorage.getItem(notesKey) === localStorage.getItem(STORAGE_KEYS.notes)) localStorage.removeItem(STORAGE_KEYS.notes);
+    if (localStorage.getItem(shortlistKey) === localStorage.getItem(STORAGE_KEYS.shortlist)) localStorage.removeItem(STORAGE_KEYS.shortlist);
   } catch {
     // Storage unavailable — normal load/save fallbacks handle this.
   }
@@ -519,8 +543,9 @@ export function loadPlanForProgrammeDetailed(programmeId: ProgrammeId): Rehydrat
   if (programmeId === DEFAULT_PROGRAMME_ID) ensurePlanMigrated();
   try {
     const current = localStorage.getItem(planStorageKey(programmeId));
-    if (current) {
-      return rehydratePlanDetailed(JSON.parse(current) as Record<string, unknown>, { localTerm: loadStartTerm(programmeId) });
+    if (current !== null) {
+      const data = readablePlan(current);
+      return rehydratePlanDetailed(data ?? emptyPlanRefs(), { localTerm: loadStartTerm(programmeId) });
     }
   } catch {
     // Corrupt storage — fall through to empty or private seed
@@ -539,6 +564,13 @@ export function loadPlanForProgramme(programmeId: ProgrammeId): PlanState {
 
 export function savePlanForProgramme(programmeId: ProgrammeId, plan: PlanState): boolean {
   try {
+    const raw = localStorage.getItem(planStorageKey(programmeId));
+    if (raw !== null && !readablePlan(raw)) {
+      const key = recoveryKey(programmeId);
+      const saved = localStorage.getItem(key);
+      if (saved !== null && saved !== raw) return false;
+      if (saved === null) localStorage.setItem(key, raw);
+    }
     const refs = planToRefs(plan);
     const term = loadStartTerm(programmeId);
     const s1 = refs.s1.map((ref, index) => {
@@ -635,7 +667,7 @@ function importV1PlanPayload(obj: Record<string, unknown>): PlanImportResult | n
   if (typeof obj.programmeId !== 'string' || !isEnabledProgrammeId(obj.programmeId)) return null;
   // Missing or non-canonical disclaimer rejects the whole blob (do not invent a second line).
   if (obj.disclaimer !== PLAN_DISCLAIMER) return null;
-  if (!obj.plan || typeof obj.plan !== 'object') return null;
+  if (!isPlanMap(obj.plan)) return null;
   if (obj.startTerm !== undefined && !isStartTerm(obj.startTerm)) return null;
 
   const admissionTarget = clampAdmission(
@@ -644,7 +676,7 @@ function importV1PlanPayload(obj: Record<string, unknown>): PlanImportResult | n
       : ADMISSION_TARGET_DEFAULT,
   );
   const { plan, droppedIds, duplicateIds } = rehydratePlanDetailed(
-    obj.plan as Record<string, unknown>,
+    obj.plan,
     { dropInvalidAllocatedModule: true },
   );
   return {
@@ -671,12 +703,15 @@ export function importPlanPayload(data: unknown): PlanImportResult | null {
     ? clampAdmission(obj.admissionTarget)
     : undefined;
 
-  if ((obj.version === 3 || obj.version === 2) && obj.plan && typeof obj.plan === 'object') {
-    const { plan, droppedIds, duplicateIds } = rehydratePlanDetailed(obj.plan as Record<string, unknown>);
+  if (obj.version === 3 || obj.version === 2) {
+    if (!isPlanMap(obj.plan) ||
+        (obj.notes !== undefined && !isNotesRecord(obj.notes)) ||
+        (obj.shortlist !== undefined && !isStringArray(obj.shortlist))) return null;
+    const { plan, droppedIds, duplicateIds } = rehydratePlanDetailed(obj.plan);
     return {
       plan,
-      notes: obj.notes && typeof obj.notes === 'object' ? obj.notes as Record<string, string> : undefined,
-      shortlist: Array.isArray(obj.shortlist) ? (obj.shortlist as string[]) : undefined,
+      notes: obj.notes,
+      shortlist: obj.shortlist,
       droppedIds,
       duplicateIds,
       admissionTarget,
@@ -684,16 +719,8 @@ export function importPlanPayload(data: unknown): PlanImportResult | null {
   }
 
   // Accept bare { s1: [...], ... } id or course maps
-  const migrated = migrateLegacyPlan(obj);
-  if (migrated) {
-    return {
-      plan: migrated.plan,
-      droppedIds: migrated.droppedIds,
-      duplicateIds: migrated.duplicateIds,
-      admissionTarget,
-    };
-  }
-  return null;
+  if (obj.version !== undefined || obj.v !== undefined || !isPlanMap(obj)) return null;
+  return { ...rehydratePlanDetailed(obj), admissionTarget };
 }
 
 export function allPlannedCourses(plan: PlanState): Course[] {
