@@ -573,7 +573,6 @@ export function Timetable({
                         type="button"
                         className="timetable-agenda__details"
                         onClick={() => onShowDetails(sess.course)}
-                        aria-label={`Details for ${courseFullLabel(sess.course)}`}
                       >
                         <span className="timetable-agenda__code">{displayCode(sess.course)}</span>
                         {sessionKindLabel(sess.kind) && (
@@ -581,7 +580,7 @@ export function Timetable({
                         )}
                         <span className="timetable-agenda__title">{sess.course.title}</span>
                         <span className="timetable-agenda__room">{sess.room}</span>
-                        <span className="timetable-agenda__hint">Tap for details</span>
+                        <span className="timetable-agenda__hint">Course details</span>
                       </button>
                     ) : (
                       <>

@@ -46,7 +46,7 @@ for (const width of [390, 1280]) {
         const agenda = panel.getByRole('region', { name: 'Day-by-day agenda view' });
         if (width === 390 && filled) {
           await expect(agenda).toBeVisible();
-          const details = agenda.getByRole('button', { name: /^Details for Analysis I/ }).first();
+          const details = agenda.getByRole('button', { name: /Analysis I.*Course details/ }).first();
           await details.focus();
           await page.keyboard.press('Enter');
           const dialog = page.getByRole('dialog');
