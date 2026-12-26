@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { taughtCp, thesisChecks } from './thesisReadiness';
+import { taughtCp, thesisChecks, thesisTimeline } from './thesisReadiness';
 import { rehydratePlan } from './planStorage';
 import example from './examplePlan.json';
 import type { Course } from './types';
@@ -41,4 +41,17 @@ it('separates the current 120 CP example from self-marked progress and does not 
   const marks = Object.fromEntries(courses.map(c => [c.id, true as const]));
   expect(thesisChecks(courses, marks)).toEqual({ markedTaught: 84, startShort: 0, presentationShort: 0, prep: true });
   expect(JSON.stringify(plan)).toBe(before);
+});
+
+it.each(['s1', 's2', 's3', 's4'] as const)('projects only earlier taught credits for a thesis in %s', term => {
+  const plan = rehydratePlan({ s1: ['AD-62060'], s2: [], s3: [], s4: ['T-PREP'], });
+  const index = Number(term[1]) - 1;
+  for (const courses of Object.values(plan)) courses.push(course('taught', 6));
+  plan[term].push(course('T-THESIS', 30, 'Thesis'));
+  expect(thesisTimeline(plan)).toEqual({ thesis: index, prep: 3, planned: 24, before: 6 * index });
+});
+
+it('does not assume semester 4 or a Prep placement in an incomplete plan', () => {
+  expect(thesisTimeline(rehydratePlan({ s1: ['T-THESIS'] }))).toEqual({ thesis: 0, prep: -1, planned: 0, before: 0 });
+  expect(thesisTimeline(rehydratePlan({}))).toEqual({ thesis: -1, prep: -1, planned: 0, before: 0 });
 });
