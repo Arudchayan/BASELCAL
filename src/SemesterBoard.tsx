@@ -10,7 +10,7 @@ import { weeklyContactHours } from './contactHours';
 import { ContactHours } from './WeeklyContactSummary';
 import { SEM_LOAD_MAX, type SemesterId } from './types';
 import type { PlannerController } from './usePlannerController';
-import { CataloguePanel } from './CataloguePanel';
+import { CataloguePanel, type Browse } from './CataloguePanel';
 
 interface Props {
   planner: Pick<PlannerController,
@@ -33,6 +33,7 @@ export function SemesterBoard({ planner }: Props) {
     moveCourseToSemester,
   } = planner;
 
+  const catalog = useRef<Browse>(null);
   const orderSummary = useRef<HTMLElement>(null);
   const orderReview = semesters.flatMap(sem => plan[sem.id as SemesterId].flatMap(course => {
     const hints = visibleHints(course.id);
@@ -40,32 +41,33 @@ export function SemesterBoard({ planner }: Props) {
   }));
 
   return (
-    <div className="board-layout" style={{ display: 'grid', gridTemplateColumns: '360px 1fr', gap: 24, marginTop: 20 }}>
-      <div className="plan-column" style={{ display: 'flex', flexDirection: 'column', gap: 24, minWidth: 0 }}>
+    <div className="board-layout">
+      <div className="plan-column">
         <ProgressPanel plan={plan} courses={allPlannedCourses(plan)} admissionTarget={admissionTarget} completed={completed} contactWeeks={contactWeeks}
-          onContactWeekChange={(sem, date) => setContactWeeks(weeks => ({ ...weeks, [sem]: date }))} />
-        <details className="glass-panel" style={{ padding: 16 }}>
-          <summary ref={orderSummary}>Course order review ({orderReview.length} {orderReview.length === 1 ? 'course' : 'courses'})</summary>
-          <p>Advisory catalogue references only, not proof of eligibility. Check the original VV wording.</p>
-          {orderReview.length ? <ul>
-            {orderReview.map(({ sem, course, hints }) => <li key={course.id}>
-              <strong>{sem} · {course.title}</strong>
-              <ul>{hints.map(hint => <li key={hint.referenceId}>{hint.message}</li>)}</ul>
-              <button type="button" className="btn btn--ghost" aria-label={`Review ${course.title} details`} onClick={() => {
-                // Dismissing a hint in the modal may remove this button. Return to the stable summary.
-                orderSummary.current?.focus();
-                setActiveCourseDetails(course);
-              }}>Review details</button>
-            </li>)}
-          </ul> : <p>No undismissed course order hints in this plan.</p>}
-        </details>
+          onContactWeekChange={(sem, date) => setContactWeeks(weeks => ({ ...weeks, [sem]: date }))}
+          browse={module => catalog.current?.(module)}
+          orderReview={<details>
+            <summary ref={orderSummary}>Course order review ({orderReview.length} {orderReview.length === 1 ? 'course' : 'courses'})</summary>
+            <p>Advisory catalogue references only, not proof of eligibility. Check the original VV wording.</p>
+            {orderReview.length ? <ul>
+              {orderReview.map(({ sem, course, hints }) => <li key={course.id}>
+                <strong>{sem} · {course.title}</strong>
+                <ul>{hints.map(hint => <li key={hint.referenceId}>{hint.message}</li>)}</ul>
+                <button type="button" className="btn btn--ghost" aria-label={`Review ${course.title} details`} onClick={() => {
+                  // Dismissing a hint in the modal may remove this button. Return to the stable summary.
+                  orderSummary.current?.focus();
+                  setActiveCourseDetails(course);
+                }}>Review details</button>
+              </li>)}
+            </ul> : <p>No undismissed course order hints in this plan.</p>}
+          </details>}
+        />
 
         <motion.div
           initial={{ y: motionPrefs.y(16), opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={motionPrefs.reduceMotion ? motionPrefs.fade : { delay: 0.15, duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
           className="semester-grid"
-          style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16, flex: 1 }}
         >
           {semesters.map((sem) => {
             const semId = sem.id as SemesterId;
@@ -104,8 +106,8 @@ export function SemesterBoard({ planner }: Props) {
                     <div className="load-bar" title={`Recommended max ${max} CP`}>
                       <div className="load-bar-fill" style={{ width: `${Math.min(100, ratio * 100)}%`, background: loadColor }} />
                     </div>
-                    <ContactHours compact week={contactWeeks[semId]}
-                      load={weeklyContactHours(plan[semId], contactWeeks[semId], semId)} />
+                    {plan[semId].length > 0 && <ContactHours compact week={contactWeeks[semId]}
+                      load={weeklyContactHours(plan[semId], contactWeeks[semId], semId, startTerm)} />}
                   </div>
                 </summary>
                 <Droppable droppableId={sem.id}>
@@ -122,9 +124,12 @@ export function SemesterBoard({ planner }: Props) {
                       }}
                     >
                       {plan[semId].length === 0 && (
-                        <p style={{ margin: '8px 4px 12px', fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.45 }}>
-                          Drop courses here, or load the example outline.
-                        </p>
+                        <div className="semester-empty no-print">
+                          <button type="button" className="btn btn--ghost" onClick={() => catalog.current?.('', semId)}>
+                            + Browse {planner.semShortLabel(semId)}
+                          </button>
+                          <p className="micro">Drop courses here</p>
+                        </div>
                       )}
                       {plan[semId].map((course, index) => (
                         <CourseCard
@@ -154,7 +159,7 @@ export function SemesterBoard({ planner }: Props) {
           })}
         </motion.div>
       </div>
-      <CataloguePanel planner={planner} />
+      <CataloguePanel ref={catalog} planner={planner} />
     </div>
 
   );

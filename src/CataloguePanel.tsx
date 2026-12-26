@@ -1,5 +1,5 @@
 import { Droppable } from '@hello-pangea/dnd';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, useImperativeHandle, type Ref } from 'react';
 import { withoutDatedClashes } from './catalogueClashes';
 import { ChevronDown, Search, Star } from 'lucide-react';
 import { COURSES } from './courses';
@@ -8,7 +8,10 @@ import { courseFullLabel } from './courseLabel';
 import type { SemesterId } from './types';
 import type { PlannerController } from './usePlannerController';
 
+export type Browse = (module?: string, semester?: SemesterId) => void;
+
 interface Props {
+  ref: Ref<Browse>;
   planner: Pick<PlannerController,
   'plan' | 'startTerm' | 'narrowViewport' | 'catalogOpen' | 'setCatalogOpen' | 'catalogCourses' | 'search' | 'setSearch' |
   'moduleFilter' | 'setModuleFilter' | 'priorityFilter' | 'setPriorityFilter' | 'semesterFilter' |
@@ -18,7 +21,7 @@ interface Props {
   'semShortLabel' | 'preferredSemesterFor' | 'hasActiveFilters' | 'clearCatalogFilters'>;
 }
 
-export function CataloguePanel({ planner }: Props) {
+export function CataloguePanel({ planner, ref }: Props) {
   const {
     plan, startTerm, narrowViewport, catalogOpen, setCatalogOpen, catalogCourses, search, setSearch, moduleFilter,
     setModuleFilter, priorityFilter, setPriorityFilter, semesterFilter, setSemesterFilter, semesters,
@@ -29,6 +32,20 @@ export function CataloguePanel({ planner }: Props) {
   } = planner;
   const searchRef = useRef<HTMLInputElement>(null);
   const [hideClashes, setHideClashes] = useState(false);
+  useImperativeHandle(ref, () => (module = '', semester) => {
+    clearCatalogFilters();
+    setHideClashes(false);
+    setModuleFilter(module);
+    setSemesterFilter(semester ?? '');
+    setCatalogOpen(true);
+    requestAnimationFrame(() => {
+      const search = searchRef.current;
+      search?.focus({ preventScroll: true });
+      search?.closest('details')?.scrollTo(0, 0);
+      search?.scrollIntoView({ block: 'center' });
+    });
+  });
+
   const visibleCourses = useMemo(() => hideClashes && semesterFilter
     ? withoutDatedClashes(catalogCourses, plan[semesterFilter], semesterFilter, startTerm)
     : catalogCourses, [hideClashes, semesterFilter, catalogCourses, plan, startTerm]);
@@ -38,7 +55,6 @@ export function CataloguePanel({ planner }: Props) {
       className="glass-panel no-print catalog-panel"
       open={narrowViewport ? catalogOpen : true}
       onToggle={(e) => setCatalogOpen(e.currentTarget.open)}
-      style={{ display: 'flex', flexDirection: 'column', maxHeight: 'calc(100vh - 140px)', position: 'sticky', top: 84 }}
     >
       <summary className="catalog-summary" style={{ padding: '16px 16px 0', cursor: 'pointer' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 12 }}>
@@ -49,8 +65,8 @@ export function CataloguePanel({ planner }: Props) {
           </span>
         </div>
       </summary>
-      <div className="catalog-search" style={{ padding: '0 16px 16px', borderBottom: '1px solid var(--border-subtle)' }}>
-        <div style={{ position: 'relative', marginBottom: 10 }}>
+      <div className="catalog-search">
+        <div style={{ position: 'relative' }}>
           <Search size={16} style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
           <input
             ref={searchRef}
@@ -61,6 +77,8 @@ export function CataloguePanel({ planner }: Props) {
             style={{ width: '100%', padding: '9px 12px 9px 34px' }}
           />
         </div>
+      </div>
+      <div style={{ padding: '0 16px 16px', borderBottom: '1px solid var(--border-subtle)' }}>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <select
             value={moduleFilter}
@@ -145,8 +163,6 @@ export function CataloguePanel({ planner }: Props) {
             className="catalog-list"
             style={{
               padding: 16,
-              overflowY: 'auto',
-              flex: 1,
               background: snapshot.isDraggingOver ? 'var(--glass-hover-bg)' : 'transparent',
             }}
           >
