@@ -2,7 +2,7 @@ import { useStartTerm } from './startTermContext';
 import { DEFAULT_START_TERM, semestersFor } from './semesterCalendar';
 import { useId, useState } from 'react';
 import { motion } from 'framer-motion';
-import { AlertCircle, BookOpen, CheckCircle2, Info } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Info, Search } from 'lucide-react';
 import { MetricBox } from './MetricBox';
 import { evaluatePack } from './degrees/ruleEngine';
 import { getPackRules } from './degrees/registry';
@@ -65,7 +65,11 @@ export function ProgressPanel({
   completed,
   contactWeeks,
   onContactWeekChange,
+  browse,
+  orderReview,
 }: {
+  browse: (module?: string) => void;
+  orderReview: React.ReactNode;
   plan: PlanState;
   courses?: Course[];
   admissionTarget: number;
@@ -161,27 +165,21 @@ export function ProgressPanel({
       initial={{ y: motionPrefs.y(20), opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={motionPrefs.reduceMotion ? motionPrefs.fade : { ...motionPrefs.slide, delay: 0.2 }}
-      className="glass-panel"
-      style={{ padding: '24px' }}
+      className="glass-panel progress-panel"
     >
-      <h2 style={{ fontSize: '20px', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-        <BookOpen size={20} color="var(--accent-primary)" />
-        Curriculum Progress
-      </h2>
-      <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 16, lineHeight: 1.5 }}>
-        Degree targets follow the {manifest.sources.rules}. Admission (Auflagen) is
-        student-specific — currently {admissionTarget} CP, set from your letter (0 means none). Exact buckets fail
-        on overshoot; foundations are minimums. Catalog review:{' '}
-        {COVERAGE_POLICY.lastVerified.date}
-        {!COVERAGE_POLICY.lastVerified.moduleManifestComplete && ' · VV module membership manifest incomplete'}.
-      </p>
-
-      <div style={{ marginBottom: 16, padding: '10px 12px', borderRadius: 8, background: 'var(--warn-bg)', color: 'var(--text-secondary)', fontSize: 12, lineHeight: 1.5 }}>
-        <strong style={{ color: 'var(--warn)' }}>Provisional from Fall 2027 onward.</strong>{' '}
-        Offerings and timetable slots from Fall 2027 onward have not been audited against their live VV semesters. Recheck before
-        enrollment.
-        {hasProvisionalRandomizedAlgorithms && ' M-77777 Randomized Algorithms has no Spring 2027 VV listing; confirm before planning.'}
+      <div className="progress-title">
+        <h2>Curriculum Progress</h2>
+        <button type="button" className="btn btn--primary no-print" onClick={() => browse()}><Search size={15} /> Find courses</button>
       </div>
+      <p className="micro">
+        {manifest.sources.rules}. Minimums allow extra CP. Exact targets do not.
+        Set Auflagen from your admission letter (0 if none).
+        {!COVERAGE_POLICY.lastVerified.moduleManifestComplete && ' VV module membership manifest incomplete.'}
+      </p>
+      <p className="progress-notice">
+        <strong>Provisional from Fall 2027 onward.</strong> Verify offerings and times in the VV before enrolling.
+        {hasProvisionalRandomizedAlgorithms && ' M-77777 Randomized Algorithms has no Spring 2027 VV listing; confirm before planning.'}
+      </p>
 
       {hasThesisInS4 && (
         <div style={{ marginBottom: 16, padding: '10px 12px', borderRadius: 8, background: 'var(--accent-glow)', color: 'var(--text-secondary)', fontSize: 12, lineHeight: 1.5 }}>
@@ -193,10 +191,12 @@ export function ProgressPanel({
         </div>
       )}
 
-      <div className="metrics-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px' }}>
+      <div className="metrics-grid">
         {displayBuckets.map((b) => (
           <MetricBox
             key={b.key}
+            total={b.key === 'mscTotal'}
+            onBrowse={rules[b.key]?.module ? () => browse(rules[b.key].module) : undefined}
             label={b.label}
             value={b.value}
             earned={Math.min(earned[b.key] ?? 0, b.kind === 'exact' ? b.target : b.value)}
@@ -208,86 +208,81 @@ export function ProgressPanel({
         ))}
       </div>
 
-      <details style={{ marginTop: 16 }}>
-        <summary>Weekly contact hours</summary>
-        <p className="micro">Scheduled lecture and practical time. Excludes self-study and sessions without times.
-          Undated weekly slots are estimates; overlapping classes both count.</p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
-          {semestersFor(startTerm).map(({ id, title, provisional }) => (
-            <section key={id} aria-label={`${title} contact hours`}>
-              {provisional ? <p>{title}: teaching dates unpublished.</p> : <>
-              <label>{title} · Week{' '}
-                <input type="date" value={toIsoDate(contactWeeks[id])} onChange={event => {
-                  const date = parseIsoDate(event.target.value);
-                  if (date) onContactWeekChange(id, mondayOfWeek(date));
-                }} />
-              </label>
-              <ContactHours week={contactWeeks[id]} load={weeklyContactHours(plan[id], contactWeeks[id], id, startTerm)} />
-              </>}
-            </section>
-          ))}
-        </div>
-      </details>
+      <div className="progress-tools">
+        <details>
+          <summary>Weekly contact hours</summary>
+          <p className="micro">Scheduled lecture and practical time. Excludes self-study and sessions without times.
+            Undated weekly slots are estimates; overlapping classes both count.</p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+            {semestersFor(startTerm).map(({ id, title, provisional }) => (
+              <section key={id} aria-label={`${title} contact hours`}>
+                {provisional ? <p>{title}: teaching dates unpublished.</p> : <>
+                <label>{title} · Week{' '}
+                  <input type="date" value={toIsoDate(contactWeeks[id])} onChange={event => {
+                    const date = parseIsoDate(event.target.value);
+                    if (date) onContactWeekChange(id, mondayOfWeek(date));
+                  }} />
+                </label>
+                <ContactHours week={contactWeeks[id]} load={weeklyContactHours(plan[id], contactWeeks[id], id, startTerm)} />
+                </>}
+              </section>
+            ))}
+          </div>
+        </details>
 
-      <details style={{ marginTop: '16px', borderTop: '1px solid var(--border-subtle)', paddingTop: '12px' }}>
-        <summary
-          style={{
-            cursor: 'pointer',
-            color: 'var(--text-primary)',
-            fontSize: '13px',
-            fontWeight: 700,
-          }}
-        >
-          Bucket breakdown
-        </summary>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-            gap: '8px',
-            marginTop: '12px',
-          }}
-        >
-          {bucketBreakdown.map(({ key, bucket, courses: bucketCourses }) => (
-            <details key={key} style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)', borderRadius: '8px', padding: '8px 10px' }}>
-              <summary
-                style={{
-                  cursor: 'pointer',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  gap: '8px',
-                  color: 'var(--text-secondary)',
-                  fontSize: '12px',
-                }}
-              >
-                <span>{bucket?.label ?? key}</span>
-                <span style={{ color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
-                  {bucketCourses.reduce((sum, course) => sum + course.cp, 0)} CP · {bucketCourses.length} course
-                  {bucketCourses.length === 1 ? '' : 's'}
-                </span>
-              </summary>
-              <div style={{ marginTop: '8px', color: 'var(--text-secondary)', fontSize: '12px', lineHeight: 1.5 }}>
-                <strong style={{ color: 'var(--text-primary)' }}>Contributes:</strong>{' '}
-                {bucketCourses.length > 0
-                  ? bucketCourses.map((course) => `${course.title} (${course.code})`).join(', ')
-                  : 'None planned'}
-              </div>
-              {bucketCourses.length > 0 && (
-                <ul style={{ margin: '6px 0 0', paddingLeft: '16px', color: 'var(--text-muted)', fontSize: '11px', lineHeight: 1.5 }}>
-                  {bucketCourses.map((course) => (
-                    <li key={course.id}>
-                      {course.title} ({course.code}) · {course.cp} CP
-                      {course.eligibleModules?.length ? ` · allocated to ${creditModule(course)}` : ''}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </details>
-          ))}
-        </div>
-      </details>
+        <details>
+          <summary>Bucket breakdown</summary>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+              gap: '8px',
+              marginTop: '12px',
+            }}
+          >
+            {bucketBreakdown.map(({ key, bucket, courses: bucketCourses }) => (
+              <details key={key} style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)', borderRadius: '8px', padding: '8px 10px' }}>
+                <summary
+                  style={{
+                    cursor: 'pointer',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    gap: '8px',
+                    color: 'var(--text-secondary)',
+                    fontSize: '12px',
+                  }}
+                >
+                  <span>{bucket?.label ?? key}</span>
+                  <span style={{ color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                    {bucketCourses.reduce((sum, course) => sum + course.cp, 0)} CP · {bucketCourses.length} course
+                    {bucketCourses.length === 1 ? '' : 's'}
+                  </span>
+                </summary>
+                <div style={{ marginTop: '8px', color: 'var(--text-secondary)', fontSize: '12px', lineHeight: 1.5 }}>
+                  <strong style={{ color: 'var(--text-primary)' }}>Contributes:</strong>{' '}
+                  {bucketCourses.length > 0
+                    ? bucketCourses.map((course) => `${course.title} (${course.code})`).join(', ')
+                    : 'None planned'}
+                </div>
+                {bucketCourses.length > 0 && (
+                  <ul style={{ margin: '6px 0 0', paddingLeft: '16px', color: 'var(--text-muted)', fontSize: '11px', lineHeight: 1.5 }}>
+                    {bucketCourses.map((course) => (
+                      <li key={course.id}>
+                        {course.title} ({course.code}) · {course.cp} CP
+                        {course.eligibleModules?.length ? ` · allocated to ${creditModule(course)}` : ''}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </details>
+            ))}
+          </div>
+        </details>
 
-      <div style={{ marginTop: '20px', display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
+        {orderReview}
+      </div>
+
+      <div className="progress-status">
         {admissionTarget === 0 && stats.admission === 0 ? null : stats.admission === admissionTarget ? (
           <div className="audit-chip audit-chip--ok">
             <CheckCircle2 size={18} /> Admission requirements exactly {stats.admission} CP.
@@ -314,7 +309,8 @@ export function ProgressPanel({
           <strong style={{ color: 'var(--text-primary)' }}>
             {stats.mscTotal} / {mscTarget}
           </strong>
-          {stats.grandTotal !== grandTarget && (
+          {stats.mscTotal < mscTarget && <span>· {mscTarget - stats.mscTotal} CP left to plan</span>}
+          {(admissionTarget > 0 || stats.admission > 0) && stats.grandTotal !== grandTarget && (
             <span style={{ marginLeft: 8 }}>
               (grand {stats.grandTotal}/{grandTarget})
             </span>

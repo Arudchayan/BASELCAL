@@ -1,70 +1,43 @@
+import { Search } from 'lucide-react';
 import type { BucketStatus, RuleKind } from './degreeRules';
 
 export function MetricBox({
-  label,
-  value,
-  target,
-  earned,
-  color,
-  kind,
-  status,
+  label, value, target, earned, color, kind, status, onBrowse, total,
 }: {
   label: string;
   value: number;
   target: number;
-  earned?: number;
+  earned: number;
   color: string;
   kind: RuleKind;
   status: BucketStatus;
+  onBrowse?: () => void;
+  total: boolean;
 }) {
-  const kindHint = kind === 'exact' ? 'exact' : 'min';
-  const pct = target > 0 ? Math.min(100, (value / target) * 100) : 100;
-
-  const valueColor =
-    status === 'met'
-      ? 'var(--text-primary)'
-      : status === 'short'
-        ? 'var(--warn)'
-        : status === 'overshoot'
-          ? 'var(--bad)'
-          : 'var(--text-muted)';
-  const barColor =
-    status === 'met'
-      ? color
-      : status === 'short'
-        ? 'var(--warn)'
-        : status === 'overshoot'
-          ? 'var(--bad)'
-          : 'var(--border-strong)';
+  const pct = (cp: number) => target > 0 ? Math.min(100, cp / target * 100) : 100;
+  const excess = status === 'overshoot';
 
   return (
-    <div className="metric" title={kind === 'exact' ? `Must be exactly ${target} CP` : `Minimum ${target} CP`}>
+    <div className={total ? 'metric metric-total' : 'metric'}>
       <div className="metric-top">
-        <span className="micro-label">{label}</span>
-        <span className="metric-kind">{kindHint}</span>
+        {onBrowse ? (
+          <button type="button" onClick={onBrowse} aria-label={`Browse ${label} courses`}>
+            {label} <Search size={13} aria-hidden="true" />
+          </button>
+        ) : <strong>{label}</strong>}
+        <span className="metric-kind">{kind === 'exact' ? 'exact' : 'min'}</span>
       </div>
-      <div>
-        <span className="metric-value num" style={{ color: valueColor }}>
-          {value}
+      <div className="metric-figures">
+        <span className="num"><strong className="metric-value">{value}</strong> / {target}</span>
+        <span className="metric-note">
+          {total ? `${earned} CP completed / ${value} CP planned` : `${earned} earned`}
         </span>
-        <span className="metric-target">/ {target}</span>
       </div>
-      {earned !== undefined && (
-        <div className="metric-note">{earned} CP completed / {value} CP planned</div>
-      )}
-      <div className="metric-bar">
-        <div className="metric-bar-fill" style={{ width: `${pct}%`, background: barColor }} />
+      <div className="metric-bar" aria-hidden="true" style={{color: excess ? 'var(--bad)' : color}}>
+        <div style={{ width: `${pct(value)}%` }} />
+        <div style={{ width: `${pct(earned)}%` }} />
       </div>
-      {status === 'overshoot' && (
-        <div className="metric-note" style={{ color: 'var(--bad)' }}>
-          Overshoot
-        </div>
-      )}
-      {status === 'short' && value > 0 && (
-        <div className="metric-note" style={{ color: 'var(--warn)' }}>
-          Short
-        </div>
-      )}
+      {excess && <strong className="metric-excess">Overshoot by {value - target} CP</strong>}
     </div>
   );
 }
