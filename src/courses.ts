@@ -3066,16 +3066,11 @@ export const COURSES = [
     "lang": "Agree with supervisor",
     "priority": "Must",
     "type": "Thesis",
-    "note": "Pass/fail. Usually one month full-time.",
-    "description": "Final master's thesis involving original research, culminating in a written dissertation and oral defense.",
-    "prerequisites": "Requires completion of foundational modules and consent of instructor.",
-    "exam": "Master Thesis & Oral Defense",
-    "lecturer": "Dr. Silvia Santini",
-    "syllabus": [
-      "Conduct independent literature review.",
-      "Formulate a novel research question or engineering goal.",
-      "Present findings in a structured scientific report."
-    ],
+    "note": "Agree the scope and deadline with your supervisor.",
+    "description": "Define the topic, format, scope and submission date in a study contract.",
+    "prerequisites": "You, your supervisor and the teaching committee chair must approve the contract before work begins.",
+    "exam": "Assessed by the supervising lecturer or lecturers.",
+    "lecturer": "By arrangement",
     "schedule": []
   },
   {
@@ -3089,16 +3084,11 @@ export const COURSES = [
     "lang": "Agree with supervisor",
     "priority": "Must",
     "type": "Thesis",
-    "note": "Usually six months. For you, admission requirements must be complete before starting thesis.",
-    "description": "Final master's thesis involving original research, culminating in a written dissertation and oral defense.",
-    "prerequisites": "Requires completion of foundational modules and consent of instructor.",
-    "exam": "Master Thesis & Oral Defense",
-    "lecturer": "Prof. Ivan Dokmanić",
-    "syllabus": [
-      "Conduct independent literature review.",
-      "Formulate a novel research question or engineering goal.",
-      "Present findings in a structured scientific report."
-    ],
+    "note": "Six months including the written thesis.",
+    "description": "Research a method or application of data science and submit the thesis electronically.",
+    "prerequisites": "Fulfil all admission conditions, pass thesis preparation and earn at least 76 CP in foundations and electives.",
+    "exam": "Present your thesis to the university community for 30 minutes after earning all 84 taught CP.",
+    "lecturer": "By arrangement",
     "schedule": []
   },
   {

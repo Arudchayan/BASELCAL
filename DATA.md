@@ -16,6 +16,16 @@ Runtime: `src/degrees/registry.ts` loads manifests; `src/degrees/dataSciencePack
 
 **`degree_rules.json`** (repo root) mirrors `degrees/data-science/rules.json` **targets only** so `validate_all.cjs` can run without the TS bundler. After editing pack rules, keep targets in sync — `npm run validate` checks parity.
 
+## Data Science thesis milestones
+
+The [University of Basel study plan effective in Fall 2026, pages 2–3](https://www.unibas.ch/dam/jcr:d8b53050-7f04-468f-93f5-d432b53617a0/MSG_Data%20Science_01.2026-12-04-08-41-16.pdf) governs the synthetic `T-PREP` and `T-THESIS` records and `src/thesisReadiness.ts`.
+
+- Before preparation, obtain approval for the study contract.
+- Before starting the thesis, satisfy all admission conditions, pass preparation and earn at least 76 CP across the three foundations and Data Science electives.
+- Before presenting, earn all 84 CP from those modules. The six-month thesis is followed by a 30-minute presentation open to the university community.
+
+The planner counts each allocated course once. Semester placement projects timing. Completion marks are self-reported. Only the University can verify admission conditions, compulsory courses, contracts and eligibility.
+
 ## Authority ladder (what wins on conflict)
 
 1. **Official program rules** — pack `degrees/data-science/rules.json` → `src/degreeRules.ts` (2026 MSc DS CP targets)
