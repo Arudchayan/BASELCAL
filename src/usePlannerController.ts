@@ -1,5 +1,5 @@
 import type { ImportReportData } from './ImportReportModal';
-import { DEFAULT_START_TERM, semestersFor, type StartTerm } from './semesterCalendar';
+import { DEFAULT_START_TERM, type StartTerm } from './semesterCalendar';
 import { loadStartTerm } from './planStorage';
 import { findPrerequisiteHints } from './prerequisites';
 import { movePlannedCourse } from './planSwap';
@@ -9,7 +9,7 @@ import type { DropResult } from '@hello-pangea/dnd';
 import type { ToastData } from './Toast';
 import { COURSES } from './courses';
 import { loadSavedTimetable, type SavedTimetable } from './timetableChange';
-import { evaluatePack, withAdmissionTarget } from './degrees/ruleEngine';
+import { withAdmissionTarget } from './degrees/ruleEngine';
 import { getPackRules } from './degrees/registry';
 import type { ProgrammeId } from './degrees/types';
 import {
@@ -21,7 +21,6 @@ import {
   type StudentConfig,
 } from './studentConfig';
 import { parseOffering } from './offering';
-import { findConflicts } from './conflicts';
 import {
   ensurePlanMigrated,
   loadPlanForProgrammeDetailed,
@@ -35,14 +34,13 @@ import {
   exportPlanPayload,
   loadCompletion,
   type CompletedCourses,
-  importPlanPayload,
   buildPresetPlan,
   buildPlanFromStudentConfig,
   allPlannedCourses,
   courseById,
   clearOwnerBrowserData,
 } from './planStorage';
-import { COVERAGE_POLICY, isDisputedModule } from './coveragePolicy';
+import { COVERAGE_POLICY } from './coveragePolicy';
 import { readSharedPlanDetailedFromHash, clearShareHash } from './share';
 import { useMotionPrefs } from './useMotionPrefs';
 import { courseFullLabel } from './courseLabel';
@@ -498,81 +496,36 @@ export function usePlannerController() {
   const handleExportSemester = () => setCalendarPreview('');
   const handleExportCourse = setCalendarPreview;
 
+  const importSequence = useRef(0);
   const handleImportFile = async (file: File) => {
+    const sequence = ++importSequence.current;
     try {
-      const text = await file.text();
-      const data = JSON.parse(text);
-      const imported = importPlanPayload(data);
-      if (!imported) {
-        setConfirmRequest({
-          title: 'Import plan',
-          message: 'Unrecognized plan file format.',
-          confirmLabel: 'OK',
-          variant: 'alert',
-          onConfirm: () => undefined,
-        });
-        return;
-      }
-      setConfirmRequest({
-        title: 'Import this plan file?',
-        message: 'It replaces your current board.',
-        confirmLabel: 'Import plan',
-        variant: 'confirm',
-        onConfirm: () => {
-          const nextAdmission =
-            typeof imported.admissionTarget === 'number'
-              ? clampAdmission(imported.admissionTarget)
-              : admissionTarget;
-          if (nextAdmission !== admissionTarget) {
-            setAdmissionTarget(nextAdmission);
-            reportStorage('admission', writeAdmissionTarget(nextAdmission));
-          }
-          replaceImportedPlan(imported.plan, imported.completed, imported.programmeId, imported.startTerm);
-          openSemestersWithCourses(imported.plan);
-          if (imported.notes && typeof imported.notes === 'object') setPersonalNotes(imported.notes);
-          if (imported.shortlist) setShortlist(imported.shortlist);
-          const courses = allPlannedCourses(imported.plan);
-          const ev = evaluatePack(courses, packRules, nextAdmission);
-          const conflictCount = SEMESTER_IDS.reduce((n, sem) => n + findConflicts(imported.plan[sem], sem, undefined, false, imported.startTerm).length, 0);
-          const disputedCount = courses.filter((c) => isDisputedModule(c.id)).length;
-          const missingSched = courses.filter(
-            (c) =>
-              c.type !== 'Admission' &&
-              c.module !== 'Thesis' &&
-              !(c.when || '').toLowerCase().includes('learning contract') &&
-              (!c.schedule || c.schedule.length === 0),
-          ).length;
-          const caveats: string[] = [];
-          if (conflictCount > 0) caveats.push(`${conflictCount} timetable conflict(s)`);
-          if (disputedCount > 0) caveats.push(`${disputedCount} disputed module(s)`);
-          if (missingSched > 0) caveats.push(`${missingSched} schedule-unknown`);
-          const status = ev.isComplete
-            ? caveats.length
-              ? `Buckets OK — but check: ${caveats.join('; ')}.`
-              : 'All buckets OK and no conflict/dispute/schedule caveats flagged.'
-            : ev.issues.slice(0, 3).join('; ');
-          const kept = SEMESTER_IDS.map((sem) => ({
-            semTitle: semestersFor(imported.startTerm).find((s) => s.id === sem)?.title ?? sem,
-            courses: imported.plan[sem],
-          })).filter((section) => section.courses.length > 0);
-          setImportReport({
-            kept,
-            droppedIds: imported.droppedIds,
-            duplicateIds: imported.duplicateIds,
-            summary: `MSc ${ev.stats.mscTotal}/${ev.rules.mscTotal.target}, grand ${ev.stats.grandTotal}/${ev.rules.grandTotal.target}.`,
-            status,
-            caveats,
-          });
-        },
+      const { reviewPlanFile } = await import('./planFile');
+      const request = await reviewPlanFile(file, {
+        plan, admissionTarget, startTerm, packRules,
+        completedCount: Object.keys(completed).length,
+        noteCount: Object.keys(personalNotes).length,
+        wishlistCount: shortlist.length,
+      }, (imported, report) => {
+        const snapshot = historyRef.current.current;
+        if (snapshot.plan !== plan || snapshot.completed !== completed || sequence !== importSequence.current) {
+          showToast('Your board changed. Select the file again to review it.');
+          return;
+        }
+        const next = imported.admissionTarget;
+        if (next !== undefined && next !== admissionTarget) {
+          setAdmissionTarget(next);
+          reportStorage('admission', writeAdmissionTarget(next));
+        }
+        replaceImportedPlan(imported.plan, imported.completed, imported.programmeId, imported.startTerm);
+        openSemestersWithCourses(imported.plan);
+        if (imported.notes) setPersonalNotes(imported.notes);
+        if (imported.shortlist) setShortlist(imported.shortlist);
+        setImportReport(report);
       });
+      if (sequence === importSequence.current) setConfirmRequest(request);
     } catch {
-      setConfirmRequest({
-        title: 'Import plan',
-        message: 'Failed to import plan JSON.',
-        confirmLabel: 'OK',
-        variant: 'alert',
-        onConfirm: () => undefined,
-      });
+      if (sequence === importSequence.current) showToast('Could not load the import preview. Try again.');
     }
   };
 
