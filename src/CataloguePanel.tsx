@@ -1,5 +1,6 @@
 import { Droppable } from '@hello-pangea/dnd';
-import { useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { withoutDatedClashes } from './catalogueClashes';
 import { ChevronDown, Search, Star } from 'lucide-react';
 import { COURSES } from './courses';
 import { CourseCard } from './CourseCard';
@@ -9,7 +10,7 @@ import type { PlannerController } from './usePlannerController';
 
 interface Props {
   planner: Pick<PlannerController,
-  'narrowViewport' | 'catalogOpen' | 'setCatalogOpen' | 'catalogCourses' | 'search' | 'setSearch' |
+  'plan' | 'startTerm' | 'narrowViewport' | 'catalogOpen' | 'setCatalogOpen' | 'catalogCourses' | 'search' | 'setSearch' |
   'moduleFilter' | 'setModuleFilter' | 'priorityFilter' | 'setPriorityFilter' | 'semesterFilter' |
   'setSemesterFilter' | 'semesters' | 'showShortlistOnly' | 'setShowShortlistOnly' | 'wishlistCourses' |
   'compareIds' | 'compareCourses' | 'setCompareNotice' | 'setCompareIds' | 'setShowCompare' |
@@ -19,7 +20,7 @@ interface Props {
 
 export function CataloguePanel({ planner }: Props) {
   const {
-    narrowViewport, catalogOpen, setCatalogOpen, catalogCourses, search, setSearch, moduleFilter,
+    plan, startTerm, narrowViewport, catalogOpen, setCatalogOpen, catalogCourses, search, setSearch, moduleFilter,
     setModuleFilter, priorityFilter, setPriorityFilter, semesterFilter, setSemesterFilter, semesters,
     showShortlistOnly, setShowShortlistOnly, wishlistCourses, compareIds, compareCourses,
     setCompareNotice, setCompareIds, setShowCompare, compareNotice, personalNotes, updateNote,
@@ -27,6 +28,10 @@ export function CataloguePanel({ planner }: Props) {
     clearCatalogFilters,
   } = planner;
   const searchRef = useRef<HTMLInputElement>(null);
+  const [hideClashes, setHideClashes] = useState(false);
+  const visibleCourses = useMemo(() => hideClashes && semesterFilter
+    ? withoutDatedClashes(catalogCourses, plan[semesterFilter], semesterFilter, startTerm)
+    : catalogCourses, [hideClashes, semesterFilter, catalogCourses, plan, startTerm]);
 
   return (
     <details
@@ -39,7 +44,7 @@ export function CataloguePanel({ planner }: Props) {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 12 }}>
           <h2 style={{ fontSize: 16 }}>Course catalog</h2>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-            <span className="micro-label">{catalogCourses.length} of {COURSES.length} shown</span>
+            <span className="micro-label">{visibleCourses.length} of {COURSES.length} shown</span>
             <ChevronDown size={15} className="catalog-chevron" aria-hidden="true" />
           </span>
         </div>
@@ -85,7 +90,7 @@ export function CataloguePanel({ planner }: Props) {
           </select>
           <select
             value={semesterFilter}
-            onChange={(e) => setSemesterFilter(e.target.value as SemesterId | '')}
+            onChange={(e) => { setSemesterFilter(e.target.value as SemesterId | ''); if (!e.target.value) setHideClashes(false); }}
             aria-label="Filter by semester offering"
             style={{ flex: 1, minWidth: 120, padding: '7px 8px' }}
           >
@@ -101,6 +106,11 @@ export function CataloguePanel({ planner }: Props) {
           <input type="checkbox" checked={showShortlistOnly} onChange={(e) => setShowShortlistOnly(e.target.checked)} />
           <Star size={13} /> Wishlist only
         </label>
+        <label className="micro" style={{ display: 'block', marginTop: 8 }}>
+          <input type="checkbox" checked={hideClashes && !!semesterFilter} disabled={!semesterFilter}
+            onChange={e => setHideClashes(e.target.checked)} /> Hide listed dated clashes
+        </label>
+        <p className="micro">{semesterFilter ? 'Undated or other-term times remain; verify schedules.' : 'Choose a semester to screen clashes.'}</p>
         {showShortlistOnly && wishlistCourses.length > 0 && (
           <fieldset className="course-compare-picker">
             <legend>Compare 2 or 3 wishlist courses</legend>
@@ -140,7 +150,7 @@ export function CataloguePanel({ planner }: Props) {
               background: snapshot.isDraggingOver ? 'var(--glass-hover-bg)' : 'transparent',
             }}
           >
-            {catalogCourses.map((course, index) => (
+            {visibleCourses.map((course, index) => (
               <CourseCard
                 key={course.id}
                 course={course}
@@ -154,7 +164,7 @@ export function CataloguePanel({ planner }: Props) {
               />
             ))}
             {provided.placeholder}
-            {catalogCourses.length === 0 && (
+            {visibleCourses.length === 0 && (
               <div style={{ padding: '20px 8px', textAlign: 'center' }}>
                 <p style={{ margin: '0 0 4px', fontWeight: 600, color: 'var(--text-primary)' }}>
                   {hasActiveFilters ? 'No courses match your filters' : 'Everything is planned'}
@@ -167,6 +177,7 @@ export function CataloguePanel({ planner }: Props) {
                 {hasActiveFilters && (
                   <button type="button" className="btn btn--ghost" onClick={() => {
                     clearCatalogFilters();
+                    setHideClashes(false);
                     searchRef.current?.focus();
                   }}>
                     Clear search & filters
