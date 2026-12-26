@@ -33,7 +33,7 @@ export default function ThesisChecklist({ plan, completed, admission, target }: 
         {prep === thesis && ' Finish Prep before starting the thesis in the same semester.'}
       </p>}
       Get the Prep contract approved before beginning Prep. Confirm eligibility with the University.
-      {' '}<a href="https://www.unibas.ch/en/Studies/Degree-Programs/Degree-Programs/Data-Science.html" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>Study plan, pp. 2–3</a>
+      {' '}<a href="https://www.unibas.ch/dam/jcr:d8b53050-7f04-468f-93f5-d432b53617a0/MSG_Data%20Science_01.2026-12-04-08-41-16.pdf#page=2" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>Study plan, pp. 2–3 (PDF, German)</a>
     </section>
   );
 }
