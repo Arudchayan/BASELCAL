@@ -1,3 +1,4 @@
+import { RecoveryNotice } from './RecoveryNotice';
 import { OptionalPanel } from './OptionalPanel';
 import { DEFAULT_START_TERM } from './semesterCalendar';
 import { StartTermContext } from './startTermContext';
@@ -95,6 +96,7 @@ function App() {
         </div>
       )}
 
+      <RecoveryNotice key={programmeId} programmeId={programmeId} />
       <PlannerHeader planner={planner} />
 
       <AnimatePresence mode="wait">
