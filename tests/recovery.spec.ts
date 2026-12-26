@@ -38,3 +38,19 @@ for (const blocked of [true, false]) {
       .toEqual([raw, blocked ? null : 'first']);
   });
 }
+
+test('distinct legacy data cannot resurrect a cleared board', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(key => {
+    localStorage.setItem(key, JSON.stringify({ s1: ['ML-45401'] }));
+    localStorage.setItem('basel-ds-plan-v5', JSON.stringify({ s2: ['ML-17165'] }));
+  }, key);
+  await page.reload();
+  await expect(page.locator('.semester-grid')).toContainText('Bioinformatics Algorithms');
+  const empty = JSON.stringify({ s1: [], s2: [], s3: [], s4: [] });
+  await page.evaluate(([key, empty]) => localStorage.setItem(key, empty), [key, empty]);
+  await page.reload();
+  await expect(page.locator('.semester-grid')).toBeVisible();
+  expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe(empty);
+  expect(await page.evaluate(() => localStorage.getItem('basel-ds-plan-v5'))).toContain('ML-17165');
+});

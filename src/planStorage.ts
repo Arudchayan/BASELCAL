@@ -136,6 +136,7 @@ export function clearOwnerBrowserData(): void {
     localStorage.removeItem(HOME_STORAGE_KEY);
     localStorage.removeItem(STORAGE_KEYS.notes);
     localStorage.removeItem(STORAGE_KEYS.shortlist);
+    localStorage.removeItem(MIGRATED_PLAN_KEY);
     localStorage.removeItem(STORAGE_KEYS.plan);
     localStorage.removeItem(STORAGE_KEYS.planLegacyV5);
     localStorage.removeItem(STORAGE_KEYS.planLegacyV4);
@@ -498,13 +499,16 @@ function storedPlanIsEmpty(raw: string | null): boolean {
   return !!parsed && SEMESTER_IDS.every(id => Array.isArray(parsed[id]) && !parsed[id].length);
 }
 
+// A distinct older board must not spring back after an explicit clear.
+const MIGRATED_PLAN_KEY = 'basel-legacy-plan-retained';
+
 export function ensurePlanMigrated(): void {
   const planKey = planStorageKey(DEFAULT_PROGRAMME_ID);
   const notesKey = notesStorageKey(DEFAULT_PROGRAMME_ID);
   const shortlistKey = shortlistStorageKey(DEFAULT_PROGRAMME_ID);
 
   try {
-    if (storedPlanIsEmpty(localStorage.getItem(planKey))) {
+    if (!localStorage.getItem(MIGRATED_PLAN_KEY) && storedPlanIsEmpty(localStorage.getItem(planKey))) {
       const legacyPlanKeys = [STORAGE_KEYS.plan, STORAGE_KEYS.planLegacyV5];
       const sourceKey = legacyPlanKeys.find((key) => localStorage.getItem(key) !== null);
       if (sourceKey) {
@@ -524,7 +528,9 @@ export function ensurePlanMigrated(): void {
     // Older versions have no decoder here. Leave them available for recovery.
     for (const key of [STORAGE_KEYS.plan, STORAGE_KEYS.planLegacyV5]) {
       const raw = localStorage.getItem(key);
-      if (raw !== null && raw === localStorage.getItem(planKey)) localStorage.removeItem(key);
+      if (raw === null) continue;
+      if (raw === localStorage.getItem(planKey)) localStorage.removeItem(key);
+      else if (localStorage.getItem(MIGRATED_PLAN_KEY) === null) localStorage.setItem(MIGRATED_PLAN_KEY, '1');
     }
     if (localStorage.getItem(notesKey) === localStorage.getItem(STORAGE_KEYS.notes)) localStorage.removeItem(STORAGE_KEYS.notes);
     if (localStorage.getItem(shortlistKey) === localStorage.getItem(STORAGE_KEYS.shortlist)) localStorage.removeItem(STORAGE_KEYS.shortlist);
