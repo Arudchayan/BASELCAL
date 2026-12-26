@@ -75,7 +75,7 @@ export async function reviewPlanFile(
     (droppedIds.length || duplicateIds.length) && `Skipped from file · Invalid ${droppedIds.length} · Duplicates ${duplicateIds.length}`,
     notes && `Replace all notes (${current.noteCount} → ${Object.keys(notes).length}).`,
     shortlist && `Replace wishlist (${current.wishlistCount} → ${shortlist.length}).`,
-    (notes || shortlist || admission !== current.admissionTarget) && 'Undo restores the board and completion marks only.',
+    (notes || shortlist || admission !== current.admissionTarget) && 'Undo cannot restore notes, wishlist or admission changes.',
   ].filter(Boolean).join('\n');
 
   return {
