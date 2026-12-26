@@ -88,7 +88,7 @@ test.describe('BASELCAL App Stress Tests', () => {
     await expect(timetableBtn).toBeVisible();
     await timetableBtn.click();
 
-    await expect(page.getByText('Monday').first()).toBeVisible();
+    await expect(page.locator('.timetable-grid').getByText('Monday', { exact: true })).toBeVisible();
     await expect(page.getByText('Weekly Timetable Preview')).toBeVisible();
     // Conflict report or session blocks should render without crashing
     await expect(page.locator('body')).toBeVisible();
