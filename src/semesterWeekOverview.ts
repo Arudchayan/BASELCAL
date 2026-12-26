@@ -5,7 +5,7 @@ import { semesterPeriod, type StartTerm } from './semesterCalendar';
 import { parseClockRange } from './time';
 import type { Course, SemesterId } from './types';
 
-/** Read-only weekly summaries for the published lecture window.
+/** Read-only summaries for lecture weeks and explicit extra meeting weeks.
  * Same contact-minute and clash models as the planner; no new date guesses.
  */
 export function semesterWeekOverview(courses: Course[], semester: SemesterId, startTerm: StartTerm) {
@@ -16,14 +16,26 @@ export function semesterWeekOverview(courses: Course[], semester: SemesterId, st
 
   const incomplete = new Set<Course>();
   const scheduled = new Set<Course>();
-  const rows: { monday: Date; date: string; minutes: number; clashes: number; estimated: boolean }[] = [];
+  const rows: { monday: Date; date: string; minutes: number; clashes: number; estimated: boolean; outsideTeaching: boolean }[] = [];
+  const firstMonday = mondayOfWeek(from);
+  const weeks = new Set<number>();
+  for (let monday = firstMonday; monday <= until; monday = addDays(monday, 7)) weeks.add(+monday);
   for (const course of courses) {
     if (course.scheduleStatus === 'contract' || course.scheduleStatus === 'thesis' || course.scheduleStatus === 'unknown' ||
         !course.schedule?.length || course.schedule.some(session => !CONTACT_DAYS.includes(session.day) || !parseClockRange(session.time))) {
       incomplete.add(course);
     }
+    // Only exact, valid meetings in this academic term can extend the
+    // published lecture window. Reuse the timetable's weekday/term guard.
+    for (const session of course.schedule ?? []) {
+      const date = parseIsoDate(session.from);
+      if (!date || session.from !== session.until || !parseClockRange(session.time)) continue;
+      const monday = mondayOfWeek(date);
+      if (sessionMeetsInWeek(session, monday, semester, startTerm)) weeks.add(+monday);
+    }
   }
-  for (let monday = mondayOfWeek(from); monday <= until; monday = addDays(monday, 7)) {
+  for (const timestamp of [...weeks].sort((a, b) => a - b)) {
+    const monday = new Date(timestamp);
     const active = courses.flatMap(course => (course.schedule ?? [])
       .filter(session => CONTACT_DAYS.includes(session.day) && !!parseClockRange(session.time) &&
         sessionMeetsInWeek(session, monday, semester, startTerm))
@@ -35,6 +47,7 @@ export function semesterWeekOverview(courses: Course[], semester: SemesterId, st
       minutes: weeklyContactHours(courses, monday, semester, startTerm).totalMinutes,
       clashes: findConflicts(courses, semester, monday, false, startTerm).length,
       estimated: active.some(({ session }) => !parseIsoDate(session.from) || !parseIsoDate(session.until)),
+      outsideTeaching: monday < firstMonday || monday > until,
     });
   }
   for (const course of courses) if (!scheduled.has(course)) incomplete.add(course);
