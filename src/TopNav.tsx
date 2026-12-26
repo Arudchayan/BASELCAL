@@ -28,7 +28,6 @@ export type ViewMode = 'board' | 'timetable';
 /**
  * Top navigation bar — pure presentational leaf extracted from App (plan step 46).
  * All state lives in App; every interaction arrives as a prop callback.
- * DOM, classes, labels and titles are byte-identical to the pre-extraction header.
  */
 export function TopNav({
   manifest,
@@ -118,6 +117,7 @@ export function TopNav({
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
       className="glass-panel topnav"
+      data-view={viewMode}
     >
       <div className="brand">
         <div className="brand-mark">{manifest.shortName}</div>
@@ -184,7 +184,6 @@ export function TopNav({
           {moreOpen ? <X size={15} /> : <Menu size={15} />}
           {moreOpen ? 'Close' : 'More'}
         </button>
-        <div className="nav-divider topnav-divider" aria-hidden="true" />
         <div
           ref={panelRef}
           id="topnav-more-panel"
