@@ -75,7 +75,6 @@ export function Timetable({
   onApplySwap: (sem: SemesterId, id: string, choice: SwapChoice) => void;
 }) {
   const startTerm = useStartTerm();
-  const HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
   const HOUR_HEIGHT = 60;
 
   const period = semesterPeriod(activeSem, startTerm);
@@ -123,9 +122,12 @@ export function Timetable({
 
   const totalCp = plannedCourses.reduce((sum, c) => sum + c.cp, 0);
   let rawHours = 0;
+  let firstHour = 8, lastHour = 18;
   for (const d of days) {
     const seen = new Set<string>();
     for (const sess of collectDaySessions(plannedCourses, d, weekMonday, activeSem, startTerm)) {
+      firstHour = Math.min(firstHour, Math.floor(sess.start));
+      lastHour = Math.max(lastHour, Math.ceil(sess.end));
       const key = `${sess.course.id}|${sess.time}`;
       if (seen.has(key)) continue;
       seen.add(key);
@@ -133,6 +135,9 @@ export function Timetable({
     }
   }
   const contactHours = Math.round(rawHours * 2) / 2;
+  // Extend the usual teaching grid only for meetings in the selected week.
+  const hours = Array.from({ length: lastHour - firstHour }, (_, i) => firstHour + i);
+  const gridHeight = hours.length * HOUR_HEIGHT;
 
   const formatTime = (hour: number) => `${hour.toString().padStart(2, '0')}:00`;
 
@@ -376,8 +381,8 @@ export function Timetable({
           </div>
         ))}
 
-        <div style={{ background: 'var(--bg-secondary)', position: 'relative', height: `${(HOURS.length - 1) * HOUR_HEIGHT}px` }}>
-          {HOURS.slice(0, -1).map((h, i) => (
+        <div style={{ background: 'var(--bg-secondary)', position: 'relative', height: gridHeight }}>
+          {hours.map((h, i) => (
             <div
               key={h}
               className="tt-hour"
@@ -398,11 +403,11 @@ export function Timetable({
               style={{
                 background: 'var(--bg-primary)',
                 position: 'relative',
-                height: `${(HOURS.length - 1) * HOUR_HEIGHT}px`,
+                height: gridHeight,
                 borderLeft: '1px solid var(--border-subtle)',
               }}
             >
-              {HOURS.slice(0, -1).map((h, i) => (
+              {hours.map((h, i) => (
                 <div
                   key={h}
                   style={{
@@ -417,7 +422,7 @@ export function Timetable({
               ))}
 
               {sessions.map((sess, i) => {
-                const top = (sess.start - 8) * HOUR_HEIGHT;
+                const top = (sess.start - firstHour) * HOUR_HEIGHT;
                 const height = (sess.end - sess.start) * HOUR_HEIGHT;
                 const { colIndex, colCount } = columns[i];
                 const widthPercent = 96 / colCount;
@@ -427,9 +432,7 @@ export function Timetable({
                 const mandatory = isMandatoryAttendance(sess.course);
                 const kindLabel = sessionKindLabel(sess.kind);
 
-                // Clamp visual position into grid but still show off-hours with a hint
-                const visualTop = Math.max(-4, Math.min(top, (HOURS.length - 2) * HOUR_HEIGHT));
-                const visualHeight = Math.max(18, height - 2);
+                const visualHeight = Math.min(gridHeight - top, Math.max(18, height - 2));
 
                 return (
                   <div
@@ -437,7 +440,7 @@ export function Timetable({
                     title={`${courseFullLabel(sess.course)}\n${kindLabel ? `${kindLabel}\n` : ''}${sess.time}\n${sess.room}\n${mandatory ? 'MANDATORY' : 'FLEXIBLE'}`}
                     className={'tt-session' + (isConflict ? ' tt-session--conflict' : '')}
                     style={{
-                      top: visualTop + 'px',
+                      top: top + 'px',
                       left: leftOffset + '%',
                       width: width + '%',
                       height: visualHeight + 'px',
@@ -445,7 +448,6 @@ export function Timetable({
                       outline: hasTightTransfer(sess) ? '2px dashed var(--warn)' : undefined,
                       outlineOffset: hasTightTransfer(sess) ? '-2px' : undefined,
                       boxSizing: 'border-box',
-                      opacity: sess.start < 8 || sess.end > 19 ? 0.85 : 1,
                     }}
                   >
                     {onShowDetails && (
