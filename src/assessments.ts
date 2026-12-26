@@ -62,6 +62,10 @@ const spring2027: Record<string, AssessmentListing> = {
     sourceUrl: vvUrl(306367),
     entries: [{ label: 'Written exam', certainty: 'unconfirmed', note: 'Spring 2027 date, time and room unconfirmed (VV cites 2026). Course registration also registers the exam; no separate retake.' }],
   },
+  'ML-80986': {
+    sourceUrl: vvUrl(306885) + '#perf',
+    entries: [{ label: 'Continuous assessment', certainty: 'unconfirmed', note: 'Register by enrolling in the course; no repeat exam. Tasks and dates are not published.' }],
+  },
   'ML-78174': {
     sourceUrl: vvUrl(306380),
     entries: [{ ...unconfirmed, label: 'Written exam', note: 'The current listing still refers to the 2026 exam. Spring 2027 date, time, and room are not confirmed.' }],

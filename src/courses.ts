@@ -3268,7 +3268,7 @@ export const COURSES = [
     "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306885",
     "description": "Spring 2027 course on building large language models; VV publishes no description yet.",
     "prerequisites": "See the official course directory.",
-    "exam": "Continuous assessment; details not published.",
+    "exam": "Continuous assessment. Register by enrolling in the course; no repeat exam. Tasks and dates are not published.",
     "lecturer": "See VV",
     "syllabus": [
       "See the official course directory for topics and learning objectives."
