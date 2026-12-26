@@ -18,6 +18,7 @@ import { bucketColor } from './moduleColor';
 import { useMotionPrefs } from './useMotionPrefs';
 import { ContactHours } from './WeeklyContactSummary';
 import { weeklyContactHours } from './contactHours';
+import ThesisChecklist from './ThesisChecklist';
 import { mondayOfWeek, parseIsoDate, toIsoDate } from './scheduleDates';
 
 type ConflictPair = {
@@ -147,14 +148,6 @@ export function ProgressPanel({
       (!c.schedule || c.schedule.length === 0),
   );
   const hasProvisionalRandomizedAlgorithms = courses.some((c) => c.id === 'M-77777');
-  const taughtCourseCp = (semesterCourses: Course[]) => semesterCourses
-    .filter((c) => c.type !== 'Admission' && c.module !== 'Thesis')
-    .reduce((sum, c) => sum + c.cp, 0);
-  const taughtBeforeS4 = (['s1', 's2', 's3'] as SemesterId[])
-    .reduce((sum, sem) => sum + taughtCourseCp(plan[sem]), 0);
-  const markedTaught = taughtCourseCp(courses.filter(({ id }) => completed[id] === true));
-  const remainingTaughtInS4 = taughtCourseCp(plan.s4);
-  const hasThesisInS4 = plan.s4.some((c) => c.id === 'T-THESIS');
 
   return (
     <motion.div
@@ -183,14 +176,8 @@ export function ProgressPanel({
         {hasProvisionalRandomizedAlgorithms && ' M-77777 Randomized Algorithms has no Spring 2027 VV listing; confirm before planning.'}
       </div>
 
-      {hasThesisInS4 && (
-        <div style={{ marginBottom: 16, padding: '10px 12px', borderRadius: 8, background: 'var(--accent-glow)', color: 'var(--text-secondary)', fontSize: 12, lineHeight: 1.5 }}>
-          <strong>Thesis gate:</strong>{' '}
-          {taughtBeforeS4} taught-module CP are planned before Semester 4. You’ve marked {markedTaught} taught-module CP completed. Starting requires 76 earned taught-module CP and completed Master’s Thesis Prep. Check eligibility with the University.
-          {remainingTaughtInS4 > 0
-            ? ` Semester 4 contains the remaining ${remainingTaughtInS4} taught-module CP; complete them before the thesis presentation, reaching ${taughtBeforeS4 + remainingTaughtInS4} CP.`
-            : ' All taught-module CP are placed before the thesis semester.'}
-        </div>
+      {courses.length > 0 && (
+        <ThesisChecklist plan={plan} completed={completed} admission={earned.admission} target={admissionTarget} />
       )}
 
       <div className="metrics-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px' }}>
@@ -199,7 +186,7 @@ export function ProgressPanel({
             key={b.key}
             label={b.label}
             value={b.value}
-            earned={Math.min(earned[b.key] ?? 0, b.kind === 'exact' ? b.target : b.value)}
+            earned={earned[b.key] ?? 0}
             target={b.target}
             color={bucketColor(b.key)}
             kind={b.kind}
