@@ -119,7 +119,7 @@ test('shows imported weekend clashes in the grid and mobile agenda only when act
   const agenda = page.locator('.timetable-agenda');
   await expect(agenda.getByRole('heading', { name: 'Saturday' })).toBeVisible();
   const sundaySection = agenda.locator('section').filter({ has: page.getByRole('heading', { name: 'Sunday' }) });
-  await sundaySection.getByRole('button', { name: /^Details for Analysis I/ }).click();
+  await sundaySection.getByRole('button', { name: /Analysis I.*Course details/ }).click();
   await expect(page.getByRole('dialog').getByText('This course has a weekend session.')).toBeVisible();
 });
 
