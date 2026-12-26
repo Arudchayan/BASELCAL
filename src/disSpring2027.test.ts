@@ -36,7 +36,7 @@ describe('Distributed Information Systems, Spring 2027', () => {
     expect(course.schedule!.filter(session => session.time === '12:15 - 14:00').every(session => session.room === 'Spiegelgasse 5, Seminarraum 05.002')).toBe(true);
     expect(assessmentsFor(course.id, 's2')).toEqual({
       sourceUrl: course.url,
-      entries: [{ label: 'Final exam', certainty: 'unconfirmed', note: 'Expected dates: June 23–25, 2027. Time and room are not published.' }],
+      entries: [{ label: 'Final exam', certainty: 'window', slots: ['23','24','25'].map(day => ({ date: `2027-06-${day}`, time: null })), note: 'Expected exam dates; time and room are not published.' }],
     });
     expect(result.ics).not.toMatch(/202706(23|24|25)T/);
   });

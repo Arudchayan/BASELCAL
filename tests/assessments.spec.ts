@@ -22,14 +22,15 @@ test('selected-semester assessment dates and uncertainty are visible on a phone'
   await page.keyboard.press('Enter');
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
 
-  const confirmed = panel.locator('.assessment-entry--confirmed').filter({ hasText: 'Written exam' });
+  const confirmed = panel.locator('.assessment-entry--confirmed').filter({ hasText: '17 Jun 2027' });
   await expect(confirmed).toContainText('17 Jun 2027');
   await expect(confirmed).toContainText('10:00–12:00');
   await expect(panel.getByRole('link', { name: /official listing for high performance computing/i }))
     .toHaveAttribute('href', 'https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306389');
   await expect(panel.locator('.assessment-entry--expected')).toContainText('15 Jun 2027');
   await expect(panel.locator('.assessment-entry--window')).toContainText('No individual appointment confirmed');
-  await expect(panel.locator('.assessment-entry--unconfirmed')).toHaveCount(2);
+  await expect(panel.locator('.assessment-entry--unconfirmed')).toHaveCount(1);
+  await expect(panel.locator('.assessment-entry--confirmed').filter({ hasText: '9 Jun 2027' })).toContainText('Time not published');
   await expect(panel).not.toContainText('2026');
 
   await page.getByRole('group', { name: 'Timetable semester' }).getByRole('button', { name: 'Sem 1' }).click();
@@ -73,13 +74,21 @@ for (const width of [390, 1280]) test(`assessment agenda keeps June uncertainty 
   await expect(toggle).toBeFocused();
   const agenda = panel.getByRole('region', { name: 'Chronological assessment agenda' });
   const dates = await agenda.getByTestId('assessment-agenda-day').locator('h5 time').evaluateAll(els => els.map(e => e.getAttribute('datetime')));
-  expect(dates).toEqual(['2027-04-15', '2027-06-15', '2027-06-17', '2027-06-23', '2027-06-24', '2027-06-25']);
+  expect(dates).toEqual(['2027-04-15', '2027-06-09', '2027-06-15', '2027-06-17', '2027-06-23', '2027-06-24', '2027-06-25']);
   const june23 = agenda.getByTestId('assessment-agenda-day').filter({ has: page.locator('time[datetime="2027-06-23"]') });
   await expect(june23.locator('[data-certainty="expected"]')).toContainText('14:00–16:00');
   await expect(june23.getByTestId('assessment-confirmed-overlap')).toHaveCount(0);
-  await expect(agenda.getByTestId('assessment-agenda-undated')).toContainText('June 23–25, 2027. Time and room are not published.');
-  await expect(agenda.getByTestId('assessment-agenda-undated')).toContainText('Time not published');
-  await expect(agenda.locator('[data-certainty="window"]')).toHaveCount(2);
+  await expect(agenda.getByTestId('assessment-agenda-undated')).toHaveCount(0);
+  await expect(agenda.getByTestId('assessment-unknown-overlap')).toHaveCount(3);
+  for (const day of ['23', '24', '25']) {
+    const dated = agenda.getByTestId('assessment-agenda-day').filter({ has: page.locator(`time[datetime="2027-06-${day}"]`) });
+    await expect(dated.getByTestId('assessment-unknown-overlap')).toContainText('Same day; time overlap unknown');
+    await expect(dated.locator('.assessment-agenda__slot').filter({ hasText: /distributed information systems/i })).toContainText('Time not published');
+  }
+  const solo = agenda.getByTestId('assessment-agenda-day').filter({ has: page.locator('time[datetime="2027-06-09"]') });
+  await expect(solo).toContainText('Time not published');
+  await expect(solo.getByTestId('assessment-unknown-overlap')).toHaveCount(0);
+  await expect(agenda.locator('[data-certainty="window"]')).toHaveCount(5);
   await expect(agenda.locator('[data-certainty="window"]').first()).toContainText('no individual appointment confirmed');
   await expect(agenda.getByTestId('assessment-overlap-summary')).toContainText('Missing or uncertain times cannot establish an all-clear');
   await expect(panel.getByRole('link', { name: /official listing for high performance computing/i })).toHaveCount(1);
