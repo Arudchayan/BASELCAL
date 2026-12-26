@@ -18,7 +18,7 @@ for (const width of [390, 1280]) {
       const slot = page.locator(width === 390 ? '.timetable-agenda__item' : '.tt-session')
         .filter({ hasText: 'Analysis I' }).first();
       const download = slot.getByRole('button', { name: /Download calendar for Analysis I/ });
-      const details = slot.getByRole('button', { name: /Details for Analysis I/ });
+      const details = slot.getByRole('button', { name: width === 390 ? /Analysis I.*Course details/ : /Details for Analysis I/ });
       await download.focus();
       const toDetails = width === 390 ? 'Tab' : 'Shift+Tab';
       const toDownload = width === 390 ? 'Shift+Tab' : 'Tab';
