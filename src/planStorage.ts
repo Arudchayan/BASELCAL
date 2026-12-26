@@ -449,22 +449,25 @@ export function planToIds(plan: PlanState): Record<SemesterId, string[]> {
   };
 }
 
-function migrateLegacyPlan(raw: unknown): RehydrateResult | null {
-  if (!raw || typeof raw !== 'object') return null;
-  const obj = raw as Record<string, unknown>;
-  if (!SEMESTER_IDS.some((sem) => Array.isArray(obj[sem]))) return null;
-  const idMap: Record<string, unknown> = {};
-
+// A missing semester is valid in older backups. A malformed one must never
+// silently become an empty semester that replaces the user's saved courses.
+function isPlanMap(value: unknown): value is Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const map = value as Record<string, unknown>;
+  let present = false;
+  let count = 0;
   for (const sem of SEMESTER_IDS) {
-    const items = obj[sem];
-    if (!Array.isArray(items)) {
-      idMap[sem] = [];
-      continue;
+    if (!Object.hasOwn(map, sem)) continue;
+    present = true;
+    const rows = map[sem];
+    // Bound the rendered report even for a small file full of repeats.
+    if (!Array.isArray(rows) || (count += rows.length) > 2048) return false;
+    for (const row of rows) {
+      const id = typeof row === 'string' ? row : row?.id;
+      if (typeof id !== 'string' || id.length > 256 || !id.trim()) return false;
     }
-    idMap[sem] = items;
   }
-
-  return rehydratePlanDetailed(idMap);
+  return present;
 }
 
 function storedPlanIsEmpty(raw: string | null): boolean {
@@ -635,7 +638,7 @@ function importV1PlanPayload(obj: Record<string, unknown>): PlanImportResult | n
   if (typeof obj.programmeId !== 'string' || !isEnabledProgrammeId(obj.programmeId)) return null;
   // Missing or non-canonical disclaimer rejects the whole blob (do not invent a second line).
   if (obj.disclaimer !== PLAN_DISCLAIMER) return null;
-  if (!obj.plan || typeof obj.plan !== 'object') return null;
+  if (!isPlanMap(obj.plan)) return null;
   if (obj.startTerm !== undefined && !isStartTerm(obj.startTerm)) return null;
 
   const admissionTarget = clampAdmission(
@@ -644,7 +647,7 @@ function importV1PlanPayload(obj: Record<string, unknown>): PlanImportResult | n
       : ADMISSION_TARGET_DEFAULT,
   );
   const { plan, droppedIds, duplicateIds } = rehydratePlanDetailed(
-    obj.plan as Record<string, unknown>,
+    obj.plan,
     { dropInvalidAllocatedModule: true },
   );
   return {
@@ -671,12 +674,15 @@ export function importPlanPayload(data: unknown): PlanImportResult | null {
     ? clampAdmission(obj.admissionTarget)
     : undefined;
 
-  if ((obj.version === 3 || obj.version === 2) && obj.plan && typeof obj.plan === 'object') {
-    const { plan, droppedIds, duplicateIds } = rehydratePlanDetailed(obj.plan as Record<string, unknown>);
+  if (obj.version === 3 || obj.version === 2) {
+    if (!isPlanMap(obj.plan) ||
+        (obj.notes !== undefined && !isNotesRecord(obj.notes)) ||
+        (obj.shortlist !== undefined && !isStringArray(obj.shortlist))) return null;
+    const { plan, droppedIds, duplicateIds } = rehydratePlanDetailed(obj.plan);
     return {
       plan,
-      notes: obj.notes && typeof obj.notes === 'object' ? obj.notes as Record<string, string> : undefined,
-      shortlist: Array.isArray(obj.shortlist) ? (obj.shortlist as string[]) : undefined,
+      notes: obj.notes,
+      shortlist: obj.shortlist,
       droppedIds,
       duplicateIds,
       admissionTarget,
@@ -684,16 +690,8 @@ export function importPlanPayload(data: unknown): PlanImportResult | null {
   }
 
   // Accept bare { s1: [...], ... } id or course maps
-  const migrated = migrateLegacyPlan(obj);
-  if (migrated) {
-    return {
-      plan: migrated.plan,
-      droppedIds: migrated.droppedIds,
-      duplicateIds: migrated.duplicateIds,
-      admissionTarget,
-    };
-  }
-  return null;
+  if (obj.version !== undefined || obj.v !== undefined || !isPlanMap(obj)) return null;
+  return { ...rehydratePlanDetailed(obj), admissionTarget };
 }
 
 export function allPlannedCourses(plan: PlanState): Course[] {
