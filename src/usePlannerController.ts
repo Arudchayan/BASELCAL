@@ -503,13 +503,30 @@ export function usePlannerController() {
   useLayoutEffect(() => {
     importRevision.current++;
   }, [personalNotes, shortlist, admissionTarget, startTerm, programmeId]);
+  const keys = useMemo(() => [planStorageKey(programmeId), completionStorageKey(programmeId),
+    startTermStorageKey(programmeId), ADMISSION_STORAGE_KEY,
+    notesStorageKey(programmeId), shortlistStorageKey(programmeId)], [programmeId]);
+  const staleTab = useRef(false);
+  useLayoutEffect(() => {
+    // usePlan synchronizes completion marks. The remaining values can be
+    // older than storage even before the user chooses a file.
+    const changed = (event: StorageEvent) => {
+      if (event.storageArea === localStorage && (event.key === null ||
+          (keys.includes(event.key) && event.key !== completionStorageKey(programmeId)))) {
+        staleTab.current = true;
+      }
+    };
+    window.addEventListener('storage', changed);
+    return () => window.removeEventListener('storage', changed);
+  }, [keys, programmeId]);
   const handleImportFile = async (file: File) => {
     const sequence = ++importSequence.current;
     const revision = importRevision.current;
-    // A second tab can change these values without updating our React state.
-    const keys = [planStorageKey(programmeId), completionStorageKey(programmeId),
-      startTermStorageKey(programmeId), ADMISSION_STORAGE_KEY,
-      notesStorageKey(programmeId), shortlistStorageKey(programmeId)];
+    const staleMessage = 'Your saved data changed. Reload and review the file again.';
+    if (staleTab.current) {
+      showToast(staleMessage);
+      return;
+    }
     const read = (key: string) => {
       try { return localStorage.getItem(key); } catch { return undefined; }
     };
@@ -523,9 +540,9 @@ export function usePlannerController() {
         wishlistCount: shortlist.length,
       }, (imported, report) => {
         const snapshot = historyRef.current.current;
-        if (keys.some((key, i) => read(key) !== original[i]) ||
+        if (staleTab.current || keys.some((key, i) => read(key) !== original[i]) ||
             revision !== importRevision.current || snapshot.plan !== plan || snapshot.completed !== completed || sequence !== importSequence.current) {
-          showToast('Your saved data changed. Reload and review the file again.');
+          showToast(staleMessage);
           return;
         }
         const next = imported.admissionTarget;

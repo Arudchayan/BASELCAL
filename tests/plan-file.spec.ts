@@ -77,3 +77,25 @@ test('a newer note in a second tab invalidates the import preview', async ({ pag
   expect(await page.evaluate(() => localStorage.getItem('basel-notes-v7:data-science'))).toContain('Newer');
   expect(await page.evaluate(() => localStorage.getItem('basel-plan-v7:data-science'))).not.toContain('ML-45401');
 });
+
+test('a stale tab must reload before reviewing a replacement', async ({ page, context }) => {
+  await page.goto('/');
+  await expect(page.locator('.semester-grid')).toBeVisible();
+  const other = await context.newPage();
+  await other.goto('/');
+  await expect(other.locator('.semester-grid')).toBeVisible();
+  const noteKey = 'basel-notes-v7:data-science';
+  await other.evaluate(key => localStorage.setItem(key, '{"ML-45401":"Keep"}'), noteKey);
+  const select = () => page.locator('input[type=file]').setInputFiles({
+    name: 'backup.json', mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ version: 3, plan: { s1: ['ML-45401'] }, notes: {} })),
+  });
+  await select();
+  await expect(page.getByText(/Your saved data changed/)).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.reload();
+  await select();
+  await expect(page.getByRole('dialog')).toContainText('Replace all notes (1 → 0)');
+  await page.keyboard.press('Escape');
+  expect(await page.evaluate(key => localStorage.getItem(key), noteKey)).toContain('Keep');
+});
