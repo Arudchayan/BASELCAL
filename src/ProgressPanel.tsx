@@ -18,6 +18,7 @@ import { bucketColor } from './moduleColor';
 import { useMotionPrefs } from './useMotionPrefs';
 import { ContactHours } from './WeeklyContactSummary';
 import { weeklyContactHours } from './contactHours';
+import { taughtCp, thesisChecks } from './thesisReadiness';
 import { mondayOfWeek, parseIsoDate, toIsoDate } from './scheduleDates';
 
 type ConflictPair = {
@@ -147,14 +148,9 @@ export function ProgressPanel({
       (!c.schedule || c.schedule.length === 0),
   );
   const hasProvisionalRandomizedAlgorithms = courses.some((c) => c.id === 'M-77777');
-  const taughtCourseCp = (semesterCourses: Course[]) => semesterCourses
-    .filter((c) => c.type !== 'Admission' && c.module !== 'Thesis')
-    .reduce((sum, c) => sum + c.cp, 0);
-  const taughtBeforeS4 = (['s1', 's2', 's3'] as SemesterId[])
-    .reduce((sum, sem) => sum + taughtCourseCp(plan[sem]), 0);
-  const markedTaught = taughtCourseCp(courses.filter(({ id }) => completed[id] === true));
-  const remainingTaughtInS4 = taughtCourseCp(plan.s4);
-  const hasThesisInS4 = plan.s4.some((c) => c.id === 'T-THESIS');
+  const taughtBeforeS4 = taughtCp([...plan.s1, ...plan.s2, ...plan.s3]);
+  const remainingTaughtInS4 = taughtCp(plan.s4);
+  const { markedTaught, startShort, presentationShort, prep } = thesisChecks(courses, completed);
 
   return (
     <motion.div
@@ -183,15 +179,16 @@ export function ProgressPanel({
         {hasProvisionalRandomizedAlgorithms && ' M-77777 Randomized Algorithms has no Spring 2027 VV listing; confirm before planning.'}
       </div>
 
-      {hasThesisInS4 && (
-        <div style={{ marginBottom: 16, padding: '10px 12px', borderRadius: 8, background: 'var(--accent-glow)', color: 'var(--text-secondary)', fontSize: 12, lineHeight: 1.5 }}>
-          <strong>Thesis gate:</strong>{' '}
-          {taughtBeforeS4} taught-module CP are planned before Semester 4. You’ve marked {markedTaught} taught-module CP completed. Starting requires 76 earned taught-module CP and completed Master’s Thesis Prep. Check eligibility with the University.
-          {remainingTaughtInS4 > 0
-            ? ` Semester 4 contains the remaining ${remainingTaughtInS4} taught-module CP; complete them before the thesis presentation, reaching ${taughtBeforeS4 + remainingTaughtInS4} CP.`
-            : ' All taught-module CP are placed before the thesis semester.'}
-        </div>
-      )}
+      <section aria-label="Thesis readiness" style={{ marginBottom: 16, padding: '10px 12px', borderRadius: 8, background: 'var(--accent-glow)', color: 'var(--text-secondary)', fontSize: 12, lineHeight: 1.5 }}>
+        <strong>Thesis gate:</strong>{' '}
+        {taughtBeforeS4} taught-module CP are planned before Semester 4; remaining {remainingTaughtInS4} taught-module CP in S4.
+        {' '}You’ve marked {markedTaught} taught-module CP completed out of {taughtBeforeS4 + remainingTaughtInS4} planned.
+        <ul>
+          <li>Start (76 CP + Thesis Prep): {!startShort && prep ? 'Checklist met' : `${startShort} CP short; Prep ${prep ? 'marked complete' : 'not marked complete'}`}.</li>
+          <li>Presentation (84 CP): {presentationShort ? `${presentationShort} CP short` : 'Credit threshold met'}.</li>
+        </ul>
+        Self-marked credits are not university approval. Confirm earned credits and contracts.
+      </section>
 
       <div className="metrics-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px' }}>
         {displayBuckets.map((b) => (
