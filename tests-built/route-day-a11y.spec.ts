@@ -23,6 +23,8 @@ for (const width of [390, 1280]) {
     await expect(friday).toHaveAttribute('tabindex', '-1');
     await page.getByRole('button', { name: 'Set home pin' }).focus();
     await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: 'Exclude Home' })).toBeFocused();
+    await page.keyboard.press('Tab');
     await expect(first).toBeFocused();
     await expect(first).toHaveCSS('outline-style', 'solid');
     await page.keyboard.press('ArrowLeft');
