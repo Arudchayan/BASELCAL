@@ -5,7 +5,7 @@ import { matchesSemesterFilter } from './offering';
 import { courseSearchText, matchesSearch, normalizeSearch } from './search';
 import { allPlannedCourses } from './planStorage';
 import {
-  eligibleModulesFor,
+  eligibleModulesFor, withCourseAllocation,
   type Course,
   type CourseModule,
   type PlanState,
@@ -52,7 +52,7 @@ export function useCatalogFilters(plan: PlanState, shortlist: string[], startTer
 
   const catalogCourses = useMemo(() => {
     const terms = searchKey.split(' ');
-    return (COURSES as Course[]).filter((c) => {
+    const matches = (COURSES as Course[]).filter((c) => {
       const matchSearch = matchesSearch(CATALOGUE_SEARCH_TEXT.get(c.id), terms);
       const matchModule = moduleFilter ? eligibleModulesFor(c).includes(moduleFilter as CourseModule) : true;
       const matchPriority = priorityFilter ? c.priority === priorityFilter : true;
@@ -62,6 +62,8 @@ export function useCatalogFilters(plan: PlanState, shortlist: string[], startTer
         (!c.projectVariantGroup || !plannedProjectGroups.has(c.projectVariantGroup));
       return matchSearch && matchModule && matchPriority && matchShortlist && matchSemester && notPlanned;
     });
+    return moduleFilter ? matches.map(course => course.module === moduleFilter
+      ? course : withCourseAllocation(course, moduleFilter as CourseModule)) : matches;
   }, [searchKey, moduleFilter, priorityFilter, semesterFilter, plannedCourseIds, plannedProjectGroups, showShortlistOnly, shortlist, startTerm]);
 
   const hasActiveFilters = search.trim() !== '' || moduleFilter !== '' || priorityFilter !== '' ||

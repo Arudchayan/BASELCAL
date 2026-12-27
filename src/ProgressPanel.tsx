@@ -151,6 +151,7 @@ export function ProgressPanel({
       !(c.when || '').toLowerCase().includes('learning contract') &&
       (!c.schedule || c.schedule.length === 0),
   );
+  const hasThesis = courses.some(c => c.id === 'T-THESIS');
   const hasProvisionalRandomizedAlgorithms = courses.some((c) => c.id === 'M-77777');
 
   return (
@@ -174,10 +175,6 @@ export function ProgressPanel({
         {hasProvisionalRandomizedAlgorithms && ' M-77777 Randomized Algorithms has no Spring 2027 VV listing; confirm before planning.'}
       </p>
 
-      {courses.length > 0 && (
-        <ThesisChecklist plan={plan} completed={completed} admission={earned.admission} target={admissionTarget} />
-      )}
-
       <div className="metrics-grid">
         {displayBuckets.map((b) => (
           <MetricBox
@@ -196,6 +193,12 @@ export function ProgressPanel({
       </div>
 
       <div className="progress-tools">
+        {courses.length > 0 && (
+          <details open={hasThesis}>
+            <summary>Thesis readiness</summary>
+            <ThesisChecklist plan={plan} completed={completed} admission={earned.admission} target={admissionTarget} />
+          </details>
+        )}
         <details>
           <summary>Weekly contact hours</summary>
           <p className="micro">Scheduled lecture and practical time. Excludes self-study and sessions without times.

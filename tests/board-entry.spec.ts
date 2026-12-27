@@ -44,7 +44,10 @@ test('Electives shortcut assigns a cross-listing to the selected requirement', a
   await summary.press('Enter');
   await page.getByRole('button', { name: 'Browse Electives courses' }).press('Enter');
   await page.getByLabel('Search courses').fill('12246');
-  await page.locator('[data-rfd-draggable-id="M-12246"] .card-quick-add').click();
+  const card = page.locator('[data-rfd-draggable-id="M-12246"]');
+  await expect(card.locator('.module-dot')).toHaveAttribute('title', 'Electives in Data Science');
+  await expect(card.locator('.card-quick-add')).toHaveAccessibleName(/Electives in Data Science/);
+  await card.locator('.card-quick-add').click();
   const allocation = page.getByLabel(/Credit allocation for/);
   await expect(allocation).toHaveValue('Electives in Data Science');
   await page.reload();

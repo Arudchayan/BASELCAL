@@ -481,6 +481,13 @@ function readablePlan(raw: string) {
   } catch { return null; }
 }
 
+function needsRecovery(raw: string) {
+  const data = readablePlan(raw);
+  if (!data) return true;
+  const { droppedIds, duplicateIds } = rehydratePlanDetailed(data);
+  return droppedIds.length > 0 || duplicateIds.length > 0;
+}
+
 // Keep one local copy. If it is occupied or quota is exhausted, leave the
 // unreadable primary untouched and let the normal storage warning surface.
 export function readRecovery(id: ProgrammeId): string[] {
@@ -488,7 +495,7 @@ export function readRecovery(id: ProgrammeId): string[] {
     const saved = localStorage.getItem(recoveryKey(id));
     const current = localStorage.getItem(planStorageKey(id));
     const copies = saved === null ? [] : [saved];
-    if (current !== null && current !== saved && !readablePlan(current)) copies.push(current);
+    if (current !== null && current !== saved && needsRecovery(current)) copies.push(current);
     return copies;
   } catch { return []; }
 }
@@ -565,7 +572,7 @@ export function loadPlanForProgramme(programmeId: ProgrammeId): PlanState {
 export function savePlanForProgramme(programmeId: ProgrammeId, plan: PlanState): boolean {
   try {
     const raw = localStorage.getItem(planStorageKey(programmeId));
-    if (raw !== null && !readablePlan(raw)) {
+    if (raw !== null && needsRecovery(raw)) {
       const key = recoveryKey(programmeId);
       const saved = localStorage.getItem(key);
       if (saved !== null && saved !== raw) return false;

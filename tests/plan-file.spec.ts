@@ -59,3 +59,21 @@ test('review legacy replacements, cancel without writes and confirm across reloa
   await page.reload();
   expect(await saved()).toEqual(expected);
 });
+
+test('a newer note in a second tab invalidates the import preview', async ({ page, context }) => {
+  await page.goto('/');
+  const other = await context.newPage();
+  await other.goto('/');
+  await expect(other.locator('.semester-grid')).toBeVisible();
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'backup.json', mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ version: 3, plan: { s1: ['ML-45401'] }, notes: {} })),
+  });
+  const confirm = page.getByRole('dialog').getByRole('button', { name: 'Import plan' });
+  await expect(confirm).toBeVisible();
+  await other.evaluate(() => localStorage.setItem('basel-notes-v7:data-science', '{"ML-45401":"Newer"}'));
+  await confirm.click();
+  await expect(page.getByText(/Your saved data changed/)).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('basel-notes-v7:data-science'))).toContain('Newer');
+  expect(await page.evaluate(() => localStorage.getItem('basel-plan-v7:data-science'))).not.toContain('ML-45401');
+});

@@ -54,3 +54,14 @@ test('distinct legacy data cannot resurrect a cleared board', async ({ page }) =
   expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe(empty);
   expect(await page.evaluate(() => localStorage.getItem('basel-ds-plan-v5'))).toContain('ML-17165');
 });
+
+test('retains retired course IDs when autosave normalizes the board', async ({ page }) => {
+  await page.goto('/');
+  const original = JSON.stringify({ s1: ['RETIRED-01'] });
+  await page.evaluate(([key, data]) => localStorage.setItem(key, data), [key, original]);
+  await page.reload();
+  await expect(page.getByText(/Dropped 1 unknown/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Download unreadable plan' })).toBeVisible();
+  expect(await page.evaluate(key => localStorage.getItem(key + ':recovery'), key)).toBe(original);
+});

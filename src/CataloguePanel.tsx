@@ -176,7 +176,7 @@ export function CataloguePanel({ planner, ref }: Props) {
                 onNoteChange={(text) => updateNote(course.id, text)}
                 onShowDetails={() => setActiveCourseDetails(course)}
                 onQuickAdd={() => quickAddCourse(course)}
-                quickAddHint={`Add ${courseFullLabel(course)} → ${semShortLabel(semesterFilter || preferredSemesterFor(course))}`}
+                quickAddHint={`Add ${courseFullLabel(course)}${course.allocatedModule ? ` · ${course.allocatedModule}` : ''} → ${semShortLabel(semesterFilter || preferredSemesterFor(course))}`}
               />
             ))}
             {provided.placeholder}

@@ -3,7 +3,7 @@
   position: fixed; bottom: 32px; right: 32px; width: 52px; height: 52px;
   border-radius: 12px; background: var(--accent-primary); color: var(--on-accent);
   display: flex; align-items: center; justify-content: center;
-  border: none; cursor: pointer; box-shadow: 0 6px 20px -6px var(--accent-glow); z-index: 100;
+  border: none; cursor: pointer; box-shadow: 0 6px 20px -6px var(--accent-glow); z-index: 45;
 }
 .tips-panel.quick-tips-panel {
   position: fixed; bottom: 24px; right: 24px;
@@ -31,3 +31,21 @@
 .quick-tips-compose button { padding: 0 12px; }
 .quick-tips-choice { padding: 0 16px 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
 .quick-tips-choice button { padding: 5px 4px; font-size: .78rem; min-width: 0; }
+
+.quick-tips-opener span { display: none; }
+@media (max-width: 720px) {
+  .catalog-verification { flex: 1 1 150px; }
+  .quick-tips-opener {
+    position: static;
+    align-self: center;
+    gap: 6px;
+    width: auto;
+    min-height: 44px;
+    height: auto;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 600;
+  }
+  .quick-tips-opener span { display: inline; }
+}

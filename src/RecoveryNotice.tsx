@@ -7,7 +7,7 @@ export function RecoveryNotice({ programmeId }: { programmeId: ProgrammeId }) {
   if (!copies.length) return null;
   return (
     <aside className="glass-panel no-print" style={{ padding: 16, marginBottom: 12 }} aria-label="Plan recovery">
-      <p role="status">A saved plan could not be read. Download the original for repair before signing out or clearing browser data. It may contain private schedule details.</p>
+      <p role="status">Part or all of a saved plan could not be restored. Download the original for repair before signing out or clearing browser data. It may contain private schedule details.</p>
       {copies.map((raw, index) => (
         <button key={index} className="btn btn--ghost" type="button" onClick={() => {
           const link = document.createElement('a');

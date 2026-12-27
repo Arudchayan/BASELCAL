@@ -347,7 +347,7 @@ function CourseCardInner({
             <span className="module-dot" title={allocatedModule} style={{ background: getModuleColor(allocatedModule) }} />
             <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{course.lang}</span>
             {eligibleModules.length > 1 && !isPlanned && (
-              <span className="pill pill--blue" title={eligibleModules.join(' or ')}>Cross-listed · {eligibleModules.length} modules</span>
+              <span className="pill pill--blue" title={eligibleModules.join(' or ')}>Cross-listed · {course.allocatedModule ?? `${eligibleModules.length} modules`}</span>
             )}
             {scheduleLabel && (
               <span title="First scheduled session" className="pill pill--schedule">

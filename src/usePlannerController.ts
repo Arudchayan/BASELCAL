@@ -7,12 +7,12 @@ import { canReplaceWithUnical } from './unicalSelection';
 import { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react';
 import type { DropResult } from '@hello-pangea/dnd';
 import type { ToastData } from './Toast';
-import { COURSES } from './courses';
 import { loadSavedTimetable, type SavedTimetable } from './timetableChange';
 import { withAdmissionTarget } from './degrees/ruleEngine';
 import { getPackRules } from './degrees/registry';
 import type { ProgrammeId } from './degrees/types';
 import {
+  ADMISSION_STORAGE_KEY,
   clampAdmission,
   isOwnerSession,
   readAdmissionTarget,
@@ -22,6 +22,7 @@ import {
 } from './studentConfig';
 import { parseOffering } from './offering';
 import {
+  planStorageKey, completionStorageKey, startTermStorageKey,
   ensurePlanMigrated,
   loadPlanForProgrammeDetailed,
   savePlanForProgramme,
@@ -270,9 +271,6 @@ export function usePlannerController() {
       ? `Already in plan: ${courseFullLabel(course)}`
       : `Variant already planned: ${courseFullLabel(course)} — pick one 6/12 CP variant`;
 
-  const catalogSelection = (course: Course) => moduleFilter && moduleFilter !== course.module
-    ? withCourseAllocation(course, moduleFilter as CourseModule) : course;
-
   const quickAddCourse = (course: Course) => {
     const reason = duplicateReason(course);
     if (reason) {
@@ -282,7 +280,7 @@ export function usePlannerController() {
     const sem = semesterFilter || preferredSemesterFor(course);
     updatePlan((prev) => ({
       ...prev,
-      [sem]: [...prev[sem], catalogSelection(course)],
+      [sem]: [...prev[sem], course],
     }));
     showToast(`Added ${courseFullLabel(course)} → ${semShortLabel(sem)}`, { label: 'Undo', onClick: undo });
   };
@@ -325,7 +323,7 @@ export function usePlannerController() {
 
     if (source.droppableId === 'catalog') {
       const courseId = draggableId;
-      const course = COURSES.find((c) => c.id === courseId) as Course | undefined;
+      const course = catalogCourses.find(c => c.id === courseId);
       if (!course) return;
       const reason = duplicateReason(course);
       if (reason) {
@@ -335,7 +333,7 @@ export function usePlannerController() {
       const destSem = destination.droppableId as SemesterId;
       updatePlan((prev) => {
         const newDestItems = Array.from(prev[destSem]);
-        newDestItems.splice(destination.index, 0, catalogSelection(course));
+        newDestItems.splice(destination.index, 0, course);
         return { ...prev, [destSem]: newDestItems };
       });
       return;
@@ -508,6 +506,14 @@ export function usePlannerController() {
   const handleImportFile = async (file: File) => {
     const sequence = ++importSequence.current;
     const revision = importRevision.current;
+    // A second tab can change these values without updating our React state.
+    const keys = [planStorageKey(programmeId), completionStorageKey(programmeId),
+      startTermStorageKey(programmeId), ADMISSION_STORAGE_KEY,
+      notesStorageKey(programmeId), shortlistStorageKey(programmeId)];
+    const read = (key: string) => {
+      try { return localStorage.getItem(key); } catch { return undefined; }
+    };
+    const original = keys.map(read);
     try {
       const { reviewPlanFile } = await import('./planFile');
       const request = await reviewPlanFile(file, {
@@ -517,8 +523,9 @@ export function usePlannerController() {
         wishlistCount: shortlist.length,
       }, (imported, report) => {
         const snapshot = historyRef.current.current;
-        if (revision !== importRevision.current || snapshot.plan !== plan || snapshot.completed !== completed || sequence !== importSequence.current) {
-          showToast('Your board changed. Select the file again to review it.');
+        if (keys.some((key, i) => read(key) !== original[i]) ||
+            revision !== importRevision.current || snapshot.plan !== plan || snapshot.completed !== completed || sequence !== importSequence.current) {
+          showToast('Your saved data changed. Reload and review the file again.');
           return;
         }
         const next = imported.admissionTarget;
