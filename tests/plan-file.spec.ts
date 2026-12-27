@@ -2,7 +2,6 @@ import { test, expect } from '@playwright/test';
 
 test('review legacy replacements, cancel without writes and confirm across reload', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
-  await page.goto('/');
   const entries = {
     'basel-plan-v7:data-science': JSON.stringify({ s1: ['M-12246'], s2: [], s3: [], s4: [] }),
     'basel-completed-v1:data-science': '{"M-12246":true}',
@@ -11,10 +10,12 @@ test('review legacy replacements, cancel without writes and confirm across reloa
     'basel-start-term-v1:data-science': 'spring-2027',
     'basel-ds-admission-target': '8',
   };
-  await page.evaluate(entries => {
+  await page.addInitScript(entries => {
+    if (sessionStorage.getItem('basel-test-seeded')) return;
+    sessionStorage.setItem('basel-test-seeded', 'true');
     for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
   }, entries);
-  await page.reload();
+  await page.goto('/');
   const saved = () => page.evaluate(keys =>
     Object.fromEntries(keys.map(key => [key, localStorage.getItem(key)])), Object.keys(entries));
   const file = page.locator('input[type="file"]');
