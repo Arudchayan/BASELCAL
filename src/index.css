@@ -1681,13 +1681,8 @@ input::placeholder, textarea::placeholder { color: var(--text-muted); }
   padding: 8px 12px;
 }
 .optional-panel-notice p { margin: 4px 0; }
-.optional-panel-notice--overlay {
-  position: fixed;
-  right: 16px;
-  bottom: 16px;
-  z-index: 80;
-  max-width: min(320px, calc(100vw - 32px));
-}
+.optional-panel-notice--overlay { max-width: min(320px, calc(100vw - 32px)); }
+.optional-panel-notice--overlay::backdrop { background: #0008; }
 
 /* Contact totals remain visible without relying on a hover tooltip or bar height. */
 .contact-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin-top: 5px; }
