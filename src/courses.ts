@@ -1486,17 +1486,11 @@ export const COURSES = [
     "lang": "Agree with supervisor",
     "priority": "Very high",
     "type": "Project",
-    "note": "Research/project experience is very useful for a PhD application.",
-    "description": "Advanced topics in Machine Learning Project, covering state-of-the-art algorithms, theoretical foundations, and practical implementations.",
-    "prerequisites": "Requires completion of foundational modules and consent of instructor.",
-    "exam": "Written Exam (90 min) & Project (30%)",
-    "lecturer": "Prof. Volker Roth",
-    "syllabus": [
-      "Deep Neural Networks & Backpropagation",
-      "Optimization Landscapes",
-      "Transformers & Attention Mechanisms",
-      "Generative Models (GANs/VAEs)"
-    ],
+    "note": "Choose either the 6 CP or 12 CP variant with your supervisor.",
+    "description": "A supervised Machine Learning project defined by learning contract.",
+    "prerequisites": "Requires a learning contract and consent of the supervisor.",
+    "exam": "Project assessment agreed in the learning contract",
+    "lecturer": "Assigned supervisor",
     "schedule": []
   },
   {
@@ -1929,17 +1923,11 @@ export const COURSES = [
     "lang": "Agree with supervisor",
     "priority": "High",
     "type": "Project",
-    "note": "Useful if your PhD target includes ML systems.",
-    "description": "Foundations of scalable systems and networks, exploring architecture, protocols, and performance evaluation.",
-    "prerequisites": "Requires completion of foundational modules and consent of instructor.",
-    "exam": "Oral Exam (20 mins) & Assignments",
-    "lecturer": "Prof. Christian Tschudin",
-    "syllabus": [
-      "Distributed Algorithms",
-      "Database Internals",
-      "Cloud Computing Architectures",
-      "Concurrency & Fault Tolerance"
-    ],
+    "note": "Choose either the 6 CP or 12 CP variant with your supervisor.",
+    "description": "A supervised Systems Foundations project defined by learning contract.",
+    "prerequisites": "Requires a learning contract and consent of the supervisor.",
+    "exam": "Project assessment agreed in the learning contract",
+    "lecturer": "Assigned supervisor",
     "schedule": []
   },
   {
@@ -2111,7 +2099,8 @@ export const COURSES = [
     "exam": "continuous assessment",
     "lecturer": "Markus Meuwly",
     "syllabus": [
-      "Ability to carry out meaningful computations for chemical and biological systems."
+      "Molecular dynamics and Monte Carlo simulations",
+      "Force fields"
     ],
     "schedule": [
       {
@@ -2934,11 +2923,11 @@ export const COURSES = [
     "lang": "Agree with supervisor",
     "priority": "Very high",
     "type": "Project",
-    "note": "Very useful for a PhD application if research-oriented.",
-    "description": "In-depth study of methodologies and tools for data science, focusing on real-world datasets and analytical problem-solving.",
-    "prerequisites": "Requires completion of foundational modules and consent of instructor.",
-    "exam": "Project & Presentation",
-    "lecturer": "Prof. Ivan Dokmanić",
+    "note": "Choose either the 6 CP or 12 CP variant with your supervisor.",
+    "description": "A supervised Data Science project defined by learning contract.",
+    "prerequisites": "Requires a learning contract and consent of the supervisor.",
+    "exam": "Project assessment agreed in the learning contract",
+    "lecturer": "Assigned supervisor",
     "schedule": []
   },
   {

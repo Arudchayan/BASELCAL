@@ -116,7 +116,10 @@ function applyScrape(courses, scrapedById) {
     if (data.title?.trim()) course.title = data.title.trim();
     if (Number.isFinite(data.cp) && !PRESERVE_CP_IDS.has(course.id)) course.cp = data.cp;
     if (data.description) course.description = data.description;
-    if (data.prerequisites) course.prerequisites = data.prerequisites;
+    // Older caches copied this catalogue default when VV supplied no prerequisite.
+    if (data.prerequisites?.trim() && data.prerequisites.trim() !== 'None specifically required, but general bachelor-level background is assumed.') {
+      course.prerequisites = data.prerequisites;
+    }
     if (data.exam) course.exam = data.exam;
     const lecturer = data.lecturers?.split(',')[0].trim();
     if (lecturer) course.lecturer = lecturer;
@@ -128,7 +131,7 @@ function applyScrape(courses, scrapedById) {
   return updated;
 }
 
-(async () => {
+async function main() {
   const apply = process.argv.includes('--apply');
   const limit = parseInt(process.argv.find((a) => a.startsWith('--limit='))?.split('=')[1] || '0', 10);
 
@@ -190,4 +193,7 @@ function applyScrape(courses, scrapedById) {
     fs.writeFileSync('src/courses.ts', out);
     console.log(`Applied ${count} course updates to src/courses.ts`);
   }
-})();
+}
+
+if (require.main === module) main();
+module.exports = { applyScrape };

@@ -8,6 +8,8 @@ The syllabus cleanup in #251 uses the University of Basel [course directory](htt
 
 When a practical refers back to a lecture or the listing gives no topics, omit unsupported highlights. An absent prerequisite means the directory did not specify one. The snapshot has null prerequisites for AD-62060, M-19300, M-79161, E-11680 and E-25637. Recheck these records when refreshing the snapshot and update `src/catalogContent.test.ts` if requirements change.
 
+The six-credit project records follow their twelve-credit counterparts. The learning contract determines the project scope, supervision and assessment. Keep unsupported prerequisite text out of `vv_scrape_cache.json` as well, since the scraper reuses cached entries.
+
 ## Degree packs (Phase 1)
 
 Each MSc programme is a **degree pack** under `degrees/<id>/`:
