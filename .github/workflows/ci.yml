@@ -16,6 +16,10 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [source-1, source-2, bundle]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -38,13 +42,19 @@ jobs:
           key: playwright-chromium-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
       # Cache browser binaries, not the runner's system packages.
       - run: npx playwright install --with-deps chromium
-      - run: npm test
-      - run: npm run test:bundle
+      - if: matrix.suite == 'bundle'
+        run: npm run test:scrapers
+      - if: matrix.suite == 'source-1'
+        run: npm test -- --shard=1/2
+      - if: matrix.suite == 'source-2'
+        run: npm test -- --shard=2/2
+      - if: matrix.suite == 'bundle'
+        run: npm run test:bundle
       - name: Upload Playwright failure evidence
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: playwright-failure-${{ github.run_attempt }}
+          name: playwright-failure-${{ matrix.suite }}-${{ github.run_attempt }}
           path: |
             playwright-report/
             test-results/

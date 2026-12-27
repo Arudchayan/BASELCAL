@@ -42,7 +42,7 @@ for (const width of [740, 1280, 390]) {
     } else {
       const agenda = page.getByRole('region', { name: 'Day-by-day agenda view' });
       await expect(agenda.getByText('16:15 - 19:45', { exact: true })).toBeVisible();
-      await expect(agenda.getByRole('button', { name: /Details for Causal Inference/ })).toBeVisible();
+      await expect(agenda.getByRole('button', { name: /Causal Inference.*Course details/ })).toBeVisible();
       await expect(grid).not.toBeVisible();
     }
     await page.getByRole('button', { name: 'Previous week', exact: true }).click();

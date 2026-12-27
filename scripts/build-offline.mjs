@@ -20,7 +20,7 @@ function include(id) {
 // Only these views must open on an offline first navigation. Keep optional
 // map, QR, and other dynamic chunks out of install-time network requests.
 // Snapshot comparison and course information are lazy in the page, but must also open on a cold offline reload.
-for (const id of ['index.html', 'src/CourseExplorer.tsx', 'src/Timetable.tsx', 'src/OfflineStatus.tsx', 'src/UnicalImportModal.tsx', 'src/ImportReportModal.tsx', 'src/CalendarPreview.tsx', 'src/TimetableChanges.tsx', 'src/CourseDetailsBody.tsx']) include(id);
+for (const id of ['index.html', 'src/CourseExplorer.tsx', 'src/Timetable.tsx', 'src/OfflineStatus.tsx', 'src/UnicalImportModal.tsx', 'src/ImportReportModal.tsx', 'src/planFile.tsx', 'src/CalendarPreview.tsx', 'src/TimetableChanges.tsx', 'src/CourseDetailsBody.tsx']) include(id);
 const worker = readFileSync(new URL('./offline-worker.js', import.meta.url), 'utf8');
 // Cache Storage preserves the HTML response headers as well as its bytes.
 const hosting = readFileSync(new URL('../vercel.json', import.meta.url));

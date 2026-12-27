@@ -10,7 +10,7 @@ describe('catalogue search text', () => {
   it.each([
     ['GIANLUCA CRIPPA', 'AD-10489-1'],
     ['topologische grundbegriffe', 'AD-10489-2'],
-    ['use proof techniques', 'AD-10489-1'],
+    ['sequences and series', 'AD-10489-1'],
     ['alte universitat, horsaal', 'AD-10489-1'],
   ])('finds %s in course details', (query, id) => {
     expect(results(query)).toContain(id);

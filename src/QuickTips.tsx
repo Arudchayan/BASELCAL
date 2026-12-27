@@ -46,9 +46,9 @@ export function QuickTips({ admissionTarget, grandTotal }: { admissionTarget: nu
         aria-label="Open quick tips"
         aria-haspopup="dialog"
         aria-expanded={isOpen}
-        className="quick-tips-opener"
+        className="quick-tips-opener no-print"
       >
-        <MessageCircle size={22} />
+        <MessageCircle size={22} /><span>Quick tips</span>
       </motion.button>
 
       <AnimatePresence onExitComplete={() => {

@@ -1,3 +1,4 @@
+import { QuickTips } from './QuickTips';
 import {
   DEFAULT_START_TERM,
   START_TERMS,
@@ -16,7 +17,7 @@ const PROGRAMMES = listProgrammes();
 
 interface Props {
   planner: Pick<PlannerController,
-  'manifest' | 'programmeId' | 'enabledProgrammeIds' | 'changeProgramme' | 'viewMode' | 'setViewMode' |
+  'degreeRules' | 'manifest' | 'programmeId' | 'enabledProgrammeIds' | 'changeProgramme' | 'viewMode' | 'setViewMode' |
   'setShowExplorer' | 'loadPreset' | 'ownerSession' | 'logoutOwner' | 'setShowLogin' | 'undoStack' |
   'undo' | 'handleExport' | 'fileInputRef' | 'handleImportFile' | 'startTerm' | 'setShowUnicalImport' |
   'showToast' | 'openShare' | 'handleIcs' | 'theme' | 'setTheme' | 'applyStartTerm' | 'admissionTarget' |
@@ -86,7 +87,7 @@ export function PlannerHeader({ planner }: Props) {
           />
           <span>CP</span>
         </label>
-        <span
+        <span className="catalog-verification"
           title={COVERAGE_POLICY.lastVerified.moduleManifestComplete
             ? `Spring 2027 VV module tree verified: ${COVERAGE_POLICY.lastVerified.spring2027UniqueCourses ?? 0} unique courses across ${COVERAGE_POLICY.lastVerified.spring2027ModuleEntries ?? 0} module entries`
             : 'VV module manifest is incomplete; verify module membership before enrolling'}
@@ -99,6 +100,7 @@ export function PlannerHeader({ planner }: Props) {
             ? ` · VV manifest incomplete — ${COVERAGE_POLICY.lastVerified.catalogCoursesWithVvDetail} pages verified`
             : ''}
         </span>
+        <QuickTips admissionTarget={admissionTarget} grandTotal={planner.degreeRules.grandTotal.target} />
       </div>
 
       {startTerm !== DEFAULT_START_TERM && (

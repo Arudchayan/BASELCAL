@@ -1,3 +1,4 @@
+import { RecoveryNotice } from './RecoveryNotice';
 import { OptionalPanel } from './OptionalPanel';
 import { DEFAULT_START_TERM } from './semesterCalendar';
 import { StartTermContext } from './startTermContext';
@@ -10,7 +11,6 @@ import { COURSES } from './courses';
 import { CourseDetailsModal } from './CourseDetailsModal';
 import './course-compare.css';
 import { registrationNoteFor } from './registrationNotes';
-import { QuickTips } from './QuickTips';
 import { courseById } from './planStorage';
 import type { Course } from './types';
 import './index.css';
@@ -40,7 +40,7 @@ function App() {
   const {
     startTerm, startupDrops, startupDupes, storageOk, sharedLoaded, viewMode, motionPrefs, onDragEnd,
     plan, activeSem, setActiveSem, handleExportSemester, handleExportCourse, setShowUnicalImport,
-    setActiveCourseDetails, shortlist, updatePlan, showToast, undo, admissionTarget, degreeRules,
+    setActiveCourseDetails, shortlist, updatePlan, showToast, undo, admissionTarget,
     savedTimetable, programmeId, setSavedTimetable, showCompare, compareCourses, setShowCompare,
     semesterFilter, addToPlanSemester, duplicateReason, activeCourseDetails, plannedDetailSemester,
     visibleHints, dismissHints, completed, plannedCourseIds, setCourseCompleted, showLogin, setShowLogin,
@@ -95,6 +95,7 @@ function App() {
         </div>
       )}
 
+      <RecoveryNotice key={programmeId} programmeId={programmeId} />
       <PlannerHeader planner={planner} />
 
       <AnimatePresence mode="wait">
@@ -126,8 +127,6 @@ function App() {
           </motion.div>
         )}
       </AnimatePresence>
-
-      <QuickTips admissionTarget={admissionTarget} grandTotal={degreeRules.grandTotal.target} />
 
       {savedTimetable && !(COURSES as Course[]).some(({ id }) => id === savedTimetable.section) && (
         <section className="glass-panel no-print" style={{ padding: '12px 16px', marginTop: 12 }}>

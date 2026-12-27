@@ -42,7 +42,22 @@ npm run dev
 
 Dev server: `http://localhost:5179`
 
-The board starts empty. Drag courses from the catalog, or click **Load example outline** for a sample 120 CP Master’s plan (no admission / Auflagen courses).
+## Plan a semester
+
+1. Choose your start term and enter any additional admission credits from your letter under **Auflagen**. Leave it at zero if none apply.
+2. Choose a requirement under **Curriculum Progress** to browse eligible courses, or **Browse Sem 2** to see courses for that semester. Add a course with **+**, tap **Add to plan** on a phone, or drag it into a semester. A cross-listed course counts once, in the selected module. You can change its allocation on the board.
+3. Mark completed courses as you go. **Thesis readiness** separates your self-reported results from the planned sequence. Starting requires 76 taught credits, successful preparation and fulfilment of admission conditions. Presentation requires all 84 taught credits. Confirm contracts and eligibility with the university.
+4. Check **Timetable** for the actual teaching week before exporting dates. Future terms may be provisional.
+
+**Load example outline** offers a four-semester, 120 CP example without admission conditions. It replaces your board after confirmation.
+
+## Back up and restore
+
+Download a JSON export before replacing a plan or clearing browser data. The export can include completion marks. Keep a separate copy of notes and wishlist items, which current exports omit.
+
+The import preview lists incoming courses and removals, skipped references and changes to personal data before anything is applied. Cancel leaves the plan intact. If another tab changes the saved data while the preview is open, reload before reviewing the file again. Undo cannot recover overwritten notes, wishlist items or admission targets from legacy files.
+
+If a stored plan cannot be fully restored, use **Download unreadable plan** to save its original text for repair. Treat it as private. Signing out clears local recovery copies. See [storage and recovery](docs/STORAGE_VERSIONS.md).
 
 ## Your personal details stay local
 
@@ -80,8 +95,14 @@ npm run validate:details:plan  # only example outline + local student plan
 npm run audit:modules          # refresh the Spring 2027 module-tree snapshot (--fall for HS 2026)
 npm run refresh:catalog        # scrape every catalog VV page and apply times/rooms
 npm run audit:catalog          # scrape every catalog VV page, snapshot only
+npx playwright install chromium
+npm run lint
+npm run test:unit
+npm run test:scrapers
 npm test
 npm run build
+node scripts/check-bundle-budget.mjs
+npm run test:bundle
 ```
 
 ## Degree rules

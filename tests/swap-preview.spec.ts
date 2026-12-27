@@ -55,7 +55,10 @@ for (const mode of ['Move to', 'drag-and-drop'] as const) {
       } else {
         const card = page.locator('[data-rfd-draggable-id="ML-13548_planned"]');
         const handle = card.getByRole('button', { name: /^Drag Foundations of Artificial Intelligence/ });
-        const target = page.locator('[data-rfd-droppable-id="s3"]');
+        // Aim below the existing card's midpoint. The column centre is
+        // ambiguous once card heights change after opening details.
+        const target = page.locator('[data-rfd-draggable-id="ML-17165_planned"]');
+        await page.evaluate(() => document.fonts.ready);
         await handle.scrollIntoViewIfNeeded();
         await target.scrollIntoViewIfNeeded();
         const from = await handle.boundingBox();
@@ -66,7 +69,7 @@ for (const mode of ['Move to', 'drag-and-drop'] as const) {
         await page.mouse.move(edge.x, edge.y);
         await page.mouse.down();
         await page.mouse.move(edge.x + 8, edge.y + 15, { steps: 4 });
-        await page.mouse.move(to!.x + to!.width / 2, to!.y + to!.height / 2, { steps: 16 });
+        await page.mouse.move(to!.x + to!.width / 2, to!.y + to!.height * 0.85, { steps: 16 });
         await page.mouse.up();
       }
       await expect.poll(async () => (await read()).s3).toContainEqual({

@@ -271,3 +271,17 @@ test('drift reader accepts a real VV detail fixture and rejects a non-OK listing
     await context.close();
   }
 });
+
+test('applying an older VV cache ignores the generic prerequisite and accepts real requirements', () => {
+  const { applyScrape } = require('../scrape_and_apply_vv.cjs');
+  const course = { id: 'AD-62060' };
+  const apply = prerequisites => applyScrape([course], {
+    [course.id]: { status: 'ok', prerequisites },
+  });
+  const placeholder = 'None specifically required, but general bachelor-level background is assumed.';
+  apply(placeholder);
+  assert.equal(course.prerequisites, undefined);
+  apply('Linear algebra');
+  apply(placeholder);
+  assert.equal(course.prerequisites, 'Linear algebra');
+});

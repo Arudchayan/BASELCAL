@@ -21,10 +21,10 @@ keys the running app actually reads or writes.
 | `basel-shortlist-v7:<programme>` | v7 | `string[]` (course ids) | n/a (live) |
 | `basel-ds-plan-v6` | v6 | same shape as v7 (added `allocatedModule` refs) | **yes** — copied to `basel-plan-v7:data-science` when the v7 slot is empty |
 | `basel-ds-plan-v5` | v5 | `{ s1..s4: string[] }` (bare ids, no allocations) | **yes** — same carry-forward as v6 |
-| `basel-ds-plan-v4` | v4 | presumed `{ s1..s4: string[] }` | **no — deleted unmigrated** (see gaps) |
-| `basel-ds-plan-v3` | v3 | unversioned-era shape, exact schema unknown | **no — deleted unmigrated** |
-| `basel-ds-plan-v2` | v2 | unversioned-era shape, exact schema unknown | **no — deleted unmigrated** |
-| `basel-ds-plan` | v1 | unversioned-era shape, exact schema unknown | **no — deleted unmigrated** |
+| `basel-ds-plan-v4` | v4 | presumed `{ s1..s4: string[] }` | retained as-is |
+| `basel-ds-plan-v3` | v3 | unversioned-era shape, exact schema unknown | retained as-is |
+| `basel-ds-plan-v2` | v2 | unversioned-era shape, exact schema unknown | retained as-is |
+| `basel-ds-plan` | v1 | unversioned-era shape, exact schema unknown | retained as-is |
 | `basel-ds-notes` | unversioned | `Record<courseId, note>` | **yes** — copied to the v7 notes slot when empty |
 | `basel-ds-shortlist` | unversioned | `string[]` | **yes** — copied to the v7 shortlist slot when empty |
 | `basel-ds-theme` | unversioned | `"light" \| "dark"` | n/a (theme is not versioned; read in place) |
@@ -32,37 +32,18 @@ keys the running app actually reads or writes.
 | `basel-active-programme-v1` | — | programme id | n/a (selector, not plan data) |
 | `baselcal-home-v1` | — | campus-map home pin | n/a (not plan data) |
 | `basel-ds-unlock-v1` (sessionStorage) | — | owner-unlock flag / overlay | n/a (session-scoped by design) |
+| `basel-plan-v7:<programme>:recovery` | #242 | Original text of a plan that could not be fully restored | Removed on sign-out |
+| `basel-legacy-plan-retained` | #242 | Marker for a legacy plan that differs from the current board | Prevents stale restoration after clearing |
 
-## Migration behaviour (`ensurePlanMigrated`)
+## Migration and recovery
 
-Runs only for the default programme (`data-science`) on load:
+Only Data Science reads legacy keys. When the current slot is missing or contains four empty arrays, the newest available v6 or v5 board can migrate into it. An unreadable slot is protected. Legacy notes and wishlists move into unset slots. The app deletes a legacy value only after verifying that the destination contains the same bytes. Distinct old boards remain in storage with a migration marker. Versions 1 through 4 have no reliable decoder and remain untouched until sign-out or browser cleanup.
 
-1. If the v7 plan slot is empty, copy the newest present legacy plan (`v6`, else `v5`) into it.
-2. If the v7 notes/shortlist slots are unset, copy the unversioned values over.
-3. **Delete every legacy key** (`v6`–`v1` plans, unversioned notes/shortlist) so stale
-   copies can never shadow the v7 slots afterwards.
+The plan loader accepts partial semester maps. If the map is unreadable, it opens an empty board. If a course has disappeared or is duplicated, the loader keeps the valid placements. Before writing back in either case, the app preserves the original text under the recovery key. The recovery notice offers a local download. If another original already occupies the slot or saving fails, the app keeps the primary value untouched and warns that changes may not persist. Download both originals and export the current plan before clearing storage.
 
-## Explicit migrate gaps (accepted)
+## File import
 
-- **v1–v4 plan payloads are deleted, not migrated.** Their exact schemas predate
-  the versioned era and were never pinned; writing a migrator would mean guessing
-  at user data. Anyone upgrading from a v4-or-older install starts from an empty
-  board (or the owner seed). Durable backup across versions is the JSON export:
-  writers emit v1 `kind: "baselcal-plan"`; `importPlanPayload` still reads legacy
-  `version: 2` / `version: 3` files.
-- **Only v6/v5 are carried forward**, and only into an *empty* v7 slot — a
-  non-empty v7 board always wins; migration never merges or overwrites.
-- **Only the default programme migrates legacy keys.** `computer-science` and
-  `mathematics` are Phase-1 disabled (`enabled: false`) and always boot empty.
-- **Admission target is global, not per-programme** (`basel-ds-admission-target`
-  via `ADMISSION_STORAGE_KEY` in `studentConfig.ts`).
-- **Corrupt JSON fallback:** `loadJson(key, fallback, validate?)` returns the
-  caller fallback when parse fails or the optional shape guard rejects; it does
-  not invent values. Notes/wishlist boot and programme-switch use `isNotesRecord`
-  / `isStringArray`. Plan slots do **not** go through `loadJson`: parse failure
-  falls back to empty (or the owner seed) and that fallback is persisted.
-  Unknown course IDs are dropped; garbage entries are skipped. Never invent plan
-  state from a bad blob.
+Supported inputs include portable v1 exports, legacy version 2 and 3 files and bare semester maps. A 5 MiB file limit and a maximum of 2,048 placements bound the work. A file consisting entirely of unknown courses is rejected. An intentionally empty board requires explicit confirmation. The preview checks the plan, marks, notes, wishlist, term and admission target again before applying changes. This is a best-effort check across tabs. Browser storage does not provide atomic writes across keys.
 
 ## Course completion (#42)
 

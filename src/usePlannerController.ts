@@ -1,18 +1,18 @@
 import type { ImportReportData } from './ImportReportModal';
-import { DEFAULT_START_TERM, semestersFor, type StartTerm } from './semesterCalendar';
+import { DEFAULT_START_TERM, type StartTerm } from './semesterCalendar';
 import { loadStartTerm } from './planStorage';
 import { findPrerequisiteHints } from './prerequisites';
 import { movePlannedCourse } from './planSwap';
 import { canReplaceWithUnical } from './unicalSelection';
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react';
 import type { DropResult } from '@hello-pangea/dnd';
 import type { ToastData } from './Toast';
-import { COURSES } from './courses';
 import { loadSavedTimetable, type SavedTimetable } from './timetableChange';
-import { evaluatePack, withAdmissionTarget } from './degrees/ruleEngine';
+import { withAdmissionTarget } from './degrees/ruleEngine';
 import { getPackRules } from './degrees/registry';
 import type { ProgrammeId } from './degrees/types';
 import {
+  ADMISSION_STORAGE_KEY,
   clampAdmission,
   isOwnerSession,
   readAdmissionTarget,
@@ -21,8 +21,8 @@ import {
   type StudentConfig,
 } from './studentConfig';
 import { parseOffering } from './offering';
-import { findConflicts } from './conflicts';
 import {
+  planStorageKey, completionStorageKey, startTermStorageKey,
   ensurePlanMigrated,
   loadPlanForProgrammeDetailed,
   savePlanForProgramme,
@@ -35,14 +35,13 @@ import {
   exportPlanPayload,
   loadCompletion,
   type CompletedCourses,
-  importPlanPayload,
   buildPresetPlan,
   buildPlanFromStudentConfig,
   allPlannedCourses,
   courseById,
   clearOwnerBrowserData,
 } from './planStorage';
-import { COVERAGE_POLICY, isDisputedModule } from './coveragePolicy';
+import { COVERAGE_POLICY } from './coveragePolicy';
 import { readSharedPlanDetailedFromHash, clearShareHash } from './share';
 import { useMotionPrefs } from './useMotionPrefs';
 import { courseFullLabel } from './courseLabel';
@@ -324,7 +323,7 @@ export function usePlannerController() {
 
     if (source.droppableId === 'catalog') {
       const courseId = draggableId;
-      const course = COURSES.find((c) => c.id === courseId) as Course | undefined;
+      const course = catalogCourses.find(c => c.id === courseId);
       if (!course) return;
       const reason = duplicateReason(course);
       if (reason) {
@@ -498,81 +497,68 @@ export function usePlannerController() {
   const handleExportSemester = () => setCalendarPreview('');
   const handleExportCourse = setCalendarPreview;
 
-  const handleImportFile = async (file: File) => {
-    try {
-      const text = await file.text();
-      const data = JSON.parse(text);
-      const imported = importPlanPayload(data);
-      if (!imported) {
-        setConfirmRequest({
-          title: 'Import plan',
-          message: 'Unrecognized plan file format.',
-          confirmLabel: 'OK',
-          variant: 'alert',
-          onConfirm: () => undefined,
-        });
-        return;
+  const importSequence = useRef(0);
+  // Invalidate a preview even if only personal data changed during file I/O.
+  const importRevision = useRef(0);
+  useLayoutEffect(() => {
+    importRevision.current++;
+  }, [personalNotes, shortlist, admissionTarget, startTerm, programmeId]);
+  const keys = useMemo(() => [planStorageKey(programmeId), completionStorageKey(programmeId),
+    startTermStorageKey(programmeId), ADMISSION_STORAGE_KEY,
+    notesStorageKey(programmeId), shortlistStorageKey(programmeId)], [programmeId]);
+  const staleTab = useRef(false);
+  useLayoutEffect(() => {
+    // usePlan synchronizes completion marks. The remaining values can be
+    // older than storage even before the user chooses a file.
+    const changed = (event: StorageEvent) => {
+      if (event.storageArea === localStorage && (event.key === null ||
+          (keys.includes(event.key) && event.key !== completionStorageKey(programmeId)))) {
+        staleTab.current = true;
       }
-      setConfirmRequest({
-        title: 'Import this plan file?',
-        message: 'It replaces your current board.',
-        confirmLabel: 'Import plan',
-        variant: 'confirm',
-        onConfirm: () => {
-          const nextAdmission =
-            typeof imported.admissionTarget === 'number'
-              ? clampAdmission(imported.admissionTarget)
-              : admissionTarget;
-          if (nextAdmission !== admissionTarget) {
-            setAdmissionTarget(nextAdmission);
-            reportStorage('admission', writeAdmissionTarget(nextAdmission));
-          }
-          replaceImportedPlan(imported.plan, imported.completed, imported.programmeId, imported.startTerm);
-          openSemestersWithCourses(imported.plan);
-          if (imported.notes && typeof imported.notes === 'object') setPersonalNotes(imported.notes);
-          if (imported.shortlist) setShortlist(imported.shortlist);
-          const courses = allPlannedCourses(imported.plan);
-          const ev = evaluatePack(courses, packRules, nextAdmission);
-          const conflictCount = SEMESTER_IDS.reduce((n, sem) => n + findConflicts(imported.plan[sem], sem, undefined, false, imported.startTerm).length, 0);
-          const disputedCount = courses.filter((c) => isDisputedModule(c.id)).length;
-          const missingSched = courses.filter(
-            (c) =>
-              c.type !== 'Admission' &&
-              c.module !== 'Thesis' &&
-              !(c.when || '').toLowerCase().includes('learning contract') &&
-              (!c.schedule || c.schedule.length === 0),
-          ).length;
-          const caveats: string[] = [];
-          if (conflictCount > 0) caveats.push(`${conflictCount} timetable conflict(s)`);
-          if (disputedCount > 0) caveats.push(`${disputedCount} disputed module(s)`);
-          if (missingSched > 0) caveats.push(`${missingSched} schedule-unknown`);
-          const status = ev.isComplete
-            ? caveats.length
-              ? `Buckets OK — but check: ${caveats.join('; ')}.`
-              : 'All buckets OK and no conflict/dispute/schedule caveats flagged.'
-            : ev.issues.slice(0, 3).join('; ');
-          const kept = SEMESTER_IDS.map((sem) => ({
-            semTitle: semestersFor(imported.startTerm).find((s) => s.id === sem)?.title ?? sem,
-            courses: imported.plan[sem],
-          })).filter((section) => section.courses.length > 0);
-          setImportReport({
-            kept,
-            droppedIds: imported.droppedIds,
-            duplicateIds: imported.duplicateIds,
-            summary: `MSc ${ev.stats.mscTotal}/${ev.rules.mscTotal.target}, grand ${ev.stats.grandTotal}/${ev.rules.grandTotal.target}.`,
-            status,
-            caveats,
-          });
-        },
+    };
+    window.addEventListener('storage', changed);
+    return () => window.removeEventListener('storage', changed);
+  }, [keys, programmeId]);
+  const handleImportFile = async (file: File) => {
+    const sequence = ++importSequence.current;
+    const revision = importRevision.current;
+    const staleMessage = 'Your saved data changed. Reload and review the file again.';
+    if (staleTab.current) {
+      showToast(staleMessage);
+      return;
+    }
+    const read = (key: string) => {
+      try { return localStorage.getItem(key); } catch { return undefined; }
+    };
+    const original = keys.map(read);
+    try {
+      const { reviewPlanFile } = await import('./planFile');
+      const request = await reviewPlanFile(file, {
+        plan, admissionTarget, startTerm, packRules,
+        completedCount: Object.keys(completed).length,
+        noteCount: Object.keys(personalNotes).length,
+        wishlistCount: shortlist.length,
+      }, (imported, report) => {
+        const snapshot = historyRef.current.current;
+        if (staleTab.current || keys.some((key, i) => read(key) !== original[i]) ||
+            revision !== importRevision.current || snapshot.plan !== plan || snapshot.completed !== completed || sequence !== importSequence.current) {
+          showToast(staleMessage);
+          return;
+        }
+        const next = imported.admissionTarget;
+        if (next !== undefined && next !== admissionTarget) {
+          setAdmissionTarget(next);
+          reportStorage('admission', writeAdmissionTarget(next));
+        }
+        replaceImportedPlan(imported.plan, imported.completed, imported.programmeId, imported.startTerm);
+        openSemestersWithCourses(imported.plan);
+        if (imported.notes) setPersonalNotes(imported.notes);
+        if (imported.shortlist) setShortlist(imported.shortlist);
+        setImportReport(report);
       });
+      if (sequence === importSequence.current) setConfirmRequest(request);
     } catch {
-      setConfirmRequest({
-        title: 'Import plan',
-        message: 'Failed to import plan JSON.',
-        confirmLabel: 'OK',
-        variant: 'alert',
-        onConfirm: () => undefined,
-      });
+      if (sequence === importSequence.current) showToast('Could not load the import preview. Try again.');
     }
   };
 

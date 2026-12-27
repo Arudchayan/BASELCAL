@@ -803,7 +803,7 @@ export const CourseExplorer = ({
                         aria-label={`Add to ${s.title.split('·')[0].trim()}`}
                         onClick={() => onAddToPlan(selectedCourse, s.id)}
                       >
-                        {s.id.replace('s', 'S')}
+                        {s.title.split('·')[0].trim()}
                       </button>
                     );
                   })}
