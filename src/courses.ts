@@ -1474,7 +1474,7 @@ export const COURSES = [
     "lang": "English",
     "priority": "Very high",
     "type": "Foundation",
-    "note": "Spring 2027 offering (Tue/Thu). Some dated VV rows omit the Thursday room; weekly listing gives 05.001.",
+    "note": "Weekly venue hints only when the dated room is blank (all Thursdays and 27 Apr): Thu Spiegelgasse 5, 05.001; Tue Spiegelgasse 1, 00.003.",
     "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=306367",
     "description": "Foundational mathematical toolkit for generative modeling, bridging probability theory, stochastic processes, and machine learning.",
     "prerequisites": "Comfort with calculus, linear algebra, and basic probability",
@@ -1501,13 +1501,29 @@ export const COURSES = [
         "time": "12:15 - 14:00",
         "room": "Spiegelgasse 1, Seminarraum 00.003",
         "from": "2027-04-06",
+        "until": "2027-04-20",
+        "kind": "lecture"
+      },
+      {
+        "day": "Tuesday",
+        "time": "12:15 - 14:00",
+        "room": "",
+        "from": "2027-04-27",
+        "until": "2027-04-27",
+        "kind": "lecture"
+      },
+      {
+        "day": "Tuesday",
+        "time": "12:15 - 14:00",
+        "room": "Spiegelgasse 1, Seminarraum 00.003",
+        "from": "2027-05-04",
         "until": "2027-06-01",
         "kind": "lecture"
       },
       {
         "day": "Thursday",
         "time": "14:15 - 16:00",
-        "room": "Spiegelgasse 5, Seminarraum 05.001",
+        "room": "",
         "from": "2027-02-25",
         "until": "2027-03-18",
         "kind": "lecture"
@@ -1515,7 +1531,7 @@ export const COURSES = [
       {
         "day": "Thursday",
         "time": "14:15 - 16:00",
-        "room": "Spiegelgasse 5, Seminarraum 05.001",
+        "room": "",
         "from": "2027-04-08",
         "until": "2027-04-29",
         "kind": "lecture"
@@ -1523,7 +1539,7 @@ export const COURSES = [
       {
         "day": "Thursday",
         "time": "14:15 - 16:00",
-        "room": "Spiegelgasse 5, Seminarraum 05.001",
+        "room": "",
         "from": "2027-05-13",
         "until": "2027-06-03",
         "kind": "lecture"
