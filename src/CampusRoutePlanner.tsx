@@ -290,7 +290,6 @@ export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses:
             type="button"
             id={`route-tab-${day}`}
             role="tab"
-            aria-label={day}
             aria-selected={activeDay === day}
             aria-controls={`route-panel-${day}`}
             tabIndex={activeDay === day ? 0 : -1}
@@ -309,7 +308,7 @@ export function CampusRoutePlanner({ courses, weekMonday, semester }: { courses:
               event.currentTarget.ownerDocument.getElementById(`route-tab-${target}`)?.focus();
             }}
           >
-            {day.slice(0, 3)}
+            {day}
           </button>
         ))}
       </div>

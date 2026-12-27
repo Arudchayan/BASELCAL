@@ -166,7 +166,7 @@ export function ProgressPanel({
       </div>
       <p className="micro">
         {manifest.sources.rules}. Minimums allow extra CP. Exact targets do not.
-        Set Auflagen from your admission letter (0 if none).
+        Set Auflagen from your admission letter (currently {admissionTarget} CP, 0 if none).
         {!COVERAGE_POLICY.lastVerified.moduleManifestComplete && ' VV module membership manifest incomplete.'}
       </p>
       <p className="progress-notice">
