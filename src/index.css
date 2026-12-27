@@ -1149,6 +1149,7 @@ input::placeholder, textarea::placeholder { color: var(--text-muted); }
 .campus-route__notice strong { color: var(--warn); }
 
 .campus-route__days {
+  flex-wrap: wrap;
   gap: 6px;
   margin: 15px 0 12px;
 }

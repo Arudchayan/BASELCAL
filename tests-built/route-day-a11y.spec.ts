@@ -19,6 +19,8 @@ for (const width of [390, 1280]) {
     const days = page.getByRole('tablist', { name: 'Route day' });
     const first = days.getByRole('tab').first();
     const friday = days.getByRole('tab', { name: 'Friday', exact: true });
+    await expect(friday).toHaveText('Friday');
+    expect(await days.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     await expect(first).toHaveAttribute('tabindex', '0');
     await expect(friday).toHaveAttribute('tabindex', '-1');
     await page.getByRole('button', { name: 'Set home pin' }).focus();
