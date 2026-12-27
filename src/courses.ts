@@ -2351,9 +2351,11 @@ export const COURSES = [
     "exam": "record of achievement — written exam",
     "lecturer": "Florentin Bieder",
     "syllabus": [
-      "Master fundamental mathematical theorems.",
-      "Apply theoretical concepts to solve complex equations.",
-      "Develop rigorous mathematical proofs."
+      "Apply deep learning to medical image analysis.",
+      "Explain numerical optimization for training neural networks.",
+      "Explain how MLPs and CNNs are built and trained.",
+      "Use MLPs and CNNs for classification, regression, segmentation and anomaly detection.",
+      "Describe generative models and their medical applications."
     ],
     "schedule": [
       {

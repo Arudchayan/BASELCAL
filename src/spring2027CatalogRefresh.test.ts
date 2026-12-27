@@ -141,3 +141,22 @@ it.each(['ML-17165', 'ML-13548'])('finds all 14 scheduled Wednesday clashes with
   expect(counts.flat()).toEqual(Array.from({ length: 14 }, () =>
     expect.objectContaining({ timeA: '14:15 - 16:00', timeB: '14:15 - 16:00' })));
 });
+
+it('shows the official 53822-01 learning objectives without adding exam events', () => {
+  const medical = course('E-53822');
+  expect(medical).toMatchObject({ cp: 3, exam: 'record of achievement — written exam' });
+  expect(medical.url).toContain('id=307169');
+  const objectives = medical.syllabus!.join(' ');
+  for (const topic of ['medical image analysis', 'numerical optimization', 'MLPs and CNNs',
+    'classification, regression, segmentation and anomaly detection', 'generative models']) {
+    expect(objectives).toContain(topic);
+  }
+  expect(objectives).not.toMatch(/theorems|mathematical proofs/i);
+  expect(previewFor('E-53822')).toMatchObject({ count: 14, omitted: [] });
+  expect(datesFor('E-53822')).toEqual([
+    '2027-02-24', '2027-03-03', '2027-03-10', '2027-03-17',
+    '2027-03-24', '2027-04-07', '2027-04-14', '2027-04-21',
+    '2027-04-28', '2027-05-05', '2027-05-12', '2027-05-19',
+    '2027-05-26', '2027-06-02',
+  ]);
+});
