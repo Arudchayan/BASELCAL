@@ -16,7 +16,8 @@ export const COURSES = [
     "exam": "exam — Mündliches Examen, 30 Min., gemeinsam mit Analysis II.Weitere Informationen und Fristen zur Prüfungsanmeldung: https://philnat.unibas.ch/examen",
     "lecturer": "Gianluca Crippa",
     "syllabus": [
-      "Understand fundamental concepts and use proof techniques."
+      "Sequences and series",
+      "Differentiation and integration"
     ],
     "schedule": [
       {
@@ -54,7 +55,8 @@ export const COURSES = [
     "exam": "exam — Mündliches Examen, 30 Min., gemeinsam mit Analysis I.",
     "lecturer": "Gianluca Crippa",
     "syllabus": [
-      "Understand fundamental concepts and use proof techniques."
+      "Mehrdimensionale Differentialrechnung",
+      "Gewöhnliche Differentialgleichungen"
     ],
     "schedule": [
       {
@@ -127,9 +129,6 @@ export const COURSES = [
     "prerequisites": "keine",
     "exam": "continuous assessment — Die Kreditpunkte werden ausschliesslich durch das Bestehen der Klausur am Ende des Semesters erworben. Während des Semesters werden Übungsserien sowie Tutorien angeboten. Die Teilnahme an den Übungsserien und Tutorien ist freiwillig, wird jedoch zur Unterstützung des Lernprozesses empfohlen.",
     "lecturer": "Gianluca Crippa; Alessandro Violini",
-    "syllabus": [
-      "Deepen lecture topics by solving exercises."
-    ],
     "schedule": [
       {
         "day": "Tuesday",
@@ -157,9 +156,6 @@ export const COURSES = [
     "prerequisites": "",
     "exam": "2 CP only after passing the end-of-semester written exam. Exercise sheets and tutorials are optional but recommended. No exam date, time or room is published in this listing.",
     "lecturer": "Gianluca Crippa",
-    "syllabus": [
-      "Deepen lecture topics by solving exercises."
-    ],
     "schedule": [
       {
         "day": "Tuesday",
@@ -216,9 +212,7 @@ export const COURSES = [
     "exam": "exam — Written exam. Please see: https://philnat.unibas.ch/de/examenWorking on the exercises and coming to the regular group sessions is not mandatory, but warmly recommended to all students who want to prepare themselves well for the exam.Exam date: Thursday, January 14, 2027, 8-10 a.m., Biozentrum, M.E. Müller Saal U1.111 & U1.141.",
     "lecturer": "Volker Roth",
     "syllabus": [
-      "Understand and implement core algorithms.",
-      "Evaluate model performance and mitigate overfitting.",
-      "Deploy models to production environments."
+      "Optimization, modeling and signal processing"
     ],
     "schedule": [
       {
@@ -252,14 +246,8 @@ export const COURSES = [
     "note": "Pair with Scientific Computing lecture.",
     "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=302113",
     "description": "Practical course accompanying Scientific Computing; programming and exercise work.",
-    "prerequisites": "None specifically required, but general bachelor-level background is assumed.",
     "exam": "continuous assessment",
     "lecturer": "Volker Roth",
-    "syllabus": [
-      "Understand the fundamental concepts of the field.",
-      "Apply theoretical knowledge to practical problems.",
-      "Analyze and evaluate contemporary research literature."
-    ],
     "schedule": [
       {
         "day": "Friday",
@@ -288,9 +276,8 @@ export const COURSES = [
     "exam": "Written exam: 9 June 2027, Biozentrum U1.101 and U1.131. Time not published. Register for the exam separately in University of Basel Services.",
     "lecturer": "Gabriele Röger, Patrick Schnider",
     "syllabus": [
-      "Understand and implement core algorithms.",
-      "Evaluate model performance and mitigate overfitting.",
-      "Deploy models to production environments."
+      "Runtime analysis and Big-Oh-Notation",
+      "Sorting and graph algorithms"
     ],
     "schedule": [
       {
@@ -352,11 +339,6 @@ export const COURSES = [
     "prerequisites": "Cf. main course Algorithms and Data Structures (VV 10906-01)",
     "exam": "Continuous assessment: two written pass/fail midterms; dates not published.",
     "lecturer": "Gabriele Röger, Patrick Schnider",
-    "syllabus": [
-      "Understand the fundamental concepts of the field.",
-      "Apply theoretical knowledge to practical problems.",
-      "Analyze and evaluate contemporary research literature."
-    ],
     "schedule": [
       {
         "day": "Wednesday",
@@ -402,9 +384,7 @@ export const COURSES = [
     "exam": "continuous assessment — PASS/FAIL: Solving the weekly homework + 30 min oral exam in January/February 2026.",
     "lecturer": "Helmut Harbrecht",
     "syllabus": [
-      "Master fundamental mathematical theorems.",
-      "Apply theoretical concepts to solve complex equations.",
-      "Develop rigorous mathematical proofs."
+      "Finite element methods, implementation, and convergence theory"
     ],
     "schedule": [
       {
@@ -438,9 +418,8 @@ export const COURSES = [
     "exam": "continuous assessment — PASS/FAIL: Solving the weekly homework (50% points in theoretical and programming exercises) + 30 min oral exam in June/July 2026.",
     "lecturer": "Marcus J. Grote",
     "syllabus": [
-      "Understand the fundamental concepts of the field.",
-      "Apply theoretical knowledge to practical problems.",
-      "Analyze and evaluate contemporary research literature."
+      "Finite difference and finite element methods",
+      "Nonreflecting boundary conditions"
     ],
     "schedule": [
       {
@@ -474,9 +453,7 @@ export const COURSES = [
     "exam": "continuous assessment — The project gives every student the opportunity to realize a larger programming projectrelated to the Master's course. Both the theory and the numericalexperiments are summarized in a short (max. 5 pages) report in LaTeX.The project's description is given typically in the 5-6th week of the semester and thereport is expected about 4 weeks after the end of classes. The findings are brieflypresented and discussed at the end.",
     "lecturer": "Marcus J. Grote",
     "syllabus": [
-      "Conduct independent literature review.",
-      "Formulate a novel research question or engineering goal.",
-      "Present findings in a structured scientific report."
+      "Programming project and a short LaTeX report on numerical experiments"
     ],
     "schedule": []
   },
@@ -497,13 +474,11 @@ export const COURSES = [
     "note": "Good for probabilistic ML, stochastic processes, Bayesian thinking. — syllabus generic (VV snippet not scraped; low confidence)",
     "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=302622",
     "description": "Basics of probability theory; Random processes: General concepts; Markov processes: Master equation, Fokker-Planck equation, stochastic differential equations; Mathematical finance",
-    "prerequisites": "None specifically required, but general bachelor-level background is assumed.",
     "exam": "continuous assessment — Written exam after the end of the lecture.",
     "lecturer": "Jörg Lehmann",
     "syllabus": [
-      "Understand the fundamental concepts of the field.",
-      "Apply theoretical knowledge to practical problems.",
-      "Analyze and evaluate contemporary research literature."
+      "Markov processes",
+      "Fokker-Planck equation"
     ],
     "schedule": [
       {
@@ -541,9 +516,8 @@ export const COURSES = [
     "exam": "exam — Mündliche Prüfung",
     "lecturer": "Marc Schmidlin",
     "syllabus": [
-      "Understand the fundamental concepts of the field.",
-      "Apply theoretical knowledge to practical problems.",
-      "Analyze and evaluate contemporary research literature."
+      "CG, GMRES",
+      "Vektoriteration, QR-Verfahren, Lanczos-Verfahren"
     ],
     "schedule": [
       {
@@ -576,11 +550,6 @@ export const COURSES = [
     "prerequisites": "siehe Vorlesung (22738-01)",
     "exam": "continuous assessment — - Sinnvolle Bearbeitung und Abgabe der Programmierblätter- Bestehen der schriftlichen Prüfung",
     "lecturer": "Valentin Comment",
-    "syllabus": [
-      "Understand the fundamental concepts of the field.",
-      "Apply theoretical knowledge to practical problems.",
-      "Analyze and evaluate contemporary research literature."
-    ],
     "schedule": [
       {
         "day": "Thursday",
@@ -607,9 +576,8 @@ export const COURSES = [
     "exam": "exam - Für die Übungen (unbenotet): Bestehen der schriftlichen Klausur. Für die Vorlesung (benotet): Mündliches Examen (30 Minuten).",
     "lecturer": "Umberto Pappalettera",
     "syllabus": [
-      "Master fundamental mathematical theorems.",
-      "Apply theoretical concepts to solve complex equations.",
-      "Develop rigorous mathematical proofs."
+      "Banachräume, Hilberträume",
+      "Satz von Hahn-Banach"
     ],
     "schedule": [
       {
@@ -682,11 +650,6 @@ export const COURSES = [
     "prerequisites": "See Lecture",
     "exam": "continuous assessment — See Lecture",
     "lecturer": "Umberto Pappalettera",
-    "syllabus": [
-      "Master fundamental mathematical theorems.",
-      "Apply theoretical concepts to solve complex equations.",
-      "Develop rigorous mathematical proofs."
-    ],
     "schedule": [
       {
         "day": "Wednesday",
@@ -727,9 +690,7 @@ export const COURSES = [
     "exam": "continuous assessment — Mid-term and final exam dates are not yet published in the Fall 2026 VV; verify before enrolling. Continuous assessment 20%, short in-class exercises 15%, mid-term exam 35%, final exam 45%.",
     "lecturer": "Foivos Alimisis",
     "syllabus": [
-      "Master fundamental mathematical theorems.",
-      "Apply theoretical concepts to solve complex equations.",
-      "Develop rigorous mathematical proofs."
+      "Random vectors, high-dimensional geometry, and random matrix theory"
     ],
     "schedule": [
       {
@@ -769,9 +730,7 @@ export const COURSES = [
     "exam": "continuous assessment",
     "lecturer": "Helmut Harbrecht",
     "syllabus": [
-      "Understand the fundamental concepts of the field.",
-      "Apply theoretical knowledge to practical problems.",
-      "Analyze and evaluate contemporary research literature."
+      "Darstellung und Approximation hochdimensionaler Funktionen"
     ],
     "schedule": [
       {
@@ -805,9 +764,7 @@ export const COURSES = [
     "exam": "continuous assessment — The course is graded. Students receive weekly exercises, which must be submitted the following week and are graded by the teaching assistant. To be admitted to the final written exam, students must obtain at least 50% of the total exercise points.",
     "lecturer": "Kwan Woo",
     "syllabus": [
-      "Design and evaluate scalable architectures.",
-      "Understand low-level protocols and data management.",
-      "Optimize performance for high-throughput applications."
+      "Local nonlinear dynamics and stability"
     ],
     "schedule": [
       {
@@ -835,9 +792,8 @@ export const COURSES = [
     "exam": "continuous assessment — PASS/FAIL: Solving homework in exercises + 30 min oral exam at the end of the semester.",
     "lecturer": "Jiří Černý",
     "syllabus": [
-      "Master fundamental mathematical theorems.",
-      "Apply theoretical concepts to solve complex equations.",
-      "Develop rigorous mathematical proofs."
+      "Brownian motion",
+      "Stochastic differential equations"
     ],
     "schedule": [
       {
@@ -871,9 +827,8 @@ export const COURSES = [
     "exam": "continuous assessment — Active participation on exercise classes, solving homeworks.",
     "lecturer": "Jiří Černý",
     "syllabus": [
-      "Master fundamental mathematical theorems.",
-      "Apply theoretical concepts to solve complex equations.",
-      "Develop rigorous mathematical proofs."
+      "Percolation theory",
+      "Random walks on random graphs"
     ],
     "schedule": [
       {
@@ -903,13 +858,10 @@ export const COURSES = [
     "note": "Excellent for ML theory: concentration inequalities/generalization.",
     "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=302802",
     "description": "This lecture introduces concentration phenomena: the remarkable principle that random objects often behave almost deterministically when the number of inputs diverges. It develops the fundational tools for controlling fluctuations of random variables, such as the classical inequalities (Hoeffding, Bernstein, and McDiarmid), together with modern geometric and probabilistic perspectives. We illustrate these techniques in applications in random matrix theory, statistics, and possibly machine learning, and theoretical computer science. The course emphasizes both intuition and rigorous methods.",
-    "prerequisites": "None specifically required, but general bachelor-level background is assumed.",
     "exam": "continuous assessment — Written test to exercises and oral exam (20 min).",
     "lecturer": "Jiří Černý",
     "syllabus": [
-      "Understand the fundamental concepts of the field.",
-      "Apply theoretical knowledge to practical problems.",
-      "Analyze and evaluate contemporary research literature."
+      "Hoeffding, Bernstein, and McDiarmid inequalities"
     ],
     "schedule": [
       {
@@ -952,9 +904,8 @@ export const COURSES = [
     "exam": "continuous assessment — There will be an oral exam. During the semester the students give a short presentation about one algorithm. A successful presentation is mandatory to be admitted to the final exam.Expected dates: July 1/2, 2026. Spiegelgasse 5, room 05.001.",
     "lecturer": "Patrick Schnider",
     "syllabus": [
-      "Understand the fundamental concepts of the field.",
-      "Apply theoretical knowledge to practical problems.",
-      "Analyze and evaluate contemporary research literature."
+      "Las Vegas and Monte Carlo algorithms",
+      "Randomized Search Trees"
     ],
     "schedule": [
       {
@@ -1146,9 +1097,8 @@ export const COURSES = [
     "exam": "Expected written exam: 15 June 2027, 14:00–16:00, Biozentrum, M.E. Müller Saal U1.111. Submit more than 70% of the exercise quizzes to qualify.",
     "lecturer": "Volker Roth",
     "syllabus": [
-      "Understand and implement core algorithms.",
-      "Evaluate model performance and mitigate overfitting.",
-      "Deploy models to production environments."
+      "Support Vector Machines and kernels",
+      "Gaussian processes"
     ],
     "schedule": [
       {
@@ -1219,9 +1169,8 @@ export const COURSES = [
     "exam": "Continuous assessment: a course-topic presentation and a poster presentation. No dates published.",
     "lecturer": "Volker Roth",
     "syllabus": [
-      "Understand the fundamental concepts of the field.",
-      "Apply theoretical knowledge to practical problems.",
-      "Analyze and evaluate contemporary research literature."
+      "Reasoning under uncertainty",
+      "Reinforcement learning"
     ],
     "schedule": [
       {
@@ -1272,9 +1221,7 @@ export const COURSES = [
     "exam": "continuous assessment — Oral exam: in order to participate, you need to hand in at least 70% of all exercise sheets.Expected dates: January 13/14/14/15, 2027. Spiegelgasse 1, room 00.003.",
     "lecturer": "Volker Roth",
     "syllabus": [
-      "Understand the fundamental concepts of the field.",
-      "Apply theoretical knowledge to practical problems.",
-      "Analyze and evaluate contemporary research literature."
+      "Hidden Markov Models, Markov chains, phylogenetic trees"
     ],
     "schedule": [
       {
@@ -1353,9 +1300,7 @@ export const COURSES = [
     "exam": "Pass/fail through course activities. No timed exam is published.",
     "lecturer": "Jitao David Zhang",
     "syllabus": [
-      "Master fundamental mathematical theorems.",
-      "Apply theoretical concepts to solve complex equations.",
-      "Develop rigorous mathematical proofs."
+      "Mathematical and statistical modelling in drug discovery"
     ],
     "schedule": [
       {
@@ -1450,11 +1395,6 @@ export const COURSES = [
     "prerequisites": "keine",
     "exam": "continuous assessment",
     "lecturer": "Marcus J. Grote",
-    "syllabus": [
-      "Understand and implement core algorithms.",
-      "Evaluate model performance and mitigate overfitting.",
-      "Deploy models to production environments."
-    ],
     "schedule": [
       {
         "day": "Monday",
@@ -1730,9 +1670,8 @@ export const COURSES = [
     "exam": "continuous assessment — Written Exam. Expected date: Friday, January 8, 2027, 2-4 p.m., Biozentrum, room U1.131.",
     "lecturer": "Roger Weber",
     "syllabus": [
-      "Understand the fundamental concepts of the field.",
-      "Apply theoretical knowledge to practical problems.",
-      "Analyze and evaluate contemporary research literature."
+      "Classical text retrieval, web retrieval",
+      "Index structures, search algorithms"
     ],
     "schedule": [
       {
@@ -2039,9 +1978,7 @@ export const COURSES = [
     "exam": "exam — Written exam:written repeat exam:In addition, there will be several assignments, for which students may work in groups of two. Assignments will account for 30% of the final grade.IMPORTANT:For courses with a main lecture exam, a repeat exam is offered in addition to the regular examination date.This repeat examination can only be taken if the student has taken part in and failed the regular examination (grade < 4.0) see English translation of the study guide of our master programs by December 13, 2021: Paragraph 4.13.4.1.",
     "lecturer": "Patrick Schmidt",
     "syllabus": [
-      "Master fundamental mathematical theorems.",
-      "Apply theoretical concepts to solve complex equations.",
-      "Develop rigorous mathematical proofs."
+      "Autocorrelation, stationarity, AR(I)MA models and their seasonal extensions"
     ],
     "schedule": [
       {
@@ -2065,13 +2002,11 @@ export const COURSES = [
     "note": "Good for scientific computing / scientific ML context.",
     "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=302602",
     "description": "Es werden numerische Methoden diskutiert, die es erlauben Probleme aus allen klassischen Gebieten der Physik, wie\nMechanik, Thermodynamik, Elektrodynamik und Quantenmechanik zu loesen. Da ein Teil der Uebungen Programmierkenntnisse erfordert\nwird auch eine kurze Einfuehrung in die Fortran Programmierung gegeben.",
-    "prerequisites": "None specifically required, but general bachelor-level background is assumed.",
     "exam": "continuous assessment — Muendliche Pruefung nach Ende der Vorlesung",
     "lecturer": "Stefan Goedecker",
     "syllabus": [
-      "Understand the fundamental concepts of the field.",
-      "Apply theoretical knowledge to practical problems.",
-      "Analyze and evaluate contemporary research literature."
+      "Numerische Methoden der Physik",
+      "Fortran Programmierung"
     ],
     "schedule": [
       {
@@ -2127,7 +2062,8 @@ export const COURSES = [
     "exam": "record of achievement — There are exercises and a written exam.You do not have to solve the exercises. If you hand in solutions to all the exercises, they will be marked. These marks are averaged together to give the preliminary mark. At the end of the term, there will be an examination.Your final mark will be the arithmetic mean of your preliminary mark and your examination mark if the arithmetic mean of your preliminary mark and your examination mark is greater than your examination mark. Otherwise, your final mark will be your examination mark.If you do not hand in the solutions to the exercises, your examination mark will be your final mark.",
     "lecturer": "Thomas Zehrt",
     "syllabus": [
-      "Complete understanding of the topics."
+      "Multivariable calculus",
+      "Lagrange and Kuhn-Tucker"
     ],
     "schedule": []
   },
@@ -2148,9 +2084,7 @@ export const COURSES = [
     "exam": "continuous assessment",
     "lecturer": "Pierre Fromholz",
     "syllabus": [
-      "Understand the fundamental concepts of the field.",
-      "Apply theoretical knowledge to practical problems.",
-      "Analyze and evaluate contemporary research literature."
+      "Qubits, entanglement and quantum error correction"
     ],
     "schedule": [
       {
@@ -2174,7 +2108,6 @@ export const COURSES = [
     "note": "Useful for scientific/biomedical data science.",
     "url": "https://vorlesungsverzeichnis.unibas.ch/en/course-directory?id=302413",
     "description": "Electronic structure theory and calculations\nIntroduction to molecular dynamics and Monte Carlo simulations\nForce fields\nReactions in gas phase and solution\nConformational sampling",
-    "prerequisites": "None specifically required, but general bachelor-level background is assumed.",
     "exam": "continuous assessment",
     "lecturer": "Markus Meuwly",
     "syllabus": [
@@ -2245,9 +2178,7 @@ export const COURSES = [
     "exam": "continuous assessment — Active participation in the courseShort project presentation at Week 6 or 7Electronic project report about evaluation of toxic potential of a selected group of compounds",
     "lecturer": "Martin Smiesko",
     "syllabus": [
-      "Understand the fundamental concepts of the field.",
-      "Apply theoretical knowledge to practical problems.",
-      "Analyze and evaluate contemporary research literature."
+      "Modeling reactive toxicity and metabolites"
     ],
     "schedule": [
       {
@@ -2289,9 +2220,8 @@ export const COURSES = [
     "exam": "continuous assessment — Marked homework exercises will be handed out in order to support and assess the learning progress. To qualify for the written examination, students must obtain at least 50% of the total marks from the exercises. Exercise marks do not contribute to the final grade for the course, which is exclusively based on the written examination.Expected date: Wednesday, January 27, 2027, 2-4 p.m., Biozentrum, M.E. Müller Saal U1.111.",
     "lecturer": "Malte Helmert",
     "syllabus": [
-      "Understand the fundamental concepts of the field.",
-      "Apply theoretical knowledge to practical problems.",
-      "Analyze and evaluate contemporary research literature."
+      "Planning formalisms and normal forms",
+      "Progression and regression"
     ],
     "schedule": [
       {
@@ -2328,9 +2258,8 @@ export const COURSES = [
     "exam": "Continuous assessment (pass/fail), including an exam on day 3. Course and exam dates have not been announced.",
     "lecturer": "Thomas Fabbro",
     "syllabus": [
-      "Understand the fundamental concepts of the field.",
-      "Apply theoretical knowledge to practical problems.",
-      "Analyze and evaluate contemporary research literature."
+      "Tables, graphics and reproducible reports",
+      "ANOVA and linear regression"
     ],
     "schedule": []
   },
@@ -2351,9 +2280,7 @@ export const COURSES = [
     "exam": "record of achievement — written exam",
     "lecturer": "Florentin Bieder",
     "syllabus": [
-      "Master fundamental mathematical theorems.",
-      "Apply theoretical concepts to solve complex equations.",
-      "Develop rigorous mathematical proofs."
+      "Medical image analysis with PyTorch"
     ],
     "schedule": [
       {
@@ -2391,9 +2318,8 @@ export const COURSES = [
     "exam": "record of achievement — Course attendance is compulsory. Attendance and good preparation are prerequisites for being a valuable participant in the class. You are expected to prepare for and attend every class and participate actively.Assessment details:Final grades will be determined on a combination of class participation (10%), group presentations (35%), quiz (10%) and a final (closed-book) examination 35%).Date of final examination: 14 August 2026, 12:15 - 13:15You will receive the room details for the examination by e-mail.",
     "lecturer": "Stephen Weymouth",
     "syllabus": [
-      "Understand and implement core algorithms.",
-      "Evaluate model performance and mitigate overfitting.",
-      "Deploy models to production environments."
+      "AI-driven strategies",
+      "Job displacement, privacy, misinformation"
     ],
     "schedule": []
   },
@@ -2444,9 +2370,7 @@ export const COURSES = [
     "exam": "continuous assessment — Die Leistungsüberprüfung erfolgt durch- eine kurze Abhandlung des entsprechenden Themas,- eine Präsentation der Resultate der Abhandlung, sowie- eine mündliche Prüfung.Ablauf und Inhalt der mündlichen Prüfungen werden im Verlauf des Semesters präzisiert.",
     "lecturer": "Frank Weber",
     "syllabus": [
-      "Understand the fundamental concepts of the field.",
-      "Apply theoretical knowledge to practical problems.",
-      "Analyze and evaluate contemporary research literature."
+      "Maschinelles Lernen in der Versicherungsmathematik"
     ],
     "schedule": [
       {
@@ -2496,9 +2420,7 @@ export const COURSES = [
     "exam": "record of achievement — The final grade will be based on several small bi-weekly assignments between lab sessions on the one hand, and a bigger final assignment after the last session on the other hand. The bi-weekly assignments will consist of smaller coding exercises and some open questions. For the larger final assignment, students will receive data with which they have to apply one or more of the methods covered in class. Depending on class size, assignments will be conducted in groups of 1-3 students.",
     "lecturer": "Mario Bernasconi",
     "syllabus": [
-      "Understand the fundamental concepts of the field.",
-      "Apply theoretical knowledge to practical problems.",
-      "Analyze and evaluate contemporary research literature."
+      "Instrumental variables and regression discontinuities"
     ],
     "schedule": [
       {
@@ -2656,9 +2578,7 @@ export const COURSES = [
     "exam": "continuous assessment — Will be announced in the course.",
     "lecturer": "Lukas Rosenthaler",
     "syllabus": [
-      "Conduct independent literature review.",
-      "Formulate a novel research question or engineering goal.",
-      "Present findings in a structured scientific report."
+      "Programming projects on a self-chosen topic"
     ],
     "schedule": [
       {
@@ -2724,9 +2644,7 @@ export const COURSES = [
     "exam": "continuous assessment — Will be announced in the course.",
     "lecturer": "Lukas Rosenthaler",
     "syllabus": [
-      "Understand the fundamental concepts of the field.",
-      "Apply theoretical knowledge to practical problems.",
-      "Analyze and evaluate contemporary research literature."
+      "Evolution of computers and the internet"
     ],
     "schedule": [
       {
@@ -2754,9 +2672,7 @@ export const COURSES = [
     "exam": "record of achievement — Will be announced in the course.",
     "lecturer": "Lukas Rosenthaler",
     "syllabus": [
-      "Design and evaluate scalable architectures.",
-      "Understand low-level protocols and data management.",
-      "Optimize performance for high-throughput applications."
+      "Relational databases, graph databases and distributed systems"
     ],
     "schedule": [
       {
@@ -2840,9 +2756,8 @@ export const COURSES = [
     "exam": "exam — The exam will be held in written form (2.5h). The students will not need any digital tool for problem solving. Accordingly, the allowed tools to bring to the exam is a sheet of hand-written formulas. Otherwise only tools for writing on paper are needed. For convenience, previous exams are provided in the lecture materials for the students to get an idea of the format, content, and complexity of exams.",
     "lecturer": "Nicolas Gerig",
     "syllabus": [
-      "Design and evaluate scalable architectures.",
-      "Understand low-level protocols and data management.",
-      "Optimize performance for high-throughput applications."
+      "Laplace transform",
+      "PID-control (and tuning)"
     ],
     "schedule": [
       {
@@ -2870,9 +2785,8 @@ export const COURSES = [
     "exam": "continuous assessment — Der Inhalt dieser Lehrveranstaltung wird in der letzten Vorlesungswoche mit einer schriftlichen Prüfung geprüft.",
     "lecturer": "Michael Merz",
     "syllabus": [
-      "Understand the fundamental concepts of the field.",
-      "Apply theoretical knowledge to practical problems.",
-      "Analyze and evaluate contemporary research literature."
+      "Lineare Regression",
+      "Entscheidungsbäume und Ensemblemethoden"
     ],
     "schedule": [
       {
@@ -2939,9 +2853,7 @@ export const COURSES = [
     "exam": "continuous assessment — Written exam",
     "lecturer": "Hang Fu",
     "syllabus": [
-      "Understand the fundamental concepts of the field.",
-      "Apply theoretical knowledge to practical problems.",
-      "Analyze and evaluate contemporary research literature."
+      "Compactness, connectedness, homotopy, fundamental group"
     ],
     "schedule": [
       {
@@ -2969,9 +2881,7 @@ export const COURSES = [
     "exam": "Written exam; date, time and room not published.",
     "lecturer": "Richard Neher, Erik van Nimwegen",
     "syllabus": [
-      "Understand the fundamental concepts of the field.",
-      "Apply theoretical knowledge to practical problems.",
-      "Analyze and evaluate contemporary research literature."
+      "Exploratory data analysis (clustering, dimensionality reduction)"
     ],
     "schedule": [
       {
@@ -3029,11 +2939,6 @@ export const COURSES = [
     "prerequisites": "Requires completion of foundational modules and consent of instructor.",
     "exam": "Project & Presentation",
     "lecturer": "Prof. Ivan Dokmanić",
-    "syllabus": [
-      "Conduct independent literature review.",
-      "Formulate a novel research question or engineering goal.",
-      "Present findings in a structured scientific report."
-    ],
     "schedule": []
   },
   {

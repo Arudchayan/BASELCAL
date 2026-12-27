@@ -2,6 +2,12 @@
 
 Canonical runtime catalog: **`src/courses.ts`**.
 
+## Syllabus and prerequisite evidence
+
+The syllabus cleanup in #251 uses the University of Basel [course directory](https://vorlesungsverzeichnis.unibas.ch/en/course-directory) snapshot in `vv_catalog_details.json` (2026-12-21). Look up the numeric `id` from each course URL in `details`. Highlights summarize selected topics from the description, sometimes in translation. For ML-45366, E-53822, E-58920 and E-64323, the matching descriptions come from earlier listings 297695, 299034, 298058 and 303302 respectively. Those topics also appear in the current catalog descriptions.
+
+When a practical refers back to a lecture or the listing gives no topics, omit unsupported highlights. An absent prerequisite means the directory did not specify one. The snapshot has null prerequisites for AD-62060, M-19300, M-79161, E-11680 and E-25637. Recheck these records when refreshing the snapshot and update `src/catalogContent.test.ts` if requirements change.
+
 ## Degree packs (Phase 1)
 
 Each MSc programme is a **degree pack** under `degrees/<id>/`:

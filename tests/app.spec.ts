@@ -515,7 +515,7 @@ test.describe('catalogue search details', () => {
   for (const [field, query] of [
     ['lecturer', 'gianluca crippa'],
     ['description', 'topologische grundbegriffe'],
-    ['syllabus', 'use proof techniques'],
+    ['syllabus', 'sequences and series'],
     ['room without accents', 'alte universitat, horsaal'],
   ]) {
     test(`matches ${field}`, async ({ page }) => {
@@ -523,7 +523,7 @@ test.describe('catalogue search details', () => {
       const search = page.getByLabel('Search courses');
       const results = page.locator('.catalog-panel');
       const title = field === 'description' ? 'Analysis II' : 'Analysis I';
-      await search.fill(field === 'description' ? '10490' : '10489');
+      await search.fill('10489');
       await expect(results.getByText(title, { exact: true }).first()).toBeVisible();
       // Wait for the debounced catalogue to clear before the positive assertion.
       await search.fill('no-course-matches-this-5632');
