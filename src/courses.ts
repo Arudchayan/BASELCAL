@@ -1146,9 +1146,9 @@ export const COURSES = [
     "exam": "Expected written exam: 15 June 2027, 14:00–16:00, Biozentrum, M.E. Müller Saal U1.111. Submit more than 70% of the exercise quizzes to qualify.",
     "lecturer": "Volker Roth",
     "syllabus": [
-      "Understand and implement core algorithms.",
-      "Evaluate model performance and mitigate overfitting.",
-      "Deploy models to production environments."
+      "Understand machine learning theory.",
+      "Apply classical, deep and language models.",
+      "Program in Python and PyTorch."
     ],
     "schedule": [
       {
