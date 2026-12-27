@@ -15,6 +15,7 @@ import { eligibleModulesFor, type Course, type SemesterId } from './types';
 import { bucketColor } from './moduleColor';
 import { useFocusTrap } from './useFocusTrap';
 import { useMotionPrefs } from './useMotionPrefs';
+import { courseSearchText, normalizeSearch } from './search';
 
 type ExplorerBucketKey = 'admission' | 'thesis' | 'ml' | 'systems' | 'math' | 'electives';
 
@@ -118,6 +119,9 @@ export const CourseExplorer = ({
   const packRules = getPackRules(programmeId);
   const BUCKETS = bucketsFor(admissionTarget, packRules);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
+  const [roadmapQuery, setRoadmapQuery] = useState('');
+  const [wishlistOnly, setWishlistOnly] = useState(false);
+  const searchRef = useRef<HTMLInputElement>(null);
   const explorerRef = useRef<HTMLDivElement>(null);
   const nestedDialogRef = useRef<HTMLDivElement>(null);
   const detailsOpener = useRef<HTMLButtonElement | null>(null);
@@ -138,6 +142,7 @@ export const CourseExplorer = ({
     const opener = detailsOpener.current;
     detailsOpener.current = null;
     if (opener?.isConnected) opener.focus();
+    else if (opener) searchRef.current?.focus();
   }, [selectedCourse]);
 
   const coursesByBucket = useMemo(() => {
@@ -151,6 +156,20 @@ export const CourseExplorer = ({
     });
     return grouped;
   }, [packRules]);
+
+  // Filter rendered bucket membership, not the catalogue or the plan. A
+  // cross-listed course is counted once but remains in all eligible buckets.
+  const matchingIds = useMemo(() => {
+    const query = normalizeSearch(roadmapQuery.trim()).replace(/\s+/g, ' ');
+    const matches = new Set<string>();
+    Object.values(coursesByBucket).forEach(courses => courses.forEach(course => {
+      if ((!wishlistOnly || shortlist.includes(course.id)) &&
+          (!query || courseSearchText(course).replace(/\s+/g, ' ').includes(query))) {
+        matches.add(course.id);
+      }
+    }));
+    return matches;
+  }, [coursesByBucket, roadmapQuery, shortlist, wishlistOnly]);
 
   const shortlistedCourses = useMemo(
     () =>
@@ -262,6 +281,28 @@ export const CourseExplorer = ({
 
       <div className="explorer-scroll" role="region" aria-label="Roadmap courses" tabIndex={0} style={{ flex: 1, overflowY: 'auto', padding: '32px', background: 'var(--bg-primary)' }}>
         <div style={{ maxWidth: '1400px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '48px' }}>
+          <div role="group" aria-label="Roadmap course filters" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'end', gap: 12 }}>
+            <label style={{ display: 'grid', gap: 4, flex: '1 1 220px', minWidth: 0 }}>
+              <span>Search roadmap courses</span>
+              <input ref={searchRef} type="search" value={roadmapQuery}
+                onChange={event => setRoadmapQuery(event.target.value)}
+                placeholder="Course name, code, lecturer or room"
+                style={{ boxSizing: 'border-box', width: '100%', minWidth: 0 }} />
+            </label>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 40 }}>
+              <input type="checkbox" checked={wishlistOnly} onChange={event => setWishlistOnly(event.target.checked)} />
+              Wishlist only
+            </label>
+            <button type="button" className="btn btn--ghost" onClick={() => {
+              setRoadmapQuery('');
+              setWishlistOnly(false);
+              searchRef.current?.focus();
+            }}>Reset filters</button>
+            <p role="status" style={{ flexBasis: '100%', margin: 0, color: 'var(--text-secondary)' }}>
+              {matchingIds.size} matching {matchingIds.size === 1 ? 'course' : 'courses'}
+              {matchingIds.size === 0 && '. No courses match these filters.'}
+            </p>
+          </div>
           {BUCKETS.map((bucket) => {
             const rule = rules[bucket.statsKey];
             const currentCp = evaluation.stats[bucket.statsKey];
@@ -324,7 +365,7 @@ export const CourseExplorer = ({
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '16px' }}>
-                  {coursesByBucket[bucket.module].map((course) => {
+                  {coursesByBucket[bucket.module].filter(course => matchingIds.has(course.id)).map((course) => {
                     const isSelected = shortlist.includes(course.id);
                     const disputed = isDisputedModule(course.id);
                     const stale = isStaleWatch(course.id);
@@ -374,6 +415,8 @@ export const CourseExplorer = ({
                             className="explorer-star"
                             onClick={(e) => {
                               e.stopPropagation();
+                              // A starred-only result will disappear on unstar.
+                              if (wishlistOnly && isSelected) searchRef.current?.focus();
                               toggleShortlist(course.id);
                             }}
                             aria-label={`Wishlist: ${course.title} (${course.code})`}
