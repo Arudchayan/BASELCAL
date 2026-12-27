@@ -25,7 +25,7 @@ it('rejects invalid semester contents before replacing anything', () => {
     expect(importPlanPayload({ ...portable, plan: invalid })).toBeNull();
     expect(importPlanPayload({ version: 3, plan: invalid })).toBeNull();
   }
-  for (const extra of [{ notes: [] }, { notes: { a: true } }, { shortlist: [5] }]) {
+  for (const extra of [{ notes: [] }, { notes: { a: true } }, { shortlist: [5] }, { shortlist: ['T-PREP', 'T-PREP'] }]) {
     expect(importPlanPayload({ version: 2, plan: refs, ...extra })).toBeNull();
   }
 });

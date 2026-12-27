@@ -706,7 +706,7 @@ export function importPlanPayload(data: unknown): PlanImportResult | null {
   if (obj.version === 3 || obj.version === 2) {
     if (!isPlanMap(obj.plan) ||
         (obj.notes !== undefined && !isNotesRecord(obj.notes)) ||
-        (obj.shortlist !== undefined && !isStringArray(obj.shortlist))) return null;
+        (obj.shortlist !== undefined && (!isStringArray(obj.shortlist) || obj.shortlist.length > 2048 || new Set(obj.shortlist).size !== obj.shortlist.length))) return null;
     const { plan, droppedIds, duplicateIds } = rehydratePlanDetailed(obj.plan);
     return {
       plan,

@@ -56,7 +56,7 @@ export function CataloguePanel({ planner, ref }: Props) {
       open={narrowViewport ? catalogOpen : true}
       onToggle={(e) => setCatalogOpen(e.currentTarget.open)}
     >
-      <summary className="catalog-summary" style={{ padding: '16px 16px 0', cursor: 'pointer' }}>
+      <summary tabIndex={narrowViewport ? 0 : -1} onClick={narrowViewport ? undefined : e => e.preventDefault()} className="catalog-summary" style={{ padding: '16px 16px 0', cursor: 'pointer' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 12 }}>
           <h2 style={{ fontSize: 16 }}>Course catalog</h2>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>

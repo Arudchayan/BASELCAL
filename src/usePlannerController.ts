@@ -4,7 +4,7 @@ import { loadStartTerm } from './planStorage';
 import { findPrerequisiteHints } from './prerequisites';
 import { movePlannedCourse } from './planSwap';
 import { canReplaceWithUnical } from './unicalSelection';
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react';
 import type { DropResult } from '@hello-pangea/dnd';
 import type { ToastData } from './Toast';
 import { COURSES } from './courses';
@@ -270,6 +270,9 @@ export function usePlannerController() {
       ? `Already in plan: ${courseFullLabel(course)}`
       : `Variant already planned: ${courseFullLabel(course)} — pick one 6/12 CP variant`;
 
+  const catalogSelection = (course: Course) => moduleFilter && moduleFilter !== course.module
+    ? withCourseAllocation(course, moduleFilter as CourseModule) : course;
+
   const quickAddCourse = (course: Course) => {
     const reason = duplicateReason(course);
     if (reason) {
@@ -279,7 +282,7 @@ export function usePlannerController() {
     const sem = semesterFilter || preferredSemesterFor(course);
     updatePlan((prev) => ({
       ...prev,
-      [sem]: [...prev[sem], course],
+      [sem]: [...prev[sem], catalogSelection(course)],
     }));
     showToast(`Added ${courseFullLabel(course)} → ${semShortLabel(sem)}`, { label: 'Undo', onClick: undo });
   };
@@ -332,7 +335,7 @@ export function usePlannerController() {
       const destSem = destination.droppableId as SemesterId;
       updatePlan((prev) => {
         const newDestItems = Array.from(prev[destSem]);
-        newDestItems.splice(destination.index, 0, course);
+        newDestItems.splice(destination.index, 0, catalogSelection(course));
         return { ...prev, [destSem]: newDestItems };
       });
       return;
@@ -497,8 +500,14 @@ export function usePlannerController() {
   const handleExportCourse = setCalendarPreview;
 
   const importSequence = useRef(0);
+  // Invalidate a preview even if only personal data changed during file I/O.
+  const importRevision = useRef(0);
+  useLayoutEffect(() => {
+    importRevision.current++;
+  }, [personalNotes, shortlist, admissionTarget, startTerm, programmeId]);
   const handleImportFile = async (file: File) => {
     const sequence = ++importSequence.current;
+    const revision = importRevision.current;
     try {
       const { reviewPlanFile } = await import('./planFile');
       const request = await reviewPlanFile(file, {
@@ -508,7 +517,7 @@ export function usePlannerController() {
         wishlistCount: shortlist.length,
       }, (imported, report) => {
         const snapshot = historyRef.current.current;
-        if (snapshot.plan !== plan || snapshot.completed !== completed || sequence !== importSequence.current) {
+        if (revision !== importRevision.current || snapshot.plan !== plan || snapshot.completed !== completed || sequence !== importSequence.current) {
           showToast('Your board changed. Select the file again to review it.');
           return;
         }

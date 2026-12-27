@@ -157,7 +157,10 @@ export function TopNav({
         </button>
         <div className="segmented topnav-keep" role="group" aria-label="View mode">
           <button
-            onClick={() => onViewModeChange('board')}
+            onClick={() => {
+              if (viewMode !== 'board') window.scrollTo({ top: 0, behavior: 'instant' });
+              onViewModeChange('board');
+            }}
             aria-label="Board view"
             aria-pressed={viewMode === 'board'}
             className={viewMode === 'board' ? 'is-active' : ''}

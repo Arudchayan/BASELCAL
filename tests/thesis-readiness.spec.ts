@@ -31,7 +31,11 @@ for (const width of [390, 1280]) {
       await expect(checklist).toContainText(prep ? 'Prep marked complete' : 'Prep not marked complete');
       await expect(checklist).toContainText(cp >= 84 ? 'Presentation (84 CP) · Credit threshold met' :
         `Presentation (84 CP) · ${84 - cp} CP short`);
-      if (cp === 84) await expect(page.getByText('28 CP completed / 29 CP planned')).toBeVisible();
+      if (cp === 84) {
+        const electives = page.locator('.metric').filter({ hasText: 'Electives' });
+        await expect(electives.locator('.metric-value')).toHaveText('29');
+        await expect(electives).toContainText('28 earned');
+      }
       const before = await page.evaluate(() => [localStorage.getItem('basel-plan-v7:data-science'), localStorage.getItem('basel-completed-v1:data-science')]);
       await checklist.scrollIntoViewIfNeeded();
       expect(await checklist.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);

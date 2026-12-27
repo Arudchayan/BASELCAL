@@ -87,7 +87,7 @@ export function SemesterBoard({ planner }: Props) {
                 }}
                 style={{ display: 'flex', flexDirection: 'column' }}
               >
-                <summary className="semester-summary" style={{ cursor: 'pointer' }}>
+                <summary tabIndex={narrowViewport ? 0 : -1} onClick={narrowViewport ? undefined : e => e.preventDefault()} className="semester-summary" style={{ cursor: 'pointer' }}>
                   <div style={{ padding: '12px 16px 14px', borderBottom: '1px solid var(--border-subtle)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                       <h3 style={{ fontSize: 13.5 }}>{sem.title}</h3>

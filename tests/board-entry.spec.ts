@@ -36,3 +36,24 @@ for (const width of [320, 390, 768, 1280, 1440]) {
     expect(await fits()).toBe(true);
   });
 }
+
+test('Electives shortcut assigns a cross-listing to the selected requirement', async ({ page }) => {
+  await page.goto('/');
+  const summary = page.locator('.catalog-summary');
+  await expect(summary).toHaveAttribute('tabindex', '-1');
+  await summary.press('Enter');
+  await page.getByRole('button', { name: 'Browse Electives courses' }).press('Enter');
+  await page.getByLabel('Search courses').fill('12246');
+  await page.locator('[data-rfd-draggable-id="M-12246"] .card-quick-add').click();
+  const allocation = page.getByLabel(/Credit allocation for/);
+  await expect(allocation).toHaveValue('Electives in Data Science');
+  await page.reload();
+  await expect(allocation).toHaveValue('Electives in Data Science');
+  await page.getByRole('button', { name: 'Timetable view' }).click();
+  await expect(page.locator('.timetable-panel')).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const board = page.getByRole('button', { name: 'Board view' });
+  await board.press('Enter');
+  await expect(board).toBeInViewport();
+  await expect(board).toBeFocused();
+});
